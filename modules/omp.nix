@@ -487,6 +487,7 @@ in
             # /send and /receive move resumable sessions between hosts over SSH.
             ".omp/agent/extensions/session-relay.ts".source = ../omp/extensions/session-relay.ts;
             ".omp/agent/extensions/emphasis".source = ../omp/extensions/emphasis;
+            ".omp/agent/extensions/decisions".source = ../omp/extensions/decisions;
             # kubectl context and namespace, for kubie sessions.
             ".omp/agent/extensions/k8s-status.ts".source = ../omp/extensions/k8s-status.ts;
             # ##name completes a git branch in the prompt.
