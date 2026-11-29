@@ -124,4 +124,6 @@ advisor:
   enabled: true
 dev:
   autoqaConsent: denied
-hideThinkingBlock: false
+hideThinkingBlock: true
+display:
+  toolActivity: concise
