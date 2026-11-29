@@ -276,7 +276,7 @@ in
             ${
               lib.optionalString (config.omp.optInPluginDirs != { }) "--run ${lib.escapeShellArg ompOptInPlugins}"
             } \
-            --add-flags "--plugin-dir ${pstackPlugin} --extension ${plannotatorPlugin}/node_modules/@plannotator/pi-extension/index.ts"
+            --run 'if [ "''${OMP_EVAL_WORKER-}" != 1 ]; then set -- --plugin-dir ${pstackPlugin} --extension ${plannotatorPlugin}/node_modules/@plannotator/pi-extension/index.ts "$@"; fi'
         '';
       };
       # forklab ships its skill in its package.

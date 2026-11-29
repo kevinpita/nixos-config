@@ -37,6 +37,7 @@ omp loads only the `*.md` files in `commands/` as commands.
 
 | File | Command |
 | --- | --- |
+| `eval.md` | [`/eval`](#model-and-skill-evals), a guided command to create test cases and compare models or skill versions. |
 | `pre-pr.md` | `/pre-pr`, an adversarial review of a branch, a PR, a commit, or a range. |
 | `impeccable.md` | `/impeccable`, the name that the `impeccable` skill uses for itself. |
 | `explainer-video.md` | [`/explainer-video`](#explainer-video) for narrated Manim videos. |
@@ -44,6 +45,19 @@ omp loads only the `*.md` files in `commands/` as commands.
 | `ask.md` | `/ask <question>`, an answer in the transcript with read-only research and no change. |
 
 `/pre-pr` reviews the current branch with its working tree, or a PR, a branch, a commit, or a range. The models you tag with `^` try to break the change in their own clones, and only findings that a rerun proves go into the report. `pre-pr.sh` does its git steps (snapshot, clones, guard, cleanup). Test it with `bash omp/commands/pre-pr.test.sh`.
+
+## Model and skill evals
+
+1. Run `/eval create` in the project where you want to keep the cases. Describe a task and what counts as success. OMP drafts the inputs and checks. Approve them to save `.omp/evals/<name>/evals.json`.
+1. Run `/eval <name>` and select one or more models. To skip the picker, use explicit selectors, for example `/eval review ^openai-codex/gpt-6.2-astra:high --trials 2`.
+1. Check the models, versions, and number of trials before you approve the run. Each model receives the same cases in a fresh working directory. Use only trusted tasks and fixtures. The working directory is not a sandbox.
+1. Open the `report.md` path in the reply. Compare results for the same task and check the cited evidence. Trial files, transcripts, and the approved suite snapshot stay under `$XDG_STATE_HOME/omp/evals/` (default `~/.local/state/omp/evals/`).
+
+The command follows Anthropic's [Skill Creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) baseline comparison. OMP uses its own manifest with named instruction versions and inline text fixtures. A version can be empty to measure the model without skill instructions. This tests task performance with the supplied instructions, not whether OMP selects a skill from its description.
+
+`not run` means the worker did not start. `failed` means it started but did not finish successfully. A dated Claude snapshot can count for its matching public model name. If Anthropic returns an internal identifier with no confirmed public mapping, the report keeps the answer and its grades under `unverified`, outside the model's score. A different public model is a `mismatch` and receives no credit.
+
+Test the command and runner with `python3 omp/commands/evals/test_workflow.py`. It uses the installed OMP and a local test provider. It does not need model credentials.
 
 ## Explainer video
 
