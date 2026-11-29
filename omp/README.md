@@ -106,7 +106,7 @@ The rules are an approval policy, not containment. They do not cover `eval` or a
 
 ## Plannotator
 
-OMP loads the pinned Plannotator extension in every session. Use `/plannotator-plan-mode` to review plans in a browser. The extension also provides code review and document annotation commands. Its npm dependencies are pinned in `plannotator/package-lock.json`. `modules/omp.nix` replaces its one use of the pi-tui key helper, which omp no longer provides.
+OMP loads the pinned Plannotator extension in every session. Use `/plannotator-plan-mode` to review plans in a browser. The extension also provides code review and document annotation commands. Its npm dependencies are pinned in `plannotator/package-lock.json`.
 
 ## Logins
 

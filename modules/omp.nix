@@ -216,19 +216,14 @@ in
       '';
       plannotatorPlugin = pkgs.buildNpmPackage {
         pname = "omp-plannotator";
-        version = "0.28.55";
+        version = "0.29.7";
         src = ../omp/plannotator;
-        npmDepsHash = "sha256-i8pISckhDSAUnhyKotdePLeIlmyEZs/B+pSas8M4Zlk=";
+        npmDepsHash = "sha256-w9OwfTAkfyONt+HrR4F5rNDJID6Fl0qrU7eAjPLVIS0=";
         npmFlags = [ "--legacy-peer-deps" ];
         dontNpmBuild = true;
-        # omp no longer provides the pi-tui `Key` helpers, and it refuses an
-        # extension that imports them. A shortcut is now a key id string.
         installPhase = ''
           mkdir -p "$out"
           cp -r node_modules "$out/"
-          substituteInPlace "$out/node_modules/@plannotator/pi-extension/index.ts" \
-            --replace-fail 'import { Key } from "@earendil-works/pi-tui";' "" \
-            --replace-fail 'Key.ctrlAlt("p")' '"ctrl+alt+p"'
         '';
       };
       # `omp --<name>` adds the plugin directory that omp.optInPluginDirs.<name>
