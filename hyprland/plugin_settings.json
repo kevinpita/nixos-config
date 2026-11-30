@@ -3,6 +3,9 @@
     "enabled": true,
     "trigger": "="
   },
+  "clipboardDiff": {
+    "enabled": true
+  },
   "dankCalendarAgenda": {
     "enabled": true,
     "dynamicWidth": true

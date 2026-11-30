@@ -1,0 +1,13 @@
+{
+  "id": "clipboardDiff",
+  "name": "Clipboard Diff",
+  "description": "Compare and edit the clipboard and selected text",
+  "version": "1.0.0",
+  "author": "Kevin Pita",
+  "type": "daemon",
+  "capabilities": ["daemon"],
+  "component": "./ClipboardDiff.qml",
+  "icon": "difference",
+  "requires_dms": ">=1.5.0",
+  "permissions": []
+}
