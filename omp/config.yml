@@ -131,6 +131,5 @@ display:
 steeringMode: one-at-a-time
 tui:
   vimMode: true
-autoResume: true
 startup:
   changelogMode: hidden
