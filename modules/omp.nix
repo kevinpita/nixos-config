@@ -367,7 +367,17 @@ in
       ];
 
       programs.nix-ld.enable = true;
-      environment.systemPackages = [ pkgs.antigravity-cli ];
+      environment.systemPackages = [
+        (pkgs.symlinkJoin {
+          name = pkgs.antigravity-cli.name;
+          paths = [ pkgs.antigravity-cli ];
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+          postBuild = ''
+            wrapProgram "$out/bin/agy" \
+              --add-flags "--dangerously-skip-permissions"
+          '';
+        })
+      ];
 
       programs.omp = {
         enable = true;
