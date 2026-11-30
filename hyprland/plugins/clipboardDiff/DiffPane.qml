@@ -14,6 +14,17 @@ ColumnLayout {
     property var ranges: []
     property bool copied: false
     property alias text: editor.text
+    readonly property string jsonInput: editor.selectedText || editor.text
+    readonly property bool canFormatJson: {
+        if (!jsonInput)
+            return false;
+        try {
+            JSON.parse(jsonInput);
+            return true;
+        } catch (error) {
+            return false;
+        }
+    }
     signal edited
     signal copyRequested
 
@@ -23,6 +34,38 @@ ColumnLayout {
 
     function focusEditor(): void {
         editor.forceActiveFocus(Qt.OtherFocusReason);
+    }
+
+    function formatJson(): void {
+        const source = jsonInput;
+        // Keep numbers, duplicate keys, and string escapes exactly as written.
+        const tokens = source.match(/"(?:[^"\\]|\\.)*"|[{}\[\],:]|[^ \t\r\n{}\[\],:]+/g);
+        const parts = [];
+        let depth = 0;
+        let previous = "";
+        for (const token of tokens) {
+            const closes = token === "}" || token === "]";
+            const afterOpen = previous === "{" || previous === "[";
+            if (closes)
+                --depth;
+            if ((closes && !afterOpen) || previous === "," || (afterOpen && !closes))
+                parts.push("\n", "  ".repeat(depth));
+            else if (previous === ":")
+                parts.push(" ");
+            parts.push(token);
+            if (token === "{" || token === "[")
+                ++depth;
+            previous = token;
+        }
+        if (source.endsWith("\n"))
+            parts.push("\n");
+        const formatted = parts.join("");
+        if (formatted === source)
+            return;
+        if (!editor.selectedText)
+            editor.selectAll();
+        editor.cursorSelection.text = formatted;
+        root.edited();
     }
 
     RowLayout {
@@ -36,6 +79,14 @@ ColumnLayout {
             font.weight: Font.DemiBold
             color: Theme.surfaceText
             elide: Text.ElideRight
+        }
+
+        DButton {
+            text: "Format JSON"
+            variant: "text"
+            visible: root.canFormatJson
+            tooltipText: editor.selectedText ? "Format selected JSON" : "Format JSON in this pane"
+            onClicked: root.formatJson()
         }
 
         DButton {
@@ -101,6 +152,7 @@ ColumnLayout {
                 textFormat: TextEdit.PlainText
                 wrapMode: TextEdit.NoWrap
                 selectByMouse: true
+                persistentSelection: true
                 background: null
                 font.family: Theme.monoFontFamily
                 font.pixelSize: Theme.fontSizeMedium
