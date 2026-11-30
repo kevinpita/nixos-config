@@ -1,0 +1,96 @@
+{
+  "uid": "omp-subscriptions",
+  "title": "OMP subscriptions",
+  "description": "Account quota from Claude and Codex, beside OMP activity reported to the auth broker. Missing records and activity outside OMP are not attributed to a machine.",
+  "tags": ["nixos", "omp"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 2,
+  "editable": false,
+  "refresh": "1m",
+  "time": {"from": "now-24h", "to": "now"},
+  "panels": [
+    {
+      "id": 1, "title": "Quota remaining", "type": "stat",
+      "description": "Percentage of the provider's allowance still available. No data means no current report for that limit.",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 5},
+      "targets": [{"refId": "A", "expr": "clamp_min(100 - omp_quota_used_percent, 0) and (time() - omp_quota_snapshot_timestamp_seconds < 900) unless (omp_quota_reset_timestamp_seconds <= time())", "legendFormat": "{{label}} #{{account}}", "instant": true}],
+      "fieldConfig": {"defaults": {"unit": "percent", "decimals": 1, "noValue": "Unknown", "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "orange", "value": 10}, {"color": "green", "value": 20}]}}, "overrides": []},
+      "options": {"colorMode": "background", "graphMode": "none", "textMode": "value_and_name", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}}
+    },
+    {
+      "id": 2, "title": "Time until reset", "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 5},
+      "targets": [{"refId": "A", "expr": "((omp_quota_reset_timestamp_seconds - time()) > 0) and (time() - omp_quota_snapshot_timestamp_seconds < 900)", "legendFormat": "{{label}} #{{account}}", "instant": true}],
+      "fieldConfig": {"defaults": {"unit": "s", "noValue": "Unknown", "color": {"mode": "fixed", "fixedColor": "blue"}}, "overrides": []},
+      "options": {"graphMode": "none", "textMode": "value_and_name", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}}
+    },
+    {
+      "id": 3, "title": "Quota used", "type": "timeseries",
+      "description": "Each limit can block independently. A new window or a saved reset can lower the percentage without changing previous usage.",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 0, "y": 5, "w": 12, "h": 8},
+      "targets": [{"refId": "A", "expr": "omp_quota_used_percent and (time() - omp_quota_snapshot_timestamp_seconds < 900) unless (omp_quota_reset_timestamp_seconds <= time())", "legendFormat": "{{label}} #{{account}}"}],
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "softMax": 100, "custom": {"lineInterpolation": "stepAfter"}}, "overrides": []}
+    },
+    {
+      "id": 4, "title": "Quota increases and recorded activity", "type": "timeseries",
+      "description": "Shows increases only when the usage counters and quota samples were read within one minute of each other. Unattributed means the broker recorded no matching activity. The label does not establish who consumed the quota.",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 12, "y": 5, "w": 12, "h": 8},
+      "targets": [{"refId": "A", "expr": "omp_quota_increase_percentage_points and ignoring(recorded_activity) (time() - omp_quota_snapshot_timestamp_seconds < 900)", "legendFormat": "{{label}} #{{account}} · {{recorded_activity}}"}],
+      "fieldConfig": {"defaults": {"unit": "suffix:p.p.", "min": 0, "custom": {"drawStyle": "bars", "fillOpacity": 70}}, "overrides": []}
+    },
+    {
+      "id": 5, "title": "Recorded requests by machine and model", "type": "timeseries",
+      "description": "15-minute rate. The other_machine series includes only hosts that reported usage to the broker. An unknown_host series means the report had no hostname.",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 0, "y": 13, "w": 12, "h": 8},
+      "targets": [{"refId": "A", "expr": "60 * rate(omp_broker_requests_total[15m]) and on(instance, job) (time() - omp_usage_collection_timestamp_seconds < 900)", "legendFormat": "{{origin}} · {{model}}"}],
+      "fieldConfig": {"defaults": {"unit": "suffix:req/min", "min": 0}, "overrides": []}
+    },
+    {
+      "id": 6, "title": "Recorded tokens by machine and type", "type": "timeseries",
+      "description": "15-minute rate. Cached input is separate from uncached input. Neither raw total nor the OMP API-equivalent estimate measures subscription spend.",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 12, "y": 13, "w": 12, "h": 8},
+      "targets": [{"refId": "A", "expr": "sum by (provider, origin, kind) (60 * rate(omp_broker_tokens_total[15m]) and on(instance, job) (time() - omp_usage_collection_timestamp_seconds < 900))", "legendFormat": "{{provider}} · {{origin}} · {{kind}}"}],
+      "fieldConfig": {"defaults": {"unit": "suffix:tokens/min", "min": 0}, "overrides": []}
+    },
+    {
+      "id": 7, "title": "Observed quota points per million tokens", "type": "timeseries",
+      "description": "Shows samples with a positive quota change and matching broker activity only on this machine. Unobserved clients can still contribute. Do not use this as a fixed conversion rate.",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 0, "y": 21, "w": 24, "h": 8},
+      "targets": [{"refId": "A", "expr": "omp_quota_observed_points_per_million_tokens and (time() - omp_quota_snapshot_timestamp_seconds < 900)", "legendFormat": "{{label}} #{{account}}"}],
+      "fieldConfig": {"defaults": {"unit": "suffix:p.p./1M tokens", "min": 0, "custom": {"showPoints": "always", "lineWidth": 0}}, "overrides": []}
+    },
+    {
+      "id": 8, "title": "Tokens by model and thinking level", "type": "timeseries",
+      "description": "15-minute rate from local OMP request traces. Reasoning is a subset of output, not extra tokens. Unknown effort means the trace had no explicit level.",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 0, "y": 29, "w": 24, "h": 9},
+      "targets": [{"refId": "A", "expr": "60 * rate(omp_effort_tokens_total[15m]) and on(instance, job) (time() - omp_usage_collection_timestamp_seconds < 900)", "legendFormat": "{{model}} · {{effort}} · {{kind}}"}],
+      "fieldConfig": {"defaults": {"unit": "suffix:tokens/min", "min": 0}, "overrides": []}
+    },
+    {
+      "id": 9, "title": "Tokens per call by thinking level", "type": "stat",
+      "description": "Average over the selected time range. Counts uncached input, cache reads, cache writes, and output. Does not add reasoning twice or convert tokens to quota.",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 0, "y": 38, "w": 12, "h": 8},
+      "targets": [{"refId": "A", "expr": "sum by(provider, model, effort) (increase(omp_effort_tokens_total{kind!=\"reasoning_output\"}[$__range])) / (sum by(provider, model, effort) (increase(omp_effort_requests_total[$__range])) > 0)", "legendFormat": "{{model}} · {{effort}}", "instant": true}],
+      "fieldConfig": {"defaults": {"unit": "suffix:tokens/call", "decimals": 0, "noValue": "No observed calls"}, "overrides": []},
+      "options": {"colorMode": "none", "graphMode": "none", "textMode": "value_and_name", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}}
+    },
+    {
+      "id": 10, "title": "Calls with or without a reasoning count", "type": "timeseries",
+      "description": "15-minute rate from local OMP traces. Unknown is not zero. The reasoning token series counts only calls for which OMP received a split.",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 12, "y": 38, "w": 12, "h": 8},
+      "targets": [{"refId": "A", "expr": "60 * rate(omp_effort_requests_total[15m]) and on(instance, job) (time() - omp_usage_collection_timestamp_seconds < 900)", "legendFormat": "{{model}} · {{effort}} · {{reasoning}}"}],
+      "fieldConfig": {"defaults": {"unit": "suffix:calls/min", "min": 0}, "overrides": []}
+    }
+  ]
+}

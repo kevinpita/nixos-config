@@ -128,7 +128,19 @@ OMP loads the pinned Plannotator extension in every session. Use `/plannotator-p
 
 ## Logins
 
-One host can set `omp.authBroker.enable` to run `omp auth-broker serve` as a system service. That host keeps the logins in its `~/.omp/agent/agent.db` and refreshes the OAuth tokens. The broker listens only on `127.0.0.1:8765`, and Tailscale Serve publishes that port on the tailnet, so no other network can reach it. The wrapper on every other host sets `OMP_AUTH_BROKER_URL` to the MagicDNS name of the broker host, so omp on those hosts ignores its local logins. Sign in on the broker host. All hosts read the shared bearer token from `~/.omp/auth-broker.token`, which sops-nix writes from `omp-auth-broker-token` in the `nixos-secrets` file `secrets/common.yaml`.
+One host can set `omp.authBroker.enable` to run `omp auth-broker serve` as a system service. That host keeps the logins in `~/.omp/agent/agent.db` and refreshes the OAuth tokens. OMP on the broker host connects over loopback. Other hosts connect through Tailscale Serve. OMP needs the broker to start on all these hosts. Run `omp auth-broker login <provider>` on the broker host to add or renew a login. All hosts read the bearer token from `~/.omp/auth-broker.token`, which sops-nix writes from `omp-auth-broker-token` in the `nixos-secrets` file `secrets/common.yaml`.
+
+## Subscription usage
+
+Run `omp usage` or `/usage` for the account quota and reset times. Run `omp usage --history` for quota history, `omp stats --summary` for local session statistics, and `omp usage clients` for broker-observed requests and tokens by machine. The dollar estimates are not subscription charges.
+
+After deployment, restart OMP on the broker host so it starts reporting its own calls. Run `omp-usage-report` on that host for remaining capacity and recent quota changes. Open **OMP subscriptions** in Grafana for history and per-machine activity. The collector reads OMP quota reports and usage tables. It does not make model calls.
+
+Quota applies to the account, not to a machine. Activity next to a quota increase shows which machines reported matching requests, not what fraction each machine consumed. An increase with no matching activity is unattributed. Other clients, missing records, and delayed provider updates can cause this. The observed percentage points per million recorded tokens describe a sample, not a conversion rate. The collector does not compare across resets or assign provider-wide counters to one of several accounts.
+
+The collector compares samples only when it reads the usage counters within one minute of each quota sample. Cached samples still show remaining capacity, but do not establish which machines were active at the time.
+
+The broker host also collects local OMP request traces for the thinking-level panels and `omp-usage-report`. It keeps counts by provider, model, and requested effort. It does not store prompts or replies. Old sessions and other hosts have no thinking-level history. If a trace omits effort or the reasoning token count, the report shows it as unknown. Reasoning tokens are part of output and do not add to the total.
 
 ## Configuration or package?
 

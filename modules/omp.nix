@@ -28,10 +28,18 @@ in
         host: host.config.omp.authBroker.enable or false
       ) null (throw "Only one host can enable omp.authBroker.") hosts;
       authBrokerUrl =
-        if authBrokerHost == null || config.omp.authBroker.enable then
-          null
+        if config.omp.authBroker.enable then
+          "http://127.0.0.1:${toString authBrokerPort}"
+        else if authBrokerHost != null then
+          "http://${authBrokerHost.config.networking.hostName}.${tailnetDomain}:${toString authBrokerPort}"
         else
-          "http://${authBrokerHost.config.networking.hostName}.${tailnetDomain}:${toString authBrokerPort}";
+          null;
+      ompUsageDirectory = "omp-usage-tracking";
+      ompEffortPort = 8766;
+      ompEffortPython = pkgs.python3.withPackages (ps: [
+        ps.aiohttp
+        ps.opentelemetry-proto
+      ]);
       # Work AWS credentials are present in the environment, model calls must
       # never be billed to that account through Bedrock.
       ompProviderPolicy = (pkgs.formats.yaml { }).generate "omp-provider-policy.yml" {
@@ -272,6 +280,18 @@ in
             ${
               lib.optionalString (authBrokerUrl != null) "--set-default OMP_AUTH_BROKER_URL ${authBrokerUrl}"
             } \
+            ${
+              lib.optionalString config.omp.authBroker.enable (
+                lib.escapeShellArgs [
+                  "--set-default"
+                  "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"
+                  "http://127.0.0.1:${toString ompEffortPort}/v1/traces"
+                  "--set-default"
+                  "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"
+                  "false"
+                ]
+              )
+            } \
             --run 'if [ "''${TERM_PROGRAM-}" = herdr ]; then export PI_FORCE_IMAGE_PROTOCOL="''${PI_FORCE_IMAGE_PROTOCOL-kitty}" PI_KITTY_PLACEHOLDERS="''${PI_KITTY_PLACEHOLDERS-0}"; fi' \
             ${
               lib.optionalString (config.omp.optInPluginDirs != { }) "--run ${lib.escapeShellArg ompOptInPlugins}"
@@ -381,11 +401,66 @@ in
               --add-flags "--dangerously-skip-permissions"
           '';
         })
+      ]
+      ++ lib.optionals config.omp.authBroker.enable [
+        (pkgs.writeShellScriptBin "omp-usage-report" ''
+          exec ${lib.getExe pkgs.python3} ${../omp/usage/track.py} \
+            --state-dir /var/lib/${ompUsageDirectory} report "$@"
+        '')
       ];
 
       programs.omp = {
         enable = true;
         package = ompPackage;
+      };
+
+      services.prometheus.exporters.node.extraFlags = lib.mkIf config.omp.authBroker.enable [
+        "--collector.textfile.directory=/var/lib/${ompUsageDirectory}"
+      ];
+
+      systemd.services.omp-effort-traces = lib.mkIf config.omp.authBroker.enable {
+        description = "Record OMP thinking-level token totals from local traces";
+        wantedBy = [ "multi-user.target" ];
+        serviceConfig = {
+          User = username;
+          StateDirectory = ompUsageDirectory;
+          StateDirectoryMode = "0755";
+          NoNewPrivileges = true;
+          ProtectSystem = "strict";
+          ProtectHome = true;
+          ExecStart = "${ompEffortPython}/bin/python3 ${../omp/usage/effort.py} --port ${toString ompEffortPort} /var/lib/${ompUsageDirectory}/effort.db";
+          Restart = "on-failure";
+        };
+      };
+
+      systemd.services.omp-usage-tracking = lib.mkIf config.omp.authBroker.enable {
+        description = "Collect OMP subscription quotas and per-machine usage";
+        wants = [ "omp-auth-broker.service" ];
+        after = [ "omp-auth-broker.service" ];
+        environment.HOME = config.users.users.${username}.home;
+        serviceConfig = {
+          Type = "oneshot";
+          User = username;
+          StateDirectory = ompUsageDirectory;
+          StateDirectoryMode = "0755";
+          TimeoutStartSec = "1min";
+          NoNewPrivileges = true;
+          PrivateTmp = true;
+        };
+        script = ''
+          exec ${lib.getExe pkgs.python3} ${../omp/usage/track.py} --state-dir "$STATE_DIRECTORY" collect \
+            --omp ${ompPackage}/bin/omp --db "$HOME/.omp/agent/agent.db" \
+            --hostname ${lib.escapeShellArg config.networking.hostName}
+        '';
+      };
+
+      systemd.timers.omp-usage-tracking = lib.mkIf config.omp.authBroker.enable {
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnBootSec = "1min";
+          OnUnitActiveSec = "5min";
+          AccuracySec = "10s";
+        };
       };
 
       # Runs as the user so it serves the logins in ~/.omp/agent/agent.db.
