@@ -118,12 +118,13 @@
       lib,
       pkgs,
       username,
+      hostname,
       hostsWithRole,
       tailnetDomain,
       ...
     }:
     let
-      servers = hostsWithRole "server";
+      servers = lib.filter (name: name != hostname) (hostsWithRole "server");
 
       # herdr's saved SSH machines. The build reads the file with herdr, so a
       # format change fails the build. herdr cannot add or remove machines in
