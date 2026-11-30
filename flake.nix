@@ -134,6 +134,11 @@
       flake = false;
     };
 
+    marekkirejczyk-skills = {
+      url = "github:marekkirejczyk/skills";
+      flake = false;
+    };
+
     cursor-plugins = {
       url = "github:cursor/plugins";
       flake = false;

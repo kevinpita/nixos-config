@@ -340,6 +340,10 @@ in
             ${inputs.unslop-ui}/skills/unslop-ui \
             ${inputs.mattpocock-skills}/skills/engineering/domain-modeling \
             ${inputs.mattpocock-skills}/skills/productivity/writing-for-agents \
+            ${inputs.marekkirejczyk-skills}/skills/make-code-readable-again \
+            ${inputs.marekkirejczyk-skills}/skills/refactor-tests \
+            ${inputs.marekkirejczyk-skills}/skills/dont-repeat-yourself \
+            ${inputs.marekkirejczyk-skills}/skills/self-documented-code \
             ${inputs.awesome-copilot}/skills/create-readme \
             ${inputs.awesome-copilot}/skills/github-actions-hardening \
             ${inputs.cursor-plugins}/thermos/skills/thermo-nuclear-code-quality-review \

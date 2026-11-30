@@ -35,6 +35,7 @@ omp and Antigravity CLI use the same catalog in [`modules/omp.nix`](../modules/o
   - [`github/gh-stack`](https://github.com/github/gh-stack)
   - [`github/awesome-copilot`](https://github.com/github/awesome-copilot)
   - [`mattpocock/skills`](https://github.com/mattpocock/skills)
+  - [`marekkirejczyk/skills`](https://github.com/marekkirejczyk/skills)
   - [`cursor/plugins`](https://github.com/cursor/plugins)
 
 Flake inputs pin the external skills. Both agents load the pinned pstack plugin, which provides `bro`.

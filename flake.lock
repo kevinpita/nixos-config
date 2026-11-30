@@ -877,6 +877,22 @@
         "type": "github"
       }
     },
+    "marekkirejczyk-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796026643,
+        "narHash": "sha256-tGPAjjGtobf4TTEpnkiptKV4WQ+W5cuh84GEqsDshdI=",
+        "owner": "marekkirejczyk",
+        "repo": "skills",
+        "rev": "daf174de8ff6f9e3d71c6b2034cd0b7f05e65310",
+        "type": "github"
+      },
+      "original": {
+        "owner": "marekkirejczyk",
+        "repo": "skills",
+        "type": "github"
+      }
+    },
     "mattpocock-skills": {
       "flake": false,
       "locked": {
@@ -1262,6 +1278,7 @@
         "kevinpita-nixpkgs": "kevinpita-nixpkgs",
         "ku-nix": "ku-nix",
         "lazyrsync-nix": "lazyrsync-nix",
+        "marekkirejczyk-skills": "marekkirejczyk-skills",
         "mattpocock-skills": "mattpocock-skills",
         "nix-index-database": "nix-index-database",
         "nixos-grub-themes": "nixos-grub-themes",
