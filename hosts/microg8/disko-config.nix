@@ -59,6 +59,7 @@
             type = "btrfs";
             mountpoint = "/storage/1tb";
             mountOptions = [
+              "nofail"
               "compress=zstd"
               "noatime"
             ];
