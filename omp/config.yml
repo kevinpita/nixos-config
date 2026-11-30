@@ -114,7 +114,7 @@ extensionRenderers:
   assistantText: true
 composer:
   shape: band
-  tokenRate: true
+  tokenRate: false
 theme:
   dark: desktop
 setupVersion: 3
@@ -127,3 +127,10 @@ dev:
 hideThinkingBlock: true
 display:
   toolActivity: concise
+  advisorCollapsedLines: 2
+steeringMode: one-at-a-time
+tui:
+  vimMode: true
+autoResume: true
+startup:
+  changelogMode: hidden
