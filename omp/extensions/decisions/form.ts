@@ -8,7 +8,7 @@ export type Decision = { context: string; question: string; options: string[] };
 /** Row index of a decision's text box: the written answer, or the alternative to its options. */
 const TEXT_ROW = -1;
 
-type Item = { readonly decision: number; readonly row: number } | "submit";
+type Step = { kind: "question"; index: number; row: number } | { kind: "review"; answers: string[] };
 
 interface Draft {
 	/** Chosen option index, `TEXT_ROW` when the written alternative is the answer, undefined when unanswered. */
@@ -20,10 +20,7 @@ interface Draft {
 
 interface Layout {
 	lines: string[];
-	/** Body line range of each focus item, by item index. */
-	spans: { start: number; end: number }[];
-	/** First body line of each decision's heading (its group's context for the first of a group). */
-	anchors: number[];
+	focus?: { start: number; end: number };
 }
 
 const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
@@ -36,10 +33,7 @@ function isTyping(key: KeyEvent): key is KeyEvent & { text: string } {
 	return key.text !== undefined && key.text !== "" && !/^(?:ctrl|alt|super)\+/.test(key.id);
 }
 
-/**
- * Show `decisions` in a full-screen form and resolve the answers in question order once the user
- * presses Enter on Submit with every question answered. Escape (or `signal`) resolves undefined.
- */
+/** Ask one question at a time. Send the answers together only after confirmation. */
 export async function showDecisions(
 	ctx: ExtensionContext,
 	decisions: Decision[],
@@ -62,18 +56,16 @@ export async function showDecisions(
 class DecisionForm {
 	readonly #decisions: Decision[];
 	readonly #drafts: Draft[];
-	readonly #items: Item[] = [];
+	#step: Step;
 	readonly #size: () => { readonly columns: number; readonly rows: number };
 	readonly #theme: ExtensionTheme;
 	readonly #keys: KeybindingsManager;
 	readonly #done: (answers: string[] | undefined) => void;
 	readonly #revision = reactive(0);
-	#focus = 0;
+	#pageRows = 1;
 	#scroll = 0;
-	#reading = false;
 	#closed = false;
-	/** Set by a refused submit: unanswered questions are flagged from then on. */
-	#flagged = false;
+	#followFocus = false;
 	#notice: string | undefined;
 
 	constructor(
@@ -85,11 +77,7 @@ class DecisionForm {
 	) {
 		this.#decisions = decisions;
 		this.#drafts = decisions.map(() => ({ choice: undefined, text: [], cursor: 0 }));
-		decisions.forEach((decision, index) => {
-			decision.options.forEach((_, row) => this.#items.push({ decision: index, row }));
-			this.#items.push({ decision: index, row: TEXT_ROW });
-		});
-		this.#items.push("submit");
+		this.#step = { kind: "question", index: 0, row: decisions[0]!.options.length > 0 ? 0 : TEXT_ROW };
 		this.#size = size;
 		this.#theme = theme;
 		this.#keys = keys;
@@ -113,10 +101,6 @@ class DecisionForm {
 		return draft.choice === undefined ? undefined : decision.options[draft.choice];
 	}
 
-	#answeredCount(): number {
-		return this.#decisions.reduce((count, _, index) => count + (this.#answer(index) === undefined ? 0 : 1), 0);
-	}
-
 	#close(answers: string[] | undefined): void {
 		if (this.#closed) return;
 		this.#closed = true;
@@ -134,9 +118,11 @@ class DecisionForm {
 	}
 
 	#onPaste(paste: PasteEvent): boolean {
-		const item = this.#items[this.#focus]!;
-		if (this.#closed || item === "submit" || item.row !== TEXT_ROW) return true;
-		this.#insert(item.decision, graphemes(paste.text.replace(/\s*[\r\n]+\s*/g, " ")));
+		const step = this.#step;
+		if (this.#closed || step.kind !== "question" || step.row !== TEXT_ROW) return true;
+		this.#notice = undefined;
+		this.#insert(step.index, graphemes(paste.text.replace(/\s*[\r\n]+\s*/g, " ")));
+		this.#followFocus = true;
 		this.#revision.set(untrack(this.#revision) + 1);
 		return true;
 	}
@@ -146,30 +132,34 @@ class DecisionForm {
 		if (key.id === "escape" || keys.matches(key, "tui.select.cancel")) return this.#close(undefined);
 		const page = keys.matches(key, "tui.select.pageDown") ? 1 : keys.matches(key, "tui.select.pageUp") ? -1 : 0;
 		if (page) {
-			this.#reading = true;
-			this.#scroll += page * Math.max(1, this.#size().rows - 3);
+			this.#followFocus = false;
+			this.#scroll += page * this.#pageRows;
 			return;
 		}
-		if (this.#reading) {
-			this.#reading = false;
+		const step = this.#step;
+		if (key.id === "shift+tab") {
+			const previous = (step.kind === "review" ? this.#decisions.length : step.index) - 1;
+			if (previous >= 0) this.#showQuestion(previous);
 			return;
 		}
-		if (key.id === "tab") return this.#jumpQuestion(1);
-		if (key.id === "shift+tab") return this.#jumpQuestion(-1);
-		if (keys.matches(key, "tui.select.up")) return this.#moveFocus(-1);
-		if (keys.matches(key, "tui.select.down")) return this.#moveFocus(1);
-		const item = this.#items[this.#focus]!;
-		if (item === "submit") {
-			// Enter sent along with a paste was typed before the paste landed: it never submits.
-			if (keys.matches(key, "tui.select.confirm") && !key.afterPaste) this.#submit();
+		const confirm = keys.matches(key, "tui.select.confirm");
+		if (step.kind === "review") {
+			if (confirm && key.kind === "press" && !key.afterPaste) this.#close(step.answers);
 			return;
 		}
-		if (item.row === TEXT_ROW) return this.#textKey(item.decision, key);
-		if (key.id === "space") {
-			this.#drafts[item.decision]!.choice = item.row;
-		} else if (keys.matches(key, "tui.select.confirm")) {
-			this.#drafts[item.decision]!.choice = item.row;
-			this.#jumpQuestion(1);
+		if (key.id === "tab") return this.#advance(step.index);
+		this.#followFocus = true;
+		const optionCount = this.#decisions[step.index]!.options.length;
+		const row = step.row === TEXT_ROW ? optionCount : step.row;
+		const move = keys.matches(key, "tui.select.up") ? -1 : keys.matches(key, "tui.select.down") ? 1 : 0;
+		if (move) {
+			const next = Math.max(0, Math.min(optionCount, row + move));
+			step.row = next === optionCount ? TEXT_ROW : next;
+		} else if (step.row === TEXT_ROW) {
+			this.#textKey(step.index, key);
+		} else if (key.id === "space" || (confirm && key.kind === "press" && !key.afterPaste)) {
+			this.#drafts[step.index]!.choice = step.row;
+			if (confirm) this.#advance(step.index);
 		}
 	}
 
@@ -190,8 +180,13 @@ class DecisionForm {
 			return at;
 		};
 		if (keys.matches(key, "tui.input.submit")) {
-			if (this.#decisions[index]!.options.length > 0 && text.join("").trim() !== "") draft.choice = TEXT_ROW;
-			return this.#jumpQuestion(1);
+			if (key.kind !== "press" || key.afterPaste) return;
+			if (text.join("").trim() === "") {
+				this.#notice = "Write an answer first.";
+				return;
+			}
+			if (this.#decisions[index]!.options.length > 0) draft.choice = TEXT_ROW;
+			return this.#advance(index);
 		}
 		if (keys.matches(key, "tui.editor.cursorLeft")) draft.cursor = Math.max(0, cursor - 1);
 		else if (keys.matches(key, "tui.editor.cursorRight")) draft.cursor = Math.min(text.length, cursor + 1);
@@ -233,152 +228,163 @@ class DecisionForm {
 		else if (draft.choice === TEXT_ROW) draft.choice = undefined;
 	}
 
-	#moveFocus(delta: number): void {
-		this.#focus = Math.max(0, Math.min(this.#items.length - 1, this.#focus + delta));
+	#advance(index: number): void {
+		if (index + 1 < this.#decisions.length) return this.#showQuestion(index + 1);
+		const answers: string[] = [];
+		for (let question = 0; question < this.#decisions.length; question++) {
+			const answer = this.#answer(question);
+			if (answer === undefined) {
+				this.#showQuestion(question);
+				this.#notice = "Answer this question before sending.";
+				return;
+			}
+			answers.push(answer);
+		}
+		this.#step = { kind: "review", answers };
+		this.#resetScroll();
 	}
 
-	/** Focus the next or previous question at its answer; past the last question, the Submit row. */
-	#jumpQuestion(delta: number): void {
-		const item = this.#items[this.#focus]!;
-		const current = item === "submit" ? this.#decisions.length : item.decision;
-		const target = current + delta;
-		if (target >= this.#decisions.length) this.#focus = this.#items.length - 1;
-		else this.#focusQuestion(Math.max(0, target));
+	#showQuestion(index: number): void {
+		const decision = this.#decisions[index]!;
+		const draft = this.#drafts[index]!;
+		this.#step = { kind: "question", index, row: draft.choice ?? (decision.options.length > 0 ? 0 : TEXT_ROW) };
+		this.#resetScroll();
 	}
 
-	#focusQuestion(index: number): void {
-		const choice = this.#drafts[index]!.choice;
-		const row = choice ?? (this.#decisions[index]!.options.length > 0 ? 0 : TEXT_ROW);
-		this.#focus = this.#items.findIndex(item => item !== "submit" && item.decision === index && item.row === row);
-	}
-
-	#submit(): void {
-		const answers = this.#decisions.map((_, index) => this.#answer(index));
-		const missing = answers.findIndex(answer => answer === undefined);
-		if (missing === -1) return this.#close(answers as string[]);
-		this.#flagged = true;
-		const left = answers.filter(answer => answer === undefined).length;
-		this.#notice = `${left} unanswered: answer every question before submitting`;
-		this.#focusQuestion(missing);
+	#resetScroll(): void {
+		this.#scroll = 0;
+		this.#followFocus = false;
 	}
 
 	// ─── Painting ───────────────────────────────────────────────────────────
 
 	#paint(width: number): readonly string[] {
 		this.#revision();
-		const height = this.#size().rows;
+		const { rows: height } = this.#size();
 		if (height <= 0 || width <= 0) return [];
-		const chrome = height >= 4;
-		const bodyHeight = chrome ? height - 2 : height;
-		const layout = this.#layout(width);
-		if (!this.#reading) this.#scrollTo(layout, bodyHeight);
-		this.#scroll = Math.max(0, Math.min(this.#scroll, layout.lines.length - bodyHeight));
-		const body = layout.lines.slice(this.#scroll, this.#scroll + bodyHeight);
-		while (body.length < bodyHeight) body.push("");
-		const rows = chrome ? [this.#title(width), ...body, this.#footer(width, layout, bodyHeight)] : body;
-		return rows.map(row => truncate(row, width));
-	}
-
-	/** Keep the focused row on screen, with its question (and the group context) above it when they fit. */
-	#scrollTo(layout: Layout, bodyHeight: number): void {
-		const span = layout.spans[this.#focus]!;
-		const item = this.#items[this.#focus]!;
-		const anchor = item === "submit" ? span.start : layout.anchors[item.decision]!;
-		const top = span.end - anchor < bodyHeight ? anchor : span.start;
-		if (top < this.#scroll) this.#scroll = top;
-		if (span.end >= this.#scroll + bodyHeight) this.#scroll = Math.min(span.start, span.end - bodyHeight + 1);
-	}
-
-	#title(width: number): string {
 		const theme = this.#theme;
-		const count = this.#decisions.length;
-		const left = `${theme.style("accent strong", " Decisions")}${theme.style("muted", `  ${this.#answeredCount()}/${count} answered`)}`;
-		const right = this.#scroll > 0 ? theme.style("muted", "↑ more ") : "";
-		return this.#spread(left, right, width);
+		const ascii = theme.symbols.preset === "ascii";
+		const framed = width >= 24 && height >= 12;
+		const dialogWidth = Math.min(76, width - (width >= 24 ? 4 : 0));
+		const inset = framed ? 3 : 0;
+		const contentWidth = dialogWidth - inset * 2;
+		const { lines, focus } = this.#layout(contentWidth);
+		const footerRows = height >= 4 ? 1 : 0;
+		const bodyHeight = height - (framed ? 4 : 0) - footerRows;
+		const overflow = lines.length > bodyHeight;
+		const showScroll = overflow && bodyHeight > 2;
+		const viewHeight = bodyHeight - (showScroll ? 1 : 0);
+		this.#pageRows = Math.max(1, viewHeight - 1);
+		if (this.#followFocus && focus) {
+			if (focus.start < this.#scroll) this.#scroll = focus.start;
+			else if (focus.end >= this.#scroll + viewHeight)
+				this.#scroll = Math.max(focus.start, focus.end - viewHeight + 1);
+		}
+		this.#scroll = Math.max(0, Math.min(this.#scroll, lines.length - viewHeight));
+		const body = lines.slice(this.#scroll, this.#scroll + viewHeight);
+		if (showScroll) {
+			const above = this.#scroll > 0;
+			const below = this.#scroll + viewHeight < lines.length;
+			const hint = above && below ? "PgUp/PgDn" : above ? "PgUp" : "PgDn";
+			body.push(theme.style("muted", `${hint}  Scroll`));
+		}
+		if (footerRows) {
+			if (framed) body.push("");
+			body.push(this.#footer(contentWidth));
+		}
+		const left = " ".repeat(Math.floor((width - dialogWidth) / 2));
+		const edge = (text: string) => theme.style("borderMuted", text);
+		const side = edge(ascii ? "|" : "│");
+		const rows = body.map(row => {
+			const content = truncate(row, contentWidth, ascii ? "..." : "…", framed);
+			return framed ? `${left}${side}  ${content}  ${side}` : `${left}${content}`;
+		});
+		if (framed) {
+			const rule = (ascii ? "-" : "─").repeat(dialogWidth - 2);
+			rows.unshift(left + edge(`${ascii ? "+" : "╭"}${rule}${ascii ? "+" : "╮"}`), `${left}${side}${" ".repeat(dialogWidth - 2)}${side}`);
+			rows.push(left + edge(`${ascii ? "+" : "╰"}${rule}${ascii ? "+" : "╯"}`));
+		}
+		const centered = Array<string>(height).fill("");
+		let top = Math.floor((height - rows.length) / 2);
+		for (const row of rows) centered[top++] = row;
+		return centered;
 	}
 
-	#footer(width: number, layout: Layout, bodyHeight: number): string {
+	#footer(width: number): string {
 		const theme = this.#theme;
-		const below = this.#scroll + bodyHeight < layout.lines.length ? theme.style("muted", "↓ more ") : "";
-		const left = this.#notice
-			? theme.style("warning", ` ${this.#notice}`)
-			: theme.style(
-					"dim",
-					this.#reading ? " PgUp/PgDn scroll · Esc dismiss · Any other key returns to your answer" :
-						" Esc dismiss · ↑↓ move · Enter choose · Tab next question · PgUp/PgDn scroll",
-				);
-		return this.#spread(truncate(left, Math.max(0, width - visibleWidth(below))), below, width);
-	}
-
-	#spread(left: string, right: string, width: number): string {
-		const gap = width - visibleWidth(left) - visibleWidth(right);
-		return gap > 0 ? `${left}${" ".repeat(gap)}${right}` : left;
+		const step = this.#step;
+		const review = step.kind === "review";
+		const back = review || step.index > 0;
+		const hasOptions = !review && this.#decisions[step.index]!.options.length > 0;
+		const action = review
+			? (step.answers.length === 1 ? "Send answer" : "Send answers")
+			: (step.index + 1 === this.#decisions.length ? "Review" : "Continue");
+		const primary = theme.style("accent strong", `Enter  ${action}`);
+		if (this.#notice) return theme.style("warning", this.#notice);
+		const move = theme.symbols.preset === "ascii" ? "Up/Down  Move" : "↑↓  Move";
+		const hints = [back ? "Shift+Tab  Back" : "", "Esc  Cancel", hasOptions ? move : ""];
+		let controls = "";
+		for (const hint of hints) {
+			if (!hint) continue;
+			const next = controls ? `${controls}   ${hint}` : hint;
+			if (next.length + 2 + visibleWidth(primary) <= width) controls = next;
+		}
+		return theme.style("muted", controls) + " ".repeat(Math.max(0, width - controls.length - visibleWidth(primary))) + primary;
 	}
 
 	#layout(width: number): Layout {
 		const theme = this.#theme;
-		const lines: string[] = [];
-		const spans: Layout["spans"] = [];
-		const anchors: number[] = [];
-		const ascii = theme.symbols.preset === "ascii";
-		const pointer = (focused: boolean) => (focused ? theme.style("accent", ascii ? " > " : " › ") : "   ");
-		const mark = (chosen: boolean) =>
-			theme.style(chosen ? "accent" : "muted", chosen ? (ascii ? "(*)" : "●") : ascii ? "( )" : "○");
-		let item = 0;
-		const place = (rows: string[]) => {
-			spans[item++] = { start: lines.length, end: lines.length + rows.length - 1 };
-			lines.push(...rows);
-		};
-		this.#decisions.forEach((decision, index) => {
-			const draft = this.#drafts[index]!;
-			const context = decision.context.trim();
-			const opensGroup = index === 0 || context !== this.#decisions[index - 1]!.context.trim();
-			if (opensGroup && index > 0) lines.push("");
-			anchors[index] = lines.length;
-			if (opensGroup && context !== "") {
-				const bar = theme.style("accent", ascii ? "| " : "│ ");
-				for (const row of this.#wrapText(context, width - 3)) lines.push(` ${bar}${row}`);
-				lines.push("");
-			}
-			const unanswered = this.#flagged && this.#answer(index) === undefined;
-			const number = `${index + 1}. `;
-			const question = this.#beside(
-				` ${theme.style("accent strong", number)}`,
-				theme.style("strong", decision.question.trim()) + (unanswered ? theme.style("warning", "  (unanswered)") : ""),
-				width,
-			);
-			lines.push(...question);
-			decision.options.forEach((option, row) => {
-				const focused = this.#focus === item;
-				const chosen = draft.choice === row;
-				const label = focused ? theme.style("accent strong", option) : chosen ? theme.style("strong", option) : option;
-				place(this.#beside(`${pointer(focused)} ${mark(chosen)} `, label, width));
+		const step = this.#step;
+		if (step.kind === "review") {
+			const title = step.answers.length === 1 ? "Review your answer" : "Review your answers";
+			const lines = [theme.style("strong", title)];
+			step.answers.forEach((answer, index) => {
+				lines.push("", ...this.#wrapText(this.#decisions[index]!.question, width).map(row => theme.style("muted", row)));
+				lines.push(...this.#wrapText(answer, width));
 			});
-			const focused = this.#focus === item;
-			if (decision.options.length === 0) {
-				place(this.#input(`${pointer(focused)} `, draft, focused, "type your answer", width));
-			} else {
-				const other = theme.style(focused ? "accent" : "muted", "Other:");
-				const prefix = `${pointer(focused)} ${mark(draft.choice === TEXT_ROW)} ${other} `;
-				place(this.#input(prefix, draft, focused, "write another answer", width));
+			return { lines };
+		}
+		const { context, question, options } = this.#decisions[step.index]!;
+		const draft = this.#drafts[step.index]!;
+		const lines: string[] = [];
+		if (this.#decisions.length > 1) {
+			lines.push(theme.style("muted", `Question ${step.index + 1} of ${this.#decisions.length}`), "");
+		}
+		lines.push(...this.#wrapText(question, width).map(row => theme.style("strong", row)), "");
+		if (context.trim() !== "") {
+			lines.push(...this.#wrapText(context.trim(), width).map(row => theme.style("muted", row)), "");
+		}
+		let focus: Layout["focus"];
+		const ascii = theme.symbols.preset === "ascii";
+		const prefixWidth = width >= 6 ? 4 : 0;
+		const option = (label: string, row: number) => {
+			const focused = step.row === row;
+			const chosen = draft.choice === row;
+			const mark = chosen ? (ascii ? "*" : "●") : (ascii ? "o" : "○");
+			const prefix = prefixWidth === 0 ? "" : `${focused ? (ascii ? ">" : "›") : " "} ${mark} `;
+			const start = lines.length;
+			this.#wrapText(label, width - prefixWidth).forEach((part, index) => {
+				const text = (index === 0 ? prefix : " ".repeat(prefixWidth)) + part;
+				lines.push(focused
+					? theme.style("selectedBg strong", truncate(text, width, ascii ? "..." : "…", true))
+					: chosen ? theme.style("accent strong", text) : text);
+			});
+			if (focused) focus = { start, end: lines.length - 1 };
+		};
+		options.forEach(option);
+		if (options.length > 0) option("Write my own answer", TEXT_ROW);
+		if (step.row === TEXT_ROW || draft.choice === TEXT_ROW) {
+			const focused = step.row === TEXT_ROW;
+			const indent = " ".repeat(options.length > 0 ? prefixWidth : 0);
+			const { rows, caret } = this.#input(draft, focused, width - indent.length);
+			if (focused && (caret > 0 || focus === undefined)) {
+				focus = { start: lines.length + caret, end: lines.length + caret };
+			} else if (focused && focus) {
+				focus.end = lines.length;
 			}
-			lines.push("");
-		});
-		const ready = this.#answeredCount() === this.#decisions.length;
-		const focused = this.#focus === item;
-		const label = ascii ? "[ Submit ]" : "⏎ Submit";
-		const button = focused ? theme.style("accent strong inverse", ` ${label} `) : theme.style("accent", ` ${label} `);
-		const status = ready ? "" : theme.style("muted", `  ${this.#decisions.length - this.#answeredCount()} unanswered`);
-		place([` ${button}${status}`]);
-		return { lines, spans, anchors };
-	}
-
-	/** `content` word-wrapped beside `prefix`, continuation rows indented under the content. */
-	#beside(prefix: string, content: string, width: number): string[] {
-		const prefixWidth = visibleWidth(prefix);
-		const rows = this.#wrapText(content, width - prefixWidth);
-		const pad = " ".repeat(prefixWidth);
-		return rows.map((row, index) => `${index === 0 ? prefix : pad}${row}`);
+			for (const row of rows) lines.push(indent + row);
+		}
+		return { lines, focus };
 	}
 
 	#wrapText(text: string, width: number): string[] {
@@ -387,22 +393,19 @@ class DecisionForm {
 	}
 
 	/** A text box: hard-wrapped so every typed space and the caret stay visible. */
-	#input(prefix: string, draft: Draft, focused: boolean, placeholder: string, width: number): string[] {
+	#input(draft: Draft, focused: boolean, width: number): { rows: string[]; caret: number } {
 		const theme = this.#theme;
-		let content: string;
 		if (draft.text.length === 0) {
-			content = focused ? `${theme.inverse(" ")}${theme.style("dim", placeholder)}` : theme.style("dim", placeholder);
-		} else if (focused) {
-			const before = draft.text.slice(0, draft.cursor).join("");
-			const at = draft.text[draft.cursor] ?? " ";
-			const after = draft.text.slice(draft.cursor + 1).join("");
-			content = `${before}${theme.inverse(at)}${after}`;
-		} else {
-			content = draft.text.join("");
+			const placeholder = ` ${theme.style("muted", "Type your answer")}`;
+			return { rows: wrapChars(theme.inverse(" ") + placeholder, width), caret: 0 };
 		}
-		const prefixWidth = visibleWidth(prefix);
-		const rows = wrapChars(content, Math.max(1, width - prefixWidth));
-		const pad = " ".repeat(prefixWidth);
-		return (rows.length > 0 ? rows : [""]).map((row, index) => `${index === 0 ? prefix : pad}${row}`);
+		if (!focused) return { rows: wrapChars(draft.text.join(""), width), caret: 0 };
+		const before = draft.text.slice(0, draft.cursor).join("");
+		const at = theme.inverse(draft.text[draft.cursor] ?? " ");
+		const after = draft.text.slice(draft.cursor + 1).join("");
+		return {
+			rows: wrapChars(before + at + after, width),
+			caret: wrapChars(before + at, width).length - 1,
+		};
 	}
 }
