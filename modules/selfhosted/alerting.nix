@@ -11,6 +11,7 @@
     let
       matrixEnabled = !ciMode;
       servers = lib.concatStringsSep "|" (hostsWithRole "server");
+      serverReporting = ''up{host=~"${servers}"} == 1'';
       # Report pod restarts, replaced pods, and image changes of the local cluster.
       podWatch = matrixEnabled && config.services.k3s.enable;
       credentials = "/run/credentials/matrix-notifier.service";
@@ -243,8 +244,21 @@
           };
         }
         {
+          alert = "MonitoringHostDown";
+          expr = ''(up{job="node",host=~"${servers}"} == 0) unless on(host) (${serverReporting})'';
+          for = "5m";
+          labels.severity = "critical";
+          annotations = {
+            summary = "Server unreachable from monitoring: {{ $labels.host }}";
+            description = "Prometheus cannot scrape any exporter on this server for 5 minutes. Check power and network connectivity.";
+          };
+        }
+        {
           alert = "MonitoringExporterDown";
-          expr = ''up{job=~"node|smartctl",host=~"${servers}"} == 0 or up{job=~"zfs|ilofan",host="${storageHost}"} == 0'';
+          expr = ''
+            (up{job=~"node|smartctl",host=~"${servers}"} == 0 or up{job=~"zfs|ilofan",host="${storageHost}"} == 0)
+            and on(host) (${serverReporting})
+          '';
           for = "5m";
           labels.severity = "critical";
           annotations = {
