@@ -37,7 +37,16 @@
       environment.sessionVariables.GTK_IM_MODULE = "simple";
 
       home-manager.users.${username} = {
-        fonts.fontconfig.enable = true;
+        fonts.fontconfig = {
+          enable = true;
+          # Metric-compatible with Arial and Times New Roman, the Chromium
+          # defaults for sans-serif and serif. Apps that use the fontconfig
+          # defaults, such as Ladybird, then lay out pages as Brave does.
+          defaultFonts = {
+            sansSerif = [ "Liberation Sans" ];
+            serif = [ "Liberation Serif" ];
+          };
+        };
         home.packages = with pkgs; [
           pipewire.jack
 
@@ -45,6 +54,8 @@
           wl-clipboard
 
           # Fonts
+          adwaita-fonts # the GTK interface font
+          corefonts # Arial, Times New Roman: Ladybird does not use the Liberation aliases
           nerd-fonts.jetbrains-mono
           noto-fonts-color-emoji
         ];
