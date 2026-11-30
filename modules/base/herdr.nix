@@ -70,6 +70,7 @@ in
             ];
             text = builtins.readFile ./herdr-lazygit-keys.sh;
           };
+          moves = pkgs.callPackage ../../herdr/moves/package.nix { };
         in
         {
           xdg.configFile =
@@ -88,7 +89,12 @@ in
                 lazygit-popup = inputs.herdr-lazygit;
                 # Inert until a layout names it as its pane header.
                 hoverfocus = inputs.herdr-hoverfocus;
-              };
+              }
+            // {
+              "herdr-app/layouts/main-moves.json".source = "${moves}/layouts/main-moves.json";
+              "herdr-app/mods/move-tabs".source = "${moves}/mods/move-tabs";
+              "herdr-app/mods/move-menu".source = "${moves}/mods/move-menu";
+            };
 
           systemd.user.services.herdr-lazygit-keys = {
             Unit.Description = "Merge the lazygit mod shortcut into Herdr";

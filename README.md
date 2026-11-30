@@ -72,6 +72,10 @@ Workstations install [herdr-lazygit](https://github.com/kevinpita/herdr-lazygit)
 
 Workstations also install [herdr-app-hoverfocus](https://github.com/monorkin/herdr-app-hoverfocus), which focuses the pane under the pointer. It is a third-party mod, so `flake.nix` pins it to an audited commit and the daily input update leaves it alone. The mod works only in a layout that names it as its pane header. Layouts stay user-managed.
 
+Workstations also install the `main-moves` layout. Select it with `herdr-app do layout.switch --name main-moves`. Right-click a tab to move it to another space on the same machine or to a new space. Right-click a terminal pane in a split to give it its own tab. For a mod pane, use the tab's **Move pane to new tab…** menu. The moves leave running terminals in place on their machine. If you move a space's last tab, the source space disappears.
+
+To use the moves in a personal layout, set its root `terminal_menu` to `move-menu`. Change the tab bar's `content.mod` from `tabs` to `move-tabs`.
+
 ## Documentation
 
 - [Install a machine](INSTALL.md): new hosts, reinstalls, secrets, and first-boot setup.
