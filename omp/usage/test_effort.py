@@ -1,8 +1,8 @@
 import gzip
-import io
+import subprocess
+import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
 from pathlib import Path
 
 from aiohttp.test_utils import TestClient, TestServer
@@ -10,7 +10,7 @@ from effort import create_app, open_store
 from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (
     ExportTraceServiceRequest,
 )
-from track import metrics, print_report, read_effort
+from track import read_effort
 
 
 class EffortTracking(unittest.IsolatedAsyncioTestCase):
@@ -85,17 +85,31 @@ class EffortTracking(unittest.IsolatedAsyncioTestCase):
             ("openai", "gpt-6.2-sol", "medium", 1, 0, 50, 50, 20, 30, 0),
             ("openai", "gpt-6.2-sol", "unknown", 1, 1, 50, 50, 20, 30, None),
         ])
-        state = {"collected": 1000, "quotas": [], "effort": rows}
-        export = "\n".join(metrics(state, []))
+
+        def run_cli(mode):
+            return subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("track.py")), "--state-dir", str(self.db.parent), mode],
+                check=True, capture_output=True, text=True, timeout=5,
+            ).stdout
+
+        usage_file = self.db.with_name("usage.prom")
+        usage_file.write_text("omp_quota_used_percent 50\n")
+        run_cli("collect-effort")
+        export = usage_file.read_text()
+        self.assertNotIn("omp_quota_used_percent", export)
+        self.assertIn("omp_effort_collection_timestamp_seconds ", export)
         self.assertIn('model="gpt-6.2-sol",effort="high",kind="output"} 60', export)
         self.assertIn('model="gpt-6.2-sol",effort="high",kind="reasoning_output"} 12', export)
         self.assertIn('model="gpt-6.2-sol",effort="medium",kind="reasoning_output"} 0', export)
         self.assertNotIn('effort="unknown",kind="reasoning_output"', export)
         self.assertIn('model="gpt-6.2-sol",effort="high",reasoning="unknown"} 1', export)
-        report = io.StringIO()
-        with redirect_stdout(report):
-            self.assertTrue(print_report(state, 1000))
-        self.assertIn("Reasoning within output: 12 reported. Unknown on 1/2 calls.", report.getvalue())
+        report = run_cli("report")
+        self.assertIn("This machine, since trace collection began:", report)
+        self.assertIn("Reasoning within output: 12 reported. Unknown on 1/2 calls.", report)
+        self.db.with_name("usage.json").write_text('{"collected": 0, "quotas": []}')
+        stale_report = run_cli("report")
+        self.assertIn("OMP subscription quota collection is stale.", stale_report)
+        self.assertIn(report, stale_report)
         self.assertNotIn(b"private-prompt-should-not-be-stored", self.db.with_suffix(".db-wal").read_bytes())
 
 

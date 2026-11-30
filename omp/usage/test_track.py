@@ -63,7 +63,7 @@ class Tracking(unittest.TestCase):
     def collect(self, *reports, unreported=(), now=None):
         (self.root / "response.json").write_text(json.dumps({"reports": reports, "accountsWithoutUsage": unreported}))
         self.run_cli("collect", "--omp", str(self.omp), "--db", str(self.db), "--hostname", "minidesk", now=now)
-        return (self.root / "usage.prom").read_text()
+        return (self.root / "broker.prom").read_text()
 
     def record(self, install, model="claude-fable-5-2", provider=CLAUDE):
         with sqlite3.connect(self.db) as db:

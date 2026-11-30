@@ -230,15 +230,19 @@ def metrics(state, rows):
             if change["observed_ratio"] is not None:
                 yield sample("omp_quota_observed_points_per_million_tokens", change["observed_ratio"], **labels)
 
+
+def effort_metrics(rows):
+    yield "# HELP omp_effort_collection_timestamp_seconds Unix timestamp of the last local trace export."
+    yield sample("omp_effort_collection_timestamp_seconds", time.time_ns() / 1_000_000_000)
     yield "# HELP omp_effort_requests_total Requests in local OMP traces, split by reasoning reporting status."
     yield "# TYPE omp_effort_requests_total counter"
-    for provider, model, effort, requests, unknown, *_ in state["effort"]:
+    for provider, model, effort, requests, unknown, *_ in rows:
         labels = {"provider": provider, "model": model, "effort": effort}
         yield sample("omp_effort_requests_total", requests - unknown, **labels, reasoning="reported")
         yield sample("omp_effort_requests_total", unknown, **labels, reasoning="unknown")
     yield "# HELP omp_effort_tokens_total Tokens in local OMP traces by model, requested thinking level and kind."
     yield "# TYPE omp_effort_tokens_total counter"
-    for provider, model, effort, _, _, *tokens in state["effort"]:
+    for provider, model, effort, _, _, *tokens in rows:
         labels = {"provider": provider, "model": model, "effort": effort}
         for kind, count in zip((*TOKEN_KINDS, "reasoning_output"), tokens):
             if count is not None:
@@ -257,9 +261,7 @@ def atomic_write(path, text):
             temporary.unlink(missing_ok=True)
 
 
-def print_report(state, now):
-    if now - state["collected"] >= FRESH_MS:
-        raise ValueError("OMP usage collection is stale")
+def print_quota_report(state, now):
     quotas = [quota for quota in state["quotas"] if now - quota["fetched"] < FRESH_MS
               and (quota["reset"] is None or quota["reset"] > now)]
     for provider in PROVIDERS:
@@ -280,39 +282,57 @@ def print_report(state, now):
                         print(f"  {NAMES[origin]}: {requests:,} recorded requests, {tokens:,} tokens.")
                 if change["observed_ratio"] is not None:
                     print(f'  Observed {change["observed_ratio"]:.2g} points per 1M recorded tokens. Not a conversion rate.')
-    effort_rows = state.get("effort", [])
-    if effort_rows:
-        print("\nThis machine, since trace collection began:")
-        for provider, model, effort, requests, unknown, input_tokens, cache_read, cache_write, output, reasoning in effort_rows:
-            reasoning_text = "unknown" if reasoning is None else f"{reasoning:,} reported"
-            print(f"  {provider}/{model} [{effort}]: {requests:,} calls. "
-                  f"Tokens: {input_tokens:,} input, {cache_read:,} cache read, {cache_write:,} cache write, {output:,} output.")
-            print(f"    Reasoning within output: {reasoning_text}. Unknown on {unknown:,}/{requests:,} calls.")
-    return bool(quotas or effort_rows)
+    return bool(quotas)
+
+
+def print_effort_report(rows):
+    print("This machine, since trace collection began:")
+    for provider, model, effort, requests, unknown, input_tokens, cache_read, cache_write, output, reasoning in rows:
+        reasoning_text = "unknown" if reasoning is None else f"{reasoning:,} reported"
+        print(f"  {provider}/{model} [{effort}]: {requests:,} calls. "
+              f"Tokens: {input_tokens:,} input, {cache_read:,} cache read, {cache_write:,} cache write, {output:,} output.")
+        print(f"    Reasoning within output: {reasoning_text}. Unknown on {unknown:,}/{requests:,} calls.")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Compare OMP broker activity with subscription quota samples.")
+    parser = argparse.ArgumentParser(description="Report local OMP thinking-level usage and broker subscription quotas.")
     parser.add_argument("--state-dir", type=Path, default=Path("/var/lib/omp-usage-tracking"))
     modes = parser.add_subparsers(dest="mode", required=True)
     scan = modes.add_parser("collect")
     scan.add_argument("--omp", required=True)
     scan.add_argument("--db", type=Path, required=True)
     scan.add_argument("--hostname", required=True)
+    modes.add_parser("collect-effort")
     modes.add_parser("report")
     args = parser.parse_args()
     state_file = args.state_dir / "usage.json"
+    effort_db = args.state_dir / "effort.db"
     try:
+        if args.mode == "collect-effort":
+            # Replaces the old combined file on the broker to avoid duplicate samples.
+            atomic_write(args.state_dir / "usage.prom", "\n".join(effort_metrics(read_effort(effort_db))) + "\n")
+            return 0
         previous = json.loads(state_file.read_text()) if state_file.exists() else {}
         if args.mode == "report":
-            if not previous:
-                raise ValueError("no usage data collected yet")
-            return 0 if print_report(previous, time.time_ns() // 1_000_000) else 1
+            rows = read_effort(effort_db)
+            now = time.time_ns() // 1_000_000
+            has_quotas = False
+            if previous:
+                if now - previous["collected"] < FRESH_MS:
+                    has_quotas = print_quota_report(previous, now)
+                else:
+                    print("OMP subscription quota collection is stale.")
+            if rows:
+                if previous:
+                    print()
+                print_effort_report(rows)
+            elif not previous:
+                print("No local OMP trace usage collected yet.")
+            return 0 if has_quotas or rows else 1
         payload = read_reports(args.omp)
         rows = read_usage(args.db, args.hostname)
         state = collect(payload, rows, previous, time.time_ns() // 1_000_000)
-        state["effort"] = read_effort(args.state_dir / "effort.db")
-        atomic_write(args.state_dir / "usage.prom", "\n".join(metrics(state, rows)) + "\n")
+        atomic_write(args.state_dir / "broker.prom", "\n".join(metrics(state, rows)) + "\n")
         atomic_write(state_file, json.dumps(state) + "\n")
         return 0
     except (OSError, ValueError, KeyError, TypeError, sqlite3.Error, subprocess.SubprocessError) as error:

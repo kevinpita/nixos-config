@@ -134,13 +134,13 @@ One host can set `omp.authBroker.enable` to run `omp auth-broker serve` as a sys
 
 Run `omp usage` or `/usage` for the account quota and reset times. Run `omp usage --history` for quota history, `omp stats --summary` for local session statistics, and `omp usage clients` for broker-observed requests and tokens by machine. The dollar estimates are not subscription charges.
 
-After deployment, restart OMP on the broker host so it starts reporting its own calls. Run `omp-usage-report` on that host for remaining capacity and recent quota changes. Open **OMP subscriptions** in Grafana for history and per-machine activity. The collector reads OMP quota reports and usage tables. It does not make model calls.
+After deployment, restart OMP on each machine. Run `omp-usage-report` to see its local usage. On the broker host, the command also shows remaining capacity and recent quota changes. Open **OMP subscriptions** in Grafana for history across machines. The quota collector reads OMP quota reports and usage tables. It does not make model calls.
 
 Quota applies to the account, not to a machine. Activity next to a quota increase shows which machines reported matching requests, not what fraction each machine consumed. An increase with no matching activity is unattributed. Other clients, missing records, and delayed provider updates can cause this. The observed percentage points per million recorded tokens describe a sample, not a conversion rate. The collector does not compare across resets or assign provider-wide counters to one of several accounts.
 
 The collector compares samples only when it reads the usage counters within one minute of each quota sample. Cached samples still show remaining capacity, but do not establish which machines were active at the time.
 
-The broker host also collects local OMP request traces for the thinking-level panels and `omp-usage-report`. It keeps counts by provider, model, and requested effort. It does not store prompts or replies. Old sessions and other hosts have no thinking-level history. If a trace omits effort or the reasoning token count, the report shows it as unknown. Reasoning tokens are part of output and do not add to the total.
+Each machine collects its own OMP request traces, even when it uses the auth broker for login. The collector keeps counts by provider, model, and requested effort. It does not store prompts or replies. Use **Thinking-level host** in Grafana to filter the thinking-level panels without changing the account quota panels. Calls made before trace collection started, and calls from other clients, have no thinking-level history. If a trace omits effort or the reasoning token count, the report shows it as unknown. Reasoning tokens are part of output and do not add to the total.
 
 ## Configuration or package?
 

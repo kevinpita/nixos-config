@@ -1,14 +1,33 @@
 {
   "uid": "omp-subscriptions",
   "title": "OMP subscriptions",
-  "description": "Account quota from Claude and Codex, beside OMP activity reported to the auth broker. Missing records and activity outside OMP are not attributed to a machine.",
+  "description": "Shared account quota from Claude and Codex, activity reported to the auth broker, and local thinking-level usage by host. Missing records and activity outside OMP are not attributed to a machine.",
   "tags": ["nixos", "omp"],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 3,
   "editable": false,
   "refresh": "1m",
   "time": {"from": "now-24h", "to": "now"},
+  "templating": {
+    "list": [
+      {
+        "name": "effort_host",
+        "label": "Thinking-level host",
+        "type": "query",
+        "datasource": {"type": "prometheus", "uid": "prometheus"},
+        "query": {"query": "label_values(omp_effort_collection_timestamp_seconds, host)", "refId": "StandardVariableQuery"},
+        "definition": "label_values(omp_effort_collection_timestamp_seconds, host)",
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "options": [],
+        "current": {"text": "All", "value": "$__all"}
+      }
+    ]
+  },
   "panels": [
     {
       "id": 1, "title": "Quota remaining", "type": "stat",
@@ -68,19 +87,19 @@
       "fieldConfig": {"defaults": {"unit": "suffix:p.p./1M tokens", "min": 0, "custom": {"showPoints": "always", "lineWidth": 0}}, "overrides": []}
     },
     {
-      "id": 8, "title": "Tokens by model and thinking level", "type": "timeseries",
+      "id": 8, "title": "Tokens by host, model, and thinking level", "type": "timeseries",
       "description": "15-minute rate from local OMP request traces. Reasoning is a subset of output, not extra tokens. Unknown effort means the trace had no explicit level.",
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "gridPos": {"x": 0, "y": 29, "w": 24, "h": 9},
-      "targets": [{"refId": "A", "expr": "60 * rate(omp_effort_tokens_total[15m]) and on(instance, job) (time() - omp_usage_collection_timestamp_seconds < 900)", "legendFormat": "{{model}} · {{effort}} · {{kind}}"}],
+      "targets": [{"refId": "A", "expr": "60 * rate(omp_effort_tokens_total{host=~\"${effort_host:regex}\"}[15m]) and on(instance, job) (time() - omp_effort_collection_timestamp_seconds < 900)", "legendFormat": "{{host}} · {{model}} · {{effort}} · {{kind}}"}],
       "fieldConfig": {"defaults": {"unit": "suffix:tokens/min", "min": 0}, "overrides": []}
     },
     {
-      "id": 9, "title": "Tokens per call by thinking level", "type": "stat",
+      "id": 9, "title": "Tokens per call by host and thinking level", "type": "stat",
       "description": "Average over the selected time range. Counts uncached input, cache reads, cache writes, and output. Does not add reasoning twice or convert tokens to quota.",
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "gridPos": {"x": 0, "y": 38, "w": 12, "h": 8},
-      "targets": [{"refId": "A", "expr": "sum by(provider, model, effort) (increase(omp_effort_tokens_total{kind!=\"reasoning_output\"}[$__range])) / (sum by(provider, model, effort) (increase(omp_effort_requests_total[$__range])) > 0)", "legendFormat": "{{model}} · {{effort}}", "instant": true}],
+      "targets": [{"refId": "A", "expr": "sum by(host, provider, model, effort) (increase(omp_effort_tokens_total{host=~\"${effort_host:regex}\",kind!=\"reasoning_output\"}[$__range])) / (sum by(host, provider, model, effort) (increase(omp_effort_requests_total{host=~\"${effort_host:regex}\"}[$__range])) > 0)", "legendFormat": "{{host}} · {{model}} · {{effort}}", "instant": true}],
       "fieldConfig": {"defaults": {"unit": "suffix:tokens/call", "decimals": 0, "noValue": "No observed calls"}, "overrides": []},
       "options": {"colorMode": "none", "graphMode": "none", "textMode": "value_and_name", "reduceOptions": {"calcs": ["lastNotNull"], "values": false}}
     },
@@ -89,7 +108,7 @@
       "description": "15-minute rate from local OMP traces. Unknown is not zero. The reasoning token series counts only calls for which OMP received a split.",
       "datasource": {"type": "prometheus", "uid": "prometheus"},
       "gridPos": {"x": 12, "y": 38, "w": 12, "h": 8},
-      "targets": [{"refId": "A", "expr": "60 * rate(omp_effort_requests_total[15m]) and on(instance, job) (time() - omp_usage_collection_timestamp_seconds < 900)", "legendFormat": "{{model}} · {{effort}} · {{reasoning}}"}],
+      "targets": [{"refId": "A", "expr": "60 * rate(omp_effort_requests_total{host=~\"${effort_host:regex}\"}[15m]) and on(instance, job) (time() - omp_effort_collection_timestamp_seconds < 900)", "legendFormat": "{{host}} · {{model}} · {{effort}} · {{reasoning}}"}],
       "fieldConfig": {"defaults": {"unit": "suffix:calls/min", "min": 0}, "overrides": []}
     }
   ]

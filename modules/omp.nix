@@ -280,18 +280,8 @@ in
             ${
               lib.optionalString (authBrokerUrl != null) "--set-default OMP_AUTH_BROKER_URL ${authBrokerUrl}"
             } \
-            ${
-              lib.optionalString config.omp.authBroker.enable (
-                lib.escapeShellArgs [
-                  "--set-default"
-                  "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"
-                  "http://127.0.0.1:${toString ompEffortPort}/v1/traces"
-                  "--set-default"
-                  "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"
-                  "false"
-                ]
-              )
-            } \
+            --set-default OTEL_EXPORTER_OTLP_TRACES_ENDPOINT http://127.0.0.1:${toString ompEffortPort}/v1/traces \
+            --set-default OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT false \
             --run 'if [ "''${TERM_PROGRAM-}" = herdr ]; then export PI_FORCE_IMAGE_PROTOCOL="''${PI_FORCE_IMAGE_PROTOCOL-kitty}" PI_KITTY_PLACEHOLDERS="''${PI_KITTY_PLACEHOLDERS-0}"; fi' \
             ${
               lib.optionalString (config.omp.optInPluginDirs != { }) "--run ${lib.escapeShellArg ompOptInPlugins}"
@@ -401,8 +391,6 @@ in
               --add-flags "--dangerously-skip-permissions"
           '';
         })
-      ]
-      ++ lib.optionals config.omp.authBroker.enable [
         (pkgs.writeShellScriptBin "omp-usage-report" ''
           exec ${lib.getExe pkgs.python3} ${../omp/usage/track.py} \
             --state-dir /var/lib/${ompUsageDirectory} report "$@"
@@ -414,11 +402,11 @@ in
         package = ompPackage;
       };
 
-      services.prometheus.exporters.node.extraFlags = lib.mkIf config.omp.authBroker.enable [
+      services.prometheus.exporters.node.extraFlags = [
         "--collector.textfile.directory=/var/lib/${ompUsageDirectory}"
       ];
 
-      systemd.services.omp-effort-traces = lib.mkIf config.omp.authBroker.enable {
+      systemd.services.omp-effort-traces = {
         description = "Record OMP thinking-level token totals from local traces";
         wantedBy = [ "multi-user.target" ];
         serviceConfig = {
@@ -433,10 +421,10 @@ in
         };
       };
 
-      systemd.services.omp-usage-tracking = lib.mkIf config.omp.authBroker.enable {
-        description = "Collect OMP subscription quotas and per-machine usage";
-        wants = [ "omp-auth-broker.service" ];
-        after = [ "omp-auth-broker.service" ];
+      systemd.services.omp-usage-tracking = {
+        description = "Export local OMP usage and collect quotas on the auth broker";
+        wants = lib.optional config.omp.authBroker.enable "omp-auth-broker.service";
+        after = lib.optional config.omp.authBroker.enable "omp-auth-broker.service";
         environment.HOME = config.users.users.${username}.home;
         serviceConfig = {
           Type = "oneshot";
@@ -448,13 +436,16 @@ in
           PrivateTmp = true;
         };
         script = ''
+          ${lib.getExe pkgs.python3} ${../omp/usage/track.py} --state-dir "$STATE_DIRECTORY" collect-effort
+        ''
+        + lib.optionalString config.omp.authBroker.enable ''
           exec ${lib.getExe pkgs.python3} ${../omp/usage/track.py} --state-dir "$STATE_DIRECTORY" collect \
             --omp ${ompPackage}/bin/omp --db "$HOME/.omp/agent/agent.db" \
             --hostname ${lib.escapeShellArg config.networking.hostName}
         '';
       };
 
-      systemd.timers.omp-usage-tracking = lib.mkIf config.omp.authBroker.enable {
+      systemd.timers.omp-usage-tracking = {
         wantedBy = [ "timers.target" ];
         timerConfig = {
           OnBootSec = "1min";
