@@ -1,7 +1,7 @@
 advisors:
   - name: FABLE 5.2
-    enabled: true
-    model: anthropic/claude-fable-5-2:high
+    enabled: false
+    model: anthropic/claude-fable-5-2:medium
   - name: ASTRA 6.2
     enabled: true
     model: openai-codex/gpt-6.2-astra:high
@@ -13,4 +13,4 @@ advisors:
     model: nan/deepseek-v4-flash:high
   - name: Claude Opus 5.5
     enabled: false
-    model: anthropic/claude-opus-5-5:high
+    model: anthropic/claude-opus-5-5:medium

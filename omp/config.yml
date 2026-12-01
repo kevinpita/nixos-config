@@ -12,7 +12,7 @@ modelRoles:
   tiny: openai-codex/gpt-6.1-terra:low
   memory: openai-codex/gpt-6.1-terra:low
   task: openai-codex/gpt-6.2-sol:high
-  advisor: anthropic/claude-opus-5-5:high
+  advisor: anthropic/claude-opus-5-5:medium
   image: openai-codex/gpt-image-2
   judge: "@smol"
 modelPresets:
@@ -25,20 +25,35 @@ modelPresets:
       vision: anthropic/claude-opus-5-5:medium
       plan: openai-codex/gpt-6.1-terra:high
       task: openai-codex/gpt-6.1-terra:high
-      advisor: openai-codex/gpt-6.2-sol:high
+      advisor: anthropic/claude-sonnet-5-5:medium
+      commit: openai-codex/gpt-6.1-terra:medium
+      tiny: openai-codex/gpt-6.1-terra:low
+      memory: openai-codex/gpt-6.1-terra:low
+      judge: "@smol"
+      image: openai-codex/gpt-image-2
+  quick (sonnet):
+    defaultThinkingLevel: medium
+    modelRoles:
+      default: anthropic/claude-sonnet-5-5:medium
+      smol: anthropic/claude-sonnet-5-5:low
+      slow: anthropic/claude-sonnet-5-5:xhigh
+      vision: anthropic/claude-opus-5-5:medium
+      plan: anthropic/claude-sonnet-5-5:medium
+      task: anthropic/claude-sonnet-5-5:medium
+      advisor: openai-codex/gpt-6.1-terra:high
       commit: openai-codex/gpt-6.1-terra:medium
       tiny: openai-codex/gpt-6.1-terra:low
       memory: openai-codex/gpt-6.1-terra:low
       judge: "@smol"
       image: openai-codex/gpt-image-2
   think (fable):
-    defaultThinkingLevel: high
+    defaultThinkingLevel: medium
     modelRoles:
-      default: anthropic/claude-fable-5-2:high
-      smol: anthropic/claude-opus-5-5:high
-      slow: anthropic/claude-fable-5-2:high
+      default: anthropic/claude-fable-5-2:medium
+      smol: anthropic/claude-opus-5-5:medium
+      slow: anthropic/claude-fable-5-2:medium
       vision: anthropic/claude-opus-5-5:medium
-      plan: anthropic/claude-fable-5-2:high
+      plan: anthropic/claude-fable-5-2:medium
       task: anthropic/claude-fable-5-2:medium
       advisor: openai-codex/gpt-6.2-sol:high
       commit: openai-codex/gpt-6.1-terra:medium
@@ -47,14 +62,14 @@ modelPresets:
       judge: "@smol"
       image: openai-codex/gpt-image-2
   code (opus):
-    defaultThinkingLevel: high
+    defaultThinkingLevel: medium
     modelRoles:
-      default: anthropic/claude-opus-5-5:high
+      default: anthropic/claude-opus-5-5:medium
       smol: anthropic/claude-opus-5-5:medium
-      slow: anthropic/claude-opus-5-5:xhigh
+      slow: anthropic/claude-opus-5-5:high
       vision: anthropic/claude-opus-5-5:medium
-      plan: anthropic/claude-opus-5-5:xhigh
-      task: anthropic/claude-opus-5-5:high
+      plan: anthropic/claude-opus-5-5:high
+      task: anthropic/claude-opus-5-5:medium
       advisor: openai-codex/gpt-6.2-sol:high
       commit: openai-codex/gpt-6.1-terra:medium
       tiny: openai-codex/gpt-6.1-terra:low
@@ -70,7 +85,7 @@ modelPresets:
       vision: openai-codex/gpt-6.2-sol:medium
       plan: openai-codex/gpt-6.2-sol:xhigh
       task: openai-codex/gpt-6.2-sol:high
-      advisor: anthropic/claude-opus-5-5:high
+      advisor: anthropic/claude-opus-5-5:medium
       commit: openai-codex/gpt-6.1-terra:medium
       tiny: openai-codex/gpt-6.1-terra:low
       memory: openai-codex/gpt-6.1-terra:low
@@ -84,26 +99,23 @@ modelPresets:
       slow: openai-codex/gpt-6.2-sol:xhigh
       vision: anthropic/claude-opus-5-5:medium
       plan: openai-codex/gpt-6.2-astra:high
-      task: anthropic/claude-opus-5-5:high
+      task: anthropic/claude-opus-5-5:medium
       advisor: openai-codex/gpt-6.2-sol:high
       commit: openai-codex/gpt-6.1-terra:medium
       tiny: openai-codex/gpt-6.1-terra:low
       memory: openai-codex/gpt-6.1-terra:low
       judge: "@smol"
       image: openai-codex/gpt-image-2
-providers:
-  maxInFlightRequests:
-    nan: 10
 retry:
   rateLimitWalksChain: true
   fallbackChains:
     task:
       - openai-codex/gpt-6.2-sol
-      - anthropic/claude-opus-5-5
+      - anthropic/claude-opus-5-5:medium
     advisor:
-      - anthropic/claude-opus-5-5
+      - anthropic/claude-opus-5-5:medium
     reviewer:
-      - anthropic/claude-opus-5-5
+      - anthropic/claude-opus-5-5:medium
 task:
   enableEffort: false
   agentModelOverrides:
