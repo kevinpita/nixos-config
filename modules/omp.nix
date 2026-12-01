@@ -504,28 +504,17 @@ in
         setupSecrets.deps = [ "ompConfigDir" ];
       };
 
-      sops.secrets = lib.optionalAttrs (!ciMode) (
-        {
-          # The NaN API key for the nan provider in models.yml below.
-          "nan-key" = {
-            sopsFile = "${inputs.nixos-secrets}/secrets/common.yaml";
-            owner = username;
-            mode = "0400";
-            path = "/home/${username}/.config/nan/api-key";
-          };
-        }
-        # The broker and its clients read the shared bearer token from the
-        # default token path.
-        // lib.optionalAttrs (authBrokerHost != null) {
-          "omp-auth-broker-token" = {
-            sopsFile = "${inputs.nixos-secrets}/secrets/common.yaml";
-            owner = username;
-            mode = "0600";
-            path = "/home/${username}/.omp/auth-broker.token";
-            restartUnits = lib.optional config.omp.authBroker.enable "omp-auth-broker.service";
-          };
-        }
-      );
+      # The broker and its clients read the shared bearer token from the
+      # default token path.
+      sops.secrets = lib.optionalAttrs (!ciMode && authBrokerHost != null) {
+        "omp-auth-broker-token" = {
+          sopsFile = "${inputs.nixos-secrets}/secrets/common.yaml";
+          owner = username;
+          mode = "0600";
+          path = "/home/${username}/.omp/auth-broker.token";
+          restartUnits = lib.optional config.omp.authBroker.enable "omp-auth-broker.service";
+        };
+      };
 
       home-manager.users.${username} =
         { config, lib, ... }:
@@ -597,50 +586,6 @@ in
                 desktopThemes.ompTheme (desktopThemes.paletteOf "gruvbox")
               )
             );
-
-            # NaN cluster (https://nan.builders/docs), OpenAI-compatible.
-            # The key stays out of the store and the repo: omp reads it from
-            # ~/.config/nan/api-key when a request needs it. Usage counts
-            # against the membership quota, so cost is 0.
-            ".omp/agent/models.yml".source = (pkgs.formats.yaml { }).generate "omp-models.yml" {
-              providers.nan =
-                let
-                  nanModel =
-                    id: name: extra:
-                    {
-                      inherit id name;
-                      reasoning = true;
-                      input = [
-                        "text"
-                        "image"
-                      ];
-                      contextWindow = 1048576;
-                      maxTokens = 32768;
-                      cost = {
-                        input = 0;
-                        output = 0;
-                        cacheRead = 0;
-                        cacheWrite = 0;
-                      };
-                    }
-                    // extra;
-                in
-                {
-                  baseUrl = "https://api.nan.builders/v1";
-                  api = "openai-completions";
-                  apiKey = "!cat ${config.xdg.configHome}/nan/api-key";
-                  authHeader = true;
-                  compat.supportsDeveloperRole = true;
-                  models = [
-                    (nanModel "deepseek-v4-flash" "DeepSeek V4 Flash (NaN)" { })
-                    # The id is not in the catalog, so name the tokenizer.
-                    (nanModel "glm5.3-flash" "GLM 5.3 Flash (NaN)" { tokenizer = "glm5"; })
-                    (nanModel "glm5.3" "GLM 5.3 (NaN)" { tokenizer = "glm5"; })
-                    (nanModel "kimi-k3.1-pro" "Kimi K3.1 Pro (NaN)" { })
-                    (nanModel "deepseek-v4-pro" "DeepSeek V4 Pro (NaN)" { input = [ "text" ]; })
-                  ];
-                };
-            };
 
             # Reports omp agent state to herdr. Same file that
             # `herdr integration install omp` writes, pinned to the package.
