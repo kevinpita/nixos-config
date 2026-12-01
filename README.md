@@ -44,6 +44,7 @@ Hosts can also import individual features, such as `development` on `minidesk`.
 | [`herdr/`](herdr/) | herdr settings, linked writable into `~/.config/herdr` |
 | [`orca-slicer/`](orca-slicer/) | Orca Slicer printer, process, and filament presets, linked writable into its configuration |
 | [`agents/`](agents/) | Harness-independent agent instructions and skills |
+| [`agy/`](agy/) | Antigravity CLI settings, linked writable into `~/.gemini/antigravity-cli` |
 | [`omp/`](omp/) | omp settings, extensions, and commands |
 | [`packages/`](packages/) | Local helper packages |
 | [`lib/`](lib/) | Shared Nix helpers |

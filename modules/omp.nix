@@ -534,6 +534,16 @@ in
               "${config.home.homeDirectory}/.omp/agent/WATCHDOG.yml"
           '';
 
+          # Direct symlink to the repo file so agy settings stay shared and
+          # editable on every host. agy writes settings atomically, so an
+          # in-TUI edit can replace the symlink until the next switch.
+          home.activation.linkAgyConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+            run mkdir -p $VERBOSE_ARG "${config.home.homeDirectory}/.gemini/antigravity-cli"
+            run ln -sfn $VERBOSE_ARG \
+              "${repo}/agy/settings.json" \
+              "${config.home.homeDirectory}/.gemini/antigravity-cli/settings.json"
+          '';
+
           home.file = {
             ".gemini/config/AGENTS.md".text =
               builtins.readFile ../agents/AGENTS.md + "\n" + builtins.readFile ../agents/RULES.md;
