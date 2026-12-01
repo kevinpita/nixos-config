@@ -4,7 +4,10 @@ let
 in
 {
   flake.modules.nixos."hosts/microg8" =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
+    let
+      smartSchedule = "-s (S/../.././01|L/../../3/02)";
+    in
     {
       imports = [
         ../../hosts/microg8/disko-config.nix
@@ -18,7 +21,16 @@ in
       };
       boot.kernelPackages = pkgs.linuxPackages_latest;
 
-      services.smartd.defaults.monitored = "-a -s (S/../.././01|L/../../3/02)";
+      services.smartd = {
+        defaults.monitored = smartSchedule;
+        defaults.autodetected = "-a ${smartSchedule}";
+        devices = [
+          {
+            device = config.disko.devices.disk.main.device;
+            options = "-d sat -H -f -t -l selfteststs";
+          }
+        ];
+      };
 
       networking = {
         networkmanager.enable = false;
