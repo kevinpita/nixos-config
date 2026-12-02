@@ -680,11 +680,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795539591,
-        "narHash": "sha256-qqzEbNSjxRMHkOEY1/G64U/hzQOQC2kiMv1c9A1VSI4=",
+        "lastModified": 1796211093,
+        "narHash": "sha256-rQ5x1pM0Kvo3mMoRgebjFyR+LCugZzcIOHrLEaQi4rk=",
         "owner": "kevinpita",
         "repo": "herdr-nix",
-        "rev": "980af36c59f9c241224b9bc284bea1cc7da04111",
+        "rev": "982229e0bc2b66552b9c7255de631f00f4e67d48",
         "type": "github"
       },
       "original": {
