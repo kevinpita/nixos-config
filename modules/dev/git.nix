@@ -64,6 +64,7 @@
         programs.lazygit = {
           enable = true;
           settings = {
+            os.editPreset = "nvim";
             git = {
               overrideGpg = true;
               diffRenderers = [
