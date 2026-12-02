@@ -222,6 +222,13 @@ in
         { cat "$scripts/package.json"; printf '\0'; cat "$scripts/bun.lock"; } \
           | sha256sum | cut -d' ' -f1 > "$scripts/node_modules/.poteto-mode-tools-install-key"
       '';
+      # Antigravity bills plugin subagents at 4x quota (antigravity-cli#1890),
+      # so omit agents/ and let pstack map them to built-in self/research.
+      pstackPluginAgy = pkgs.runCommand "pstack-plugin-agy" { } ''
+        cp -r ${pstackPlugin} "$out"
+        chmod -R u+w "$out"
+        rm -rf "$out/agents"
+      '';
       plannotatorPlugin = pkgs.buildNpmPackage {
         pname = "omp-plannotator";
         version = "0.29.7";
@@ -388,7 +395,8 @@ in
           nativeBuildInputs = [ pkgs.makeWrapper ];
           postBuild = ''
             wrapProgram "$out/bin/agy" \
-              --add-flags "--dangerously-skip-permissions"
+              --add-flags "--dangerously-skip-permissions" \
+              --run 'if [ -f "$HOME/.gemini/gitconfig" ]; then export GIT_CONFIG_GLOBAL="$HOME/.gemini/gitconfig"; fi'
           '';
         })
         (pkgs.writeShellScriptBin "omp-usage-report" ''
@@ -550,9 +558,36 @@ in
             ".gemini/config/skills.json".text = builtins.toJSON {
               entries = [ { path = "${agentSkills}"; } ];
             };
-            ".gemini/config/plugins/pstack".source = pstackPlugin;
+            ".gemini/config/plugins/pstack".source = pstackPluginAgy;
+            ".gemini/config/pstack-models.md".text = ''
+              # pstack model configuration
 
-            ".omp/agent/AGENTS.md".source = ../agents/AGENTS.md;
+              feature, refactoring: inherit-parent
+              bug-fix: inherit-parent
+              perf-issue: inherit-parent
+              hillclimb: inherit-parent
+              judgment and prose: inherit-parent
+              strongest judgment: inherit-parent
+              arena runners: inherit-parent
+              arena cross-judge pool: inherit-parent
+              swarm workers: inherit-parent
+              interrogate reviewers: inherit-parent
+              thermos reviewers: inherit-parent
+              no-comments reviewer: inherit-parent
+
+              default effort: session
+              session hook: off
+            '';
+            # Strip difftastic so agy's internal worktree patch replay (`git diff`
+            # -> `git apply`) produces standard unified diffs on dirty repos.
+            ".gemini/gitconfig" = lib.mkIf config.programs.git.enable {
+              source = pkgs.runCommand "agy-gitconfig" { } ''
+                sed '/external = .*difft/d' ${config.xdg.configFile."git/config".source} > "$out"
+              '';
+            };
+
+            ".omp/agent/AGENTS.md".text =
+              builtins.readFile ../agents/AGENTS.md + "\n" + builtins.readFile ../omp/AGENTS.md;
             # Task subagents get RULES.md, but not AGENTS.md.
             ".omp/agent/RULES.md".source = ../agents/RULES.md;
             ".omp/agent/skills".source = agentSkills;

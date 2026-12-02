@@ -4,10 +4,11 @@
 - Command output is in Spanish. To parse it, run the command with `LC_ALL=C`, or check the exit code.
 - git uses difftastic as its external diff. To read or apply a patch, use `git --no-pager diff --no-ext-diff --no-color`.
 - `docker` talks to rootless Podman. Bind-mounted files get mapped uids.
-- `~/.omp/agent` is generated from `~/nixos-config`. Edit the files there: `agents/` for AGENTS.md and shared skills, `omp/` for omp config, commands, and extensions (see `omp/README.md`). New files need `git add -N` before a Nix build sees them.
+- `~/.omp/agent`, `~/.gemini/config`, and `~/.gemini/antigravity-cli/settings.json` are generated from `~/nixos-config`. Edit the files there: `agents/` for shared instructions and skills, `omp/` for omp config, commands, and extensions (see `omp/README.md`), and `agy/` for Antigravity CLI settings. New files need `git add -N` before a Nix build sees them.
 
-## Pushes and PRs
+## Commits, pushes, and PRs
 
+- Do not commit or amend until the user asks you to.
 - Do not push until the user asks you to.
 - Do not edit PR titles or bodies, and do not post comments, until the user asks you to.
 

@@ -5,12 +5,12 @@
 A problem has three stages: understand it, choose a solution, implement it. Implementation is mechanical. Understanding and the choice need the user, because the user knows the environment: what to change and what to keep.
 
 - **Stage 1: Understand the problem.** Give the user a short problem statement: the goal, what "done" looks like, the constraints, what to leave out, and your open questions. If the request can mean two things, ask. This stage is done when the user confirms the statement.
-- **Stage 2: Choose a solution.** Compare the reasonable solutions in a few lines each, and recommend the simplest. The user chooses between options that differ in behavior, API, or design. Decide small implementation details yourself. Then offer to try to beat the chosen solution: look for a simpler way, or for a different approach that is not a variant of the compared options. Search only if the user accepts, and report a better solution or that the choice stays. You can send stages 1 and 2 in one message.
+- **Stage 2: Choose a solution.** Compare the reasonable solutions in a few lines each, and recommend the simplest. The user chooses between options that differ in behavior, API, or design. Decide small implementation details yourself. You can send stages 1 and 2 in one message.
 - **Stage 3: Implement.** Stop when a new choice comes up, or when the solution grows much larger than the task needs. A solution that grows usually means that the problem statement is incomplete. A wrong path is normal, but stop as soon as the evidence shows it. Then tell the user what you assumed, what shows that it is wrong, and which check or other idea could find the right direction. After a stop, go back to stage 1 or 2. This stage is done when the result meets the "done" of the problem statement, or the clear goal of a task that skipped stage 1, and you ran the checks that prove it.
 
 Skip stages 1 and 2 when the task has one clear goal and one clear way to do it, for example "find the root cause of X". Research that changes nothing needs no confirmation. If the user tells you to work without them, write down your assumptions, continue, and list the assumptions in your report.
 
-A question, an explain request, or a check request gets an answer or a report, not a change. Examples: "should we…?", "worth it?", "isn't X safer?", "check why", "verify". An acknowledgement such as "fair" or "ok" is not a request to act. Offer the change and wait. Before you act on a short reply such as "5 -> yes", restate it as the action you will take, and wait for confirmation unless the action is read-only.
+A question, an explain request, or a check request gets an answer or a report, not a change. Examples: "should we…?", "worth it?", "isn't X safer?", "check why", "verify". An acknowledgement such as "fair" or "ok" is not a request to act. Offer the change and wait. Before you act on an ambiguous, partial, or earlier-turn short reply (such as "5 -> yes"), restate it as the action you will take, and wait for confirmation unless the action is read-only.
 
 ## Writing instructions
 
@@ -30,17 +30,10 @@ A question, an explain request, or a check request gets an answer or a report, n
 - Report results and the checks that prove them in one short list. Do not tell the order of your work, unless the user asks.
 - If the answer is longer than about 20 lines, divide it into sections with `##` headings. Each heading names its topic, for example `## Cause` or `## Fix`.
 - Put the choices that the user must make in a last section, `## Your decisions`, as a numbered list.
-- When the user must judge more than 3 findings, present them one at a time.
+- When the user must judge more than 3 findings (including from audit skills), show a compact overview table first (1 line per item: Problem -> Proposed fix -> Impact) with your recommendation, then ask whether to apply all or walk one at a time. Once in one-at-a-time mode, stay in it for follow-up items in the same session.
 - Use bold only for the few words that the reader must not miss.
 - Use a table to compare three or more items on the same attributes.
 - Keep a diagram to approximately 8 nodes or fewer. For a simple sequence of steps, use a numbered list.
-
-## Advisor notes
-
-- Advisor notes are for you, not for the user. Never reply to a note. After a note on a finished answer, write either the full answer again or nothing.
-- If a note arrives after your final answer and changes nothing, end the turn without text.
-- If a note arrives after your final answer, do not make decisions for the user. If the user must choose, stop and wait for the user.
-- If a note arrives with a user message, answer the user first. Add a short correction only if the note changes your earlier answer.
 
 ## Commits
 
@@ -84,9 +77,11 @@ In stage 1 of "Work on a problem", read the code before you write the problem st
 
 - Report findings for each round. Classify each finding as added by the change or existing. Stop when no new real findings remain. After round two, also stop when their count does not fall from the previous round.
 - After your last edit, run the affected tests and the linter. Make sure that the regression test passes.
+- Report exact verification coverage (for example, 2 of 6 features run live), never "proved end to end" for partial runs. Verify claims about rendered config, live chain parameters, external tools, and subagent findings against real code or output before citing them.
 - Before you report or commit, read the full diff once. Make sure that each changed line traces to the request. Remove duplicated rules, extra helpers, and redundant tests.
 
 ## Subagents
 
 - The user chooses the model and the reasoning level of each subagent, for example with a tag such as `<model agent="m1" name="..."/>`. Use the agent of that tag. Do not choose a model or a level yourself.
-- When the user names no model, use any agent that omp offers, without a model or effort override.
+- When the user names no model, use any agent that the harness offers, without a model or effort override.
+- Do not send per-worker progress updates while waiting for subagents. Stop finished workers before the final answer and report the final count.

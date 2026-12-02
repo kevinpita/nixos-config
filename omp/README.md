@@ -6,6 +6,7 @@ This folder owns the oh-my-pi (omp) harness configuration. `modules/omp.nix` sel
 
 | Path | Change it for |
 | --- | --- |
+| `AGENTS.md` | omp-only instructions appended to `~/.omp/agent/AGENTS.md` after `agents/AGENTS.md`. |
 | `config.yml` | omp settings shared by all hosts. `~/.omp/agent/config.yml` links to this file, so settings changes in omp edit it in place. Commit and pull to share them. |
 | `extensions/` | omp extensions installed into `~/.omp/agent/extensions`. See [Extensions](#extensions). |
 | `commands/` | File-based slash commands installed into `~/.omp/agent/commands`. See [Commands](#commands). |

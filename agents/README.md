@@ -17,7 +17,7 @@ Harness settings and files that use harness-specific syntax belong in the folder
 
 | Harness | `AGENTS.md` | `RULES.md` | `skills/` |
 | --- | --- | --- | --- |
-| omp | `~/.omp/agent/AGENTS.md` | `~/.omp/agent/RULES.md` | `~/.omp/agent/skills` |
+| omp | `~/.omp/agent/AGENTS.md` (with `omp/AGENTS.md` appended) | `~/.omp/agent/RULES.md` | `~/.omp/agent/skills` |
 | Antigravity CLI | `~/.gemini/config/AGENTS.md` | the end of `~/.gemini/config/AGENTS.md` | `~/.gemini/config/skills.json` |
 | Claude Code | `~/.claude/CLAUDE.md` | the end of `~/.claude/CLAUDE.md` | not installed |
 
