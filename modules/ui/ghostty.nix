@@ -10,7 +10,7 @@
         programs.ghostty = {
           enable = true;
           settings = {
-            font-family = "JetBrains Mono Nerd Font";
+            font-family = "OpenMono Nerd";
             font-size = 20;
             # theme-set links the selected desktop theme here.
             config-file = "?~/.local/state/theme/current/ghostty.conf";

@@ -51,7 +51,6 @@
                 milliseconds = 1000;
               };
             };
-            buffer_font_fallbacks = [ "JetBrainsMono Nerd Font Mono" ];
             icon_theme = {
               mode = "system";
               light = "Zed (Default)";
@@ -61,13 +60,13 @@
               diagnostics = false;
               metrics = false;
             };
-            buffer_font_family = "JetBrainsMono Nerd Font Mono";
+            buffer_font_family = "OpenMono Nerd";
             buffer_font_size = 18;
             terminal = {
               env = {
                 TERM = "xterm-256color";
               };
-              font_family = "JetBrainsMono Nerd Font Mono";
+              font_family = "OpenMono Nerd";
               font_size = 16;
             };
             theme = {
@@ -76,7 +75,7 @@
               light = "DankShell Light";
               mode = "system";
             };
-            ui_font_family = "JetBrainsMono Nerd Font Mono";
+            ui_font_family = "OpenMono Nerd";
             ui_font_size = 16;
             vim_mode = true;
           };

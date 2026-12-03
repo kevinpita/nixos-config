@@ -45,6 +45,7 @@
           defaultFonts = {
             sansSerif = [ "Liberation Sans" ];
             serif = [ "Liberation Serif" ];
+            monospace = [ "OpenMono Nerd" ];
           };
         };
         home.packages = with pkgs; [
@@ -56,7 +57,7 @@
           # Fonts
           adwaita-fonts # the GTK interface font
           corefonts # Arial, Times New Roman: Ladybird does not use the Liberation aliases
-          nerd-fonts.jetbrains-mono
+          openmono-nerd
           noto-fonts-color-emoji
         ];
       };
