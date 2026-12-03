@@ -8,7 +8,11 @@
     mcp-reva = final.callPackage ../packages/mcp-reva/package.nix { };
     omp-pin-release = final.callPackage ../packages/omp-pin-release/package.nix { };
     open-code-review = final.callPackage ../packages/open-code-review/package.nix { };
-    inherit (final.callPackage ../packages/orca/package.nix { }) orca-desktop orca-server;
+    inherit (final.callPackage ../packages/orca/package.nix { })
+      orca-agent-skills
+      orca-desktop
+      orca-server
+      ;
     openmono-nerd = final.callPackage ../packages/openmono-nerd/package.nix { };
     plymouth-nixos-grub = final.callPackage ../packages/plymouth-nixos-grub/package.nix {
       grubTheme = inputs.nixos-grub-themes.packages.${final.stdenv.hostPlatform.system}.nixos;

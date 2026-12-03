@@ -1,5 +1,22 @@
 let
   port = 6768;
+  agentSkills =
+    {
+      lib,
+      pkgs,
+      username,
+      ...
+    }:
+    {
+      home-manager.users.${username}.home.file = lib.listToAttrs (
+        map (
+          name:
+          lib.nameValuePair ".agents/skills/${name}" {
+            source = "${pkgs.orca-agent-skills}/${name}";
+          }
+        ) pkgs.orca-agent-skills.skillNames
+      );
+    };
 in
 {
   flake.modules.nixos.workstation =
@@ -28,6 +45,8 @@ in
       };
     in
     {
+      imports = [ agentSkills ];
+
       environment.systemPackages = [ pkgs.orca-desktop ];
       home-manager.users.${username}.systemd.user.services.orca-link-servers = lib.mkIf (servers != [ ]) {
         Unit = {
@@ -66,6 +85,8 @@ in
       };
     in
     {
+      imports = [ agentSkills ];
+
       environment.systemPackages = [ pkgs.orca-server ];
       networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
         port

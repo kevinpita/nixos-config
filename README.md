@@ -71,6 +71,8 @@ Servers deploy `main` automatically with [Comin](modules/services/comin.nix). Th
 
 Workstations run Orca Desktop and keep local workspaces as the default. Servers run headless Orca as a user service. Remote projects, tools, agent sign-ins, and sessions stay on the server.
 
+Nix installs Orca's bundled agent skills on both roles. Use `orca-ide` for the CLI and the application menu to open Orca Desktop.
+
 Workstations pair with the server role over Tailscale SSH. Pairing needs unattended SSH as the same user and tailnet access to TCP 6768. Check the `orca-link-servers` user service on the workstation if a server does not appear under **Remote Orca Servers**.
 
 ## Herdr mods
