@@ -1,0 +1,88 @@
+let
+  port = 6768;
+in
+{
+  flake.modules.nixos.workstation =
+    {
+      hostname,
+      hostsWithRole,
+      lib,
+      pkgs,
+      tailnetDomain,
+      username,
+      ...
+    }:
+    let
+      servers = map (name: "${name}.${tailnetDomain}") (
+        lib.filter (name: name != hostname) (hostsWithRole "server")
+      );
+      linkServers = pkgs.writeShellApplication {
+        name = "orca-link-servers";
+        runtimeInputs = with pkgs; [
+          jq
+          netcat-openbsd
+          nodejs_24
+          openssh
+        ];
+        text = builtins.readFile ./orca-link-servers.sh;
+      };
+    in
+    {
+      environment.systemPackages = [ pkgs.orca-desktop ];
+      home-manager.users.${username}.systemd.user.services.orca-link-servers = lib.mkIf (servers != [ ]) {
+        Unit = {
+          Description = "Pair Orca with NixOS servers over Tailscale SSH";
+          StartLimitIntervalSec = 0;
+        };
+        Service = {
+          Type = "oneshot";
+          ExecStart = "${lib.getExe linkServers} ${pkgs.orca-desktop.cliEntry} ${username} ${toString port} ${lib.concatStringsSep " " servers}";
+          Restart = "on-failure";
+          RestartSec = "5min";
+          TimeoutStartSec = "2min";
+          UMask = "0077";
+        };
+        Install.WantedBy = [ "default.target" ];
+      };
+    };
+
+  flake.modules.nixos.server =
+    {
+      config,
+      lib,
+      pkgs,
+      username,
+      ...
+    }:
+    let
+      serve = pkgs.writeShellApplication {
+        name = "orca-serve-tailnet";
+        runtimeInputs = [ config.services.tailscale.package ];
+        text = ''
+          address=$(tailscale ip -4)
+          exec ${lib.getExe pkgs.orca-server} serve --supervise --no-pairing --refuse-public \
+            --bind "$address" --port ${toString port}
+        '';
+      };
+    in
+    {
+      environment.systemPackages = [ pkgs.orca-server ];
+      networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
+        port
+      ];
+      systemd.user.services.orca-server = {
+        description = "Headless Orca runtime on Tailscale";
+        wantedBy = [ "default.target" ];
+        unitConfig = {
+          ConditionUser = username;
+          StartLimitIntervalSec = 0;
+        };
+        serviceConfig = {
+          ExecStart = lib.getExe serve;
+          Restart = "on-failure";
+          RestartSec = "15s";
+          UMask = "0077";
+        };
+      };
+    };
+}
