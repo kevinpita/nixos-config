@@ -1,7 +1,8 @@
 let
   port = 6768;
-  agentSkills =
+  common =
     {
+      config,
       lib,
       pkgs,
       username,
@@ -16,6 +17,9 @@ let
           }
         ) pkgs.orca-agent-skills.skillNames
       );
+      networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
+        port
+      ];
     };
 in
 {
@@ -45,7 +49,7 @@ in
       };
     in
     {
-      imports = [ agentSkills ];
+      imports = [ common ];
 
       environment.systemPackages = [ pkgs.orca-desktop ];
       home-manager.users.${username}.systemd.user.services.orca-link-servers = lib.mkIf (servers != [ ]) {
@@ -85,12 +89,9 @@ in
       };
     in
     {
-      imports = [ agentSkills ];
+      imports = [ common ];
 
       environment.systemPackages = [ pkgs.orca-server ];
-      networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
-        port
-      ];
       systemd.user.services.orca-server = {
         description = "Headless Orca runtime on Tailscale";
         wantedBy = [ "default.target" ];

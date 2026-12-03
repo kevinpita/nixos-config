@@ -75,6 +75,8 @@ Nix installs Orca's bundled agent skills on both roles. Use `orca-ide` for the C
 
 Workstations pair with the server role over Tailscale SSH. Pairing needs unattended SSH as the same user and tailnet access to TCP 6768. Check the `orca-link-servers` user service on the workstation if a server does not appear under **Remote Orca Servers**.
 
+For direct mobile pairing, connect the phone to Tailscale. In Orca Desktop, select the workstation's Tailscale IPv4 address in the **LAN** pairing flow. The Orca firewall rule applies only to the Tailscale interface.
+
 ## Herdr mods
 
 Workstations install [herdr-lazygit](https://github.com/kevinpita/herdr-lazygit) as a pinned Herdr desktop mod. A user service merges its shortcut into Herdr's writable key file after Herdr creates it and when it changes. Other bindings stay user-managed.
