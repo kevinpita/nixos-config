@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 300" role="img" aria-labelledby="title">
-  <title id="title">Update flow: a daily timer updates inputs, builds every workstation, and pushes a signed lock. Servers deploy it with Comin and workstations pull it. A failed build or a changed lock on main discards the update. Every 10 minutes the cache host prebuilds new main commits for workstations.</title>
+  <title id="title">The daily timer or a new omp or herdr release triggers a full flake update. The cache host builds every workstation before it pushes a signed commit. Servers deploy it with Comin, and workstations pull it. A failed build or a changed lock on main discards the update. The cache host also prebuilds new main commits every 10 minutes.</title>
   <style>
     text { font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1f2328; }
     .note { font-size: 11px; fill: #59636e; }
@@ -39,7 +39,8 @@
   <circle class="stop orange" cx="380" cy="250" r="8"/>
   <rect class="stop hub" x="810" y="174" width="20" height="32" rx="10"/>
 
-  <text x="60" y="140" text-anchor="middle">Daily timer</text>
+  <text x="60" y="140" text-anchor="middle">Update trigger</text>
+  <text class="note" x="60" y="155" text-anchor="middle">Daily or new release</text>
   <text x="220" y="140" text-anchor="middle">Update inputs</text>
   <text x="380" y="140" text-anchor="middle">Build workstations</text>
   <text x="540" y="140" text-anchor="middle">Push signed lock</text>
@@ -52,7 +53,7 @@
   <text class="term" x="838" y="194">Workstations</text>
   <text class="note" x="838" y="211">git pull + just switch</text>
   <rect x="40" y="18" width="18" height="5" rx="2" fill="#2f81f7"/>
-  <text class="note" x="64" y="25">daily lock update</text>
+  <text class="note" x="64" y="25">full flake update</text>
   <rect x="175" y="18" width="18" height="5" rx="2" fill="#fb8f44"/>
   <text class="note" x="199" y="25">prebuild of new main</text>
 </svg>

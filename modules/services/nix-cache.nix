@@ -124,8 +124,8 @@ in
 
         # Update flake inputs on top of main, build every workstation with
         # the result, and push the update to main only when all builds pass.
-        # The arguments name the inputs to update, and none means all of
-        # them. Workstations then pull a lock whose closures are cached.
+        # With input arguments, check those inputs before updating them all.
+        # Workstations then pull a lock whose closures are cached.
         # Comin also deploys this commit to the servers. The checkout always
         # follows the remote main, including force pushes. The update also
         # moves omp to its newest release, which changes flake.nix and
@@ -158,7 +158,14 @@ in
             sync_main
             base=$(git rev-parse HEAD)
             ${lib.getExe pkgs.omp-pin-release}
-            nix flake update "$@" --flake "git+file://$checkout"
+            if (( $# > 0 )); then
+              nix flake update "$@" --flake "git+file://$checkout"
+              if git diff --quiet -- "''${files[@]}"; then
+                echo "No new omp or herdr release"
+                exit 0
+              fi
+            fi
+            nix flake update --flake "git+file://$checkout"
             if git diff --quiet -- "''${files[@]}"; then
               echo "Inputs are already current"
               exit 0
@@ -198,8 +205,7 @@ in
           '';
         };
 
-        # omp and herdr release often, so their inputs get the same update
-        # every 10 minutes. A run with no new release changes nothing.
+        # Check for new omp and herdr releases every 10 minutes.
         systemd.services.nix-cache-update-fast = lib.recursiveUpdate serviceDefaults {
           description = "Prebuild workstation systems with new omp and herdr releases";
           serviceConfig.ExecStart = "${config.systemd.services.nix-cache-update.serviceConfig.ExecStart} oh-my-pi herdr-nix";

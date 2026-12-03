@@ -45,13 +45,13 @@ Private work modules and encrypted secrets come from flake inputs. Change those 
 
 Run `nix fmt` from the repository root. `just switch` builds and activates the current host. `just check` evaluates every host with the real private inputs. Run it before a push that changes a server, because public CI uses dummy inputs and Comin deploys `main` unattended. A change to a shared aspect affects every host that imports it when that host is rebuilt. Keep existing `stateVersion` values unchanged during routine updates.
 
-The input update runs once a day in these steps:
+The cache host updates all flake inputs daily and when a new omp or herdr release appears:
 
 1. The cache host updates all flake inputs on top of `main` and builds every workstation with them. The update also moves omp to its newest release, which changes the tag in `flake.nix` and the addon pin in `omp/natives.json`.
 1. When every build passes, the cache host pushes a signed `chore: update flake.lock` commit to `main`.
 1. Comin deploys that update to the servers.
 
-Every 10 minutes the cache host runs the same update for only the `oh-my-pi` and `herdr-nix` inputs, so a new omp or herdr release reaches `main` soon after upstream publishes it.
+Every 10 minutes the cache host checks for new omp and herdr releases. If either input changed, it runs the full update and publishes the changes together. If neither changed, it skips the full update.
 
 On a workstation, run `git pull` and `just switch` to get the update. Every host downloads from the cache host, so a server also gets what the cache host built for the workstations, for example omp. Packages download from the cache only when their build inputs match what the cache host built, so local module changes that are not on `main` can still build locally, for example a change to the omp wrapper in `omp.nix`.
 
@@ -63,5 +63,5 @@ The cache host's checkout always resets to the remote `main`, including after a 
 - If the new `main` changed `flake.lock`, `flake.nix`, or `omp/natives.json`, it discards its own update.
 
 <p align="center">
-  <img src="../docs/diagrams/updates.svg" alt="Update flow: a daily timer updates inputs, builds every workstation, and pushes a signed lock. Servers deploy it with Comin and workstations pull it. A failed build or a changed lock on main discards the update. Every 10 minutes the cache host prebuilds new main commits for workstations." width="100%">
+  <img src="../docs/diagrams/updates.svg" alt="The daily timer or a new omp or herdr release triggers a full flake update. The cache host builds every workstation before it pushes a signed commit. Servers deploy it with Comin, and workstations pull it. A failed build or a changed lock on main discards the update. The cache host also prebuilds new main commits every 10 minutes." width="100%">
 </p>
