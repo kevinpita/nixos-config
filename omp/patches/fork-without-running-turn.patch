@@ -136,9 +136,9 @@ index e01bea6..dbd2223 100644
  			resetInheritedCost?: boolean;
  			repairInterruptedTail?: boolean;
 +			leafId?: string;
+ 			/** Id of the fork in place of a minted one (see {@link NewSessionOptions.sessionId}). */
+ 			sessionId?: string;
  		},
- 	): Promise<SessionManager> {
- 		const dir = sessionDir ?? SessionManager.getDefaultSessionDir(cwd, undefined, storage);
 @@ -4428,7 +4430,7 @@ export class SessionManager {
  		await resolveBlobRefsInEntries(sourceEntries, manager.#blobs);
  
