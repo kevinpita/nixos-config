@@ -52,22 +52,23 @@ in
       imports = [ common ];
 
       environment.systemPackages = [ pkgs.orca-desktop ];
-      home-manager.users.${username}.xdg.configFile."orca/nix-settings.json".source =
-        ../../orca/settings.json;
-      home-manager.users.${username}.systemd.user.services.orca-link-servers = lib.mkIf (servers != [ ]) {
-        Unit = {
-          Description = "Pair Orca with NixOS servers over Tailscale SSH";
-          StartLimitIntervalSec = 0;
+      home-manager.users.${username} = {
+        xdg.configFile."orca/nix-settings.json".source = ../../orca/settings.json;
+        systemd.user.services.orca-link-servers = lib.mkIf (servers != [ ]) {
+          Unit = {
+            Description = "Pair Orca with NixOS servers over Tailscale SSH";
+            StartLimitIntervalSec = 0;
+          };
+          Service = {
+            Type = "oneshot";
+            ExecStart = "${lib.getExe linkServers} ${pkgs.orca-desktop.cliEntry} ${username} ${toString port} ${lib.concatStringsSep " " servers}";
+            Restart = "on-failure";
+            RestartSec = "5min";
+            TimeoutStartSec = "2min";
+            UMask = "0077";
+          };
+          Install.WantedBy = [ "default.target" ];
         };
-        Service = {
-          Type = "oneshot";
-          ExecStart = "${lib.getExe linkServers} ${pkgs.orca-desktop.cliEntry} ${username} ${toString port} ${lib.concatStringsSep " " servers}";
-          Restart = "on-failure";
-          RestartSec = "5min";
-          TimeoutStartSec = "2min";
-          UMask = "0077";
-        };
-        Install.WantedBy = [ "default.target" ];
       };
     };
 
