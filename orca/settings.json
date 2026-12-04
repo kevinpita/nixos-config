@@ -1,0 +1,23 @@
+{
+  "agentDefaultSurface": "chat",
+  "agentStatusHooksEnabled": true,
+  "appFontFamily": "OpenMono Nerd",
+  "claudeCodeThemeSync": true,
+  "compactWorktreeCards": false,
+  "defaultTuiAgent": "pi",
+  "deleteOrcaChatsWithWorkspace": false,
+  "experimentalAppRail": false,
+  "experimentalNewWorktreeCardStyle": true,
+  "linuxTilingWindowMode": true,
+  "nativeChatComposerDetails": true,
+  "showAutomationsButton": false,
+  "showMobileButton": true,
+  "terminalFontFamily": "OpenMono Nerd",
+  "terminalFontSize": 20,
+  "terminalFontWeight": 500,
+  "terminalThemeDark": "Ghostty Default Style Dark",
+  "terminalThemeLight": "Builtin Tango Light",
+  "terminalUseSeparateLightTheme": true,
+  "theme": "dark",
+  "uiLanguage": "en"
+}

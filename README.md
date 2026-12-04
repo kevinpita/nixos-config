@@ -42,6 +42,7 @@ Hosts can also import individual features, such as `development` on `minidesk`.
 | [`themes/`](themes/) | Desktop theme palettes and wallpapers |
 | [`neovim/`](neovim/) | Neovim Lua configuration and Nix wrapper |
 | [`herdr/`](herdr/) | herdr settings, linked writable into `~/.config/herdr` |
+| [`orca/`](orca/) | Orca Desktop preferences shared by workstations |
 | [`orca-slicer/`](orca-slicer/) | Orca Slicer printer, process, and filament presets, linked writable into its configuration |
 | [`agents/`](agents/) | Harness-independent agent instructions and skills |
 | [`agy/`](agy/) | Antigravity CLI settings, linked writable into `~/.gemini/antigravity-cli` |
@@ -72,6 +73,8 @@ Servers deploy `main` automatically with [Comin](modules/services/comin.nix). Th
 Workstations run Orca Desktop and keep local workspaces as the default. Servers run headless Orca as a user service. Remote projects, tools, agent sign-ins, and sessions stay on the server.
 
 Nix installs Orca's bundled agent skills on both roles. Use `orca-ide` for the CLI and the application menu to open Orca Desktop.
+
+Edit [`orca/settings.json`](orca/settings.json) to set shared Orca Desktop preferences. Run `just switch` and restart Orca to apply the file. Orca reapplies only the listed preferences at startup. Changes in the app do not update the file. Keep credentials, sessions, and pairings out of the file.
 
 Workstations pair with the server role over Tailscale SSH. Pairing needs unattended SSH as the same user and tailnet access to TCP 6768. Check the `orca-link-servers` user service on the workstation if a server does not appear under **Remote Orca Servers**.
 

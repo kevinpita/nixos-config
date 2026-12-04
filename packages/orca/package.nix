@@ -1,4 +1,5 @@
 {
+  asar,
   appimageTools,
   bash,
   buildFHSEnv,
@@ -48,6 +49,9 @@ let
           --replace-fail '#!/usr/bin/env bash' '#!${lib.getExe bash}' \
           --replace-fail 'ELECTRON_RUN_AS_NODE=1 exec "$ELECTRON" "$CLI" "$@"' \
             'exec ${lib.getExe nodejs_24} "$CLI" "$@"'
+        ${lib.getExe nodejs_24} ${./patch-settings.cjs} "$out/resources/app.asar" \
+          ${asar}/lib/node_modules/@electron/asar
+        install -m644 ${./nix-settings.cjs} "$out/resources/nix-settings.cjs"
       '';
     }
   );

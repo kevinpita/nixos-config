@@ -52,6 +52,8 @@ in
       imports = [ common ];
 
       environment.systemPackages = [ pkgs.orca-desktop ];
+      home-manager.users.${username}.xdg.configFile."orca/nix-settings.json".source =
+        ../../orca/settings.json;
       home-manager.users.${username}.systemd.user.services.orca-link-servers = lib.mkIf (servers != [ ]) {
         Unit = {
           Description = "Pair Orca with NixOS servers over Tailscale SSH";
