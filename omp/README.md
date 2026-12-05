@@ -147,10 +147,7 @@ Change `modules/omp.nix` for the package, wrapper settings that runtime edits mu
 
 The `oh-my-pi` input is a release tag, not `main`. Upstream publishes the native addon for each release on npm, and the package uses that addon, so no host compiles Rust for omp. The addon matches only the tagged source. `omp-pin-release` in [`packages/`](../packages/README.md) moves the tag in `flake.nix` and `natives.json` to the newest release together. The `update` alias and the cache host's automatic updates run it.
 
-The package applies two source patches for `/fork pane` and `/fork tab`. If an `oh-my-pi` update makes a patch fail to apply, port it to the new source.
-
-- `patches/herdr-core-fork.patch` makes them work in Herdr Desktop and Core. It ports [upstream PR #19201](https://github.com/can1357/oh-my-pi/pull/19201), which upstream closed without a merge, and it holds only the source changes.
-- `patches/fork-without-running-turn.patch` applies on top of it. While a response runs, the fork opens without a confirmation and ends at the last finished answer, so it holds nothing of the running turn. The original session continues. During the first response there is no finished answer, so the command reports an error.
+The package applies `patches/fork-without-running-turn.patch` for `/fork pane` and `/fork tab`. While a response runs, the fork opens without confirmation and ends at the last finished answer. The original session continues. If no answer has finished yet, the command reports an error.
 
 ## Applying changes
 

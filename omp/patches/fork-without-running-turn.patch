@@ -167,3 +167,55 @@ index e01bea6..dbd2223 100644
  		manager.sanitizeLoadedOpenAIResponsesReplayMetadata();
  		if (options?.repairInterruptedTail) {
  			SessionManager.#repairForkedInterruptedTail(history, manager.#index.pathTo());
+diff --git a/packages/coding-agent/test/modes/controllers/fork-command.test.ts b/packages/coding-agent/test/modes/controllers/fork-command.test.ts
+--- a/packages/coding-agent/test/modes/controllers/fork-command.test.ts
++++ b/packages/coding-agent/test/modes/controllers/fork-command.test.ts
+@@ -75,6 +75,7 @@
+ 	const ctx = {
+ 		session,
+ 		sessionManager: {
++			getBranch: () => [],
+ 			getHeader: vi.fn(() => undefined),
+ 			getCwd: vi.fn(() => options.cwd ?? "/workspace/project"),
+ 			getSessionFile: vi.fn(() => sessionFile),
+@@ -164,14 +165,9 @@
+ 		}
+ 	});
+ 
+-	it.each([
+-		[
+-			"POSIX shell placement",
+-			{ classifyMultiplexer: () => POSIX_SHELL_PLACEMENT.multiplexer },
+-			POSIX_SHELL_PLACEMENT.placement,
+-		],
+-		["busy fork", { streaming: true }, "window"],
+-	] as const)("confirms a %s before flushing; declining leaves it unlaunched", async (_label, options, placement) => {
++	it("confirms POSIX shell compatibility before flushing", async () => {
++		const { multiplexer, placement } = POSIX_SHELL_PLACEMENT;
++		const options = { classifyMultiplexer: () => multiplexer };
+ 		const declined = createContext(options);
+ 		await declined.controller.handleForkCommand(placement);
+ 		expect(declined.showHookConfirm).toHaveBeenCalledTimes(1);
+@@ -185,13 +181,18 @@
+ 		expect(accepted.flush.mock.invocationCallOrder[0]).toBeLessThan(
+ 			accepted.launchTerminal.mock.invocationCallOrder[0]!,
+ 		);
+-		// A busy parent keeps running untouched.
+ 		expect(accepted.session.fork).not.toHaveBeenCalled();
+-		if ("classifyMultiplexer" in options) {
+-			expect(accepted.launchTerminal.mock.calls[0]?.[0]).toHaveProperty("shellGrammar", "posix");
+-		}
++		expect(accepted.launchTerminal.mock.calls[0]?.[0]).toHaveProperty("shellGrammar", "posix");
+ 	});
+ 
++	it("rejects a fork during the first response without asking for confirmation", async () => {
++		const fixture = createContext({ streaming: true });
++		await fixture.controller.handleForkCommand("window");
++		expect(fixture.showError).toHaveBeenCalledWith(expect.stringContaining("there is no finished answer"));
++		expect(fixture.showHookConfirm).not.toHaveBeenCalled();
++		fixture.expectNothingLaunched();
++	});
++
+ 	it("flushes and launches an absolute persisted source with the active profile", async () => {
+ 		const { controller, launchTerminal, flush, ctx, session, launched } = createContext();
+ 		await controller.handleForkCommand("pane");
