@@ -896,11 +896,11 @@
     "mattpocock-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1796472294,
-        "narHash": "sha256-tYJ765Nncko2rgfh5UR1+mOMZTC1VCZCXsMXNBxJTk4=",
+        "lastModified": 1796585734,
+        "narHash": "sha256-daiUHObdufJkNMlB8NIAgWi2yRfehfxbUdFAYJo5Ivo=",
         "owner": "mattpocock",
         "repo": "skills",
-        "rev": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+        "rev": "3e16bfae7f8810fc16e49adce5e7fe0773c79762",
         "type": "github"
       },
       "original": {
@@ -1190,16 +1190,16 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1796560749,
-        "narHash": "sha256-vFuXx9YAUCjb0QklY3GDoXxA42b5lEEogfNBTBigYxA=",
+        "lastModified": 1796587045,
+        "narHash": "sha256-PzTpldxurfEwG8c3QO5l7+tXpkjDBNxF+sRwvPny6eE=",
         "owner": "can1357",
         "repo": "oh-my-pi",
-        "rev": "e8c09171198f8efaff4aefd54c8ce892a529b742",
+        "rev": "b9b6b55799bc495990d761c4c5f9cd8043e12f9d",
         "type": "github"
       },
       "original": {
         "owner": "can1357",
-        "ref": "v19.4.6",
+        "ref": "v19.4.7",
         "repo": "oh-my-pi",
         "type": "github"
       }
