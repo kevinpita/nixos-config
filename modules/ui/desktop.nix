@@ -25,11 +25,14 @@
             "bluetooth.autoswitch-to-headset-profile" = false;
           };
         };
+        udisks2.enable = true;
         xserver.xkb = {
           layout = "es";
           variant = "deadtilde";
         };
       };
+
+      programs.gnome-disks.enable = true;
 
       # GTK 4.20+ on Wayland leaves dead keys and Compose to an input method.
       # No input method runs here, so the GTK built-in handling is required
