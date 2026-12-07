@@ -233,7 +233,7 @@ hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(dms .. "lock lock"))
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd(dms .. "notifications toggle"))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(dms .. "clipboard toggle"))
-hl.bind(mainMod .. " + CTRL + Space", hl.dsp.exec_cmd(dms .. "spotlight toggleQuery theme:"))
+hl.bind(mainMod .. " + CTRL + Space", hl.dsp.exec_cmd(dms .. "themePicker toggle"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("omasnap"))
 
 local directions = {

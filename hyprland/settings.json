@@ -462,7 +462,7 @@
   ],
   "currentThemeName": "custom",
   "currentThemeCategory": "custom",
-  "customThemeFile": "/etc/profiles/per-user/kevin/share/desktop-themes/gruvbox/dms-theme.json",
-  "iconThemeDark": "Yaru-olive",
+  "customThemeFile": "/etc/profiles/per-user/kevin/share/desktop-themes/catppuccin-mocha/dms-theme.json",
+  "iconThemeDark": "Yaru-purple",
   "muxType": "herdr"
 }

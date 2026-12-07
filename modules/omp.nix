@@ -618,14 +618,14 @@ in
               }
             '';
 
-            # Hosts without a desktop show gruvbox. Desktop hosts link the
+            # Hosts without a desktop show catppuccin-mocha. Desktop hosts link the
             # theme that theme-set selects instead.
             ".omp/agent/themes/desktop.json".source = lib.mkDefault (
               (pkgs.formats.json { }).generate "desktop.json" (
                 let
                   desktopThemes = import ./_desktop-themes.nix { inherit inputs lib; };
                 in
-                desktopThemes.ompTheme (desktopThemes.paletteOf "gruvbox")
+                desktopThemes.ompTheme (desktopThemes.paletteOf "catppuccin-mocha")
               )
             );
 

@@ -11,33 +11,73 @@
     let
       inherit (import ../_desktop-themes.nix { inherit inputs lib; })
         names
+        sourceOf
         paletteOf
         ansiColors
         ompTheme
+        neovimTheme
         ;
 
-      # Themes without a nixpkgs plugin get a mini.base16 palette instead.
-      neovimColorschemes = {
-        catppuccin = "catppuccin-mocha";
-        gruvbox = "gruvbox";
-        nord = "nordfox";
-        tokyo-night = "tokyonight-night";
-      };
+      artworks = builtins.fromTOML (builtins.readFile ../../themes/artworks.toml);
 
-      # Wallpapers from the theme projects, stored in the repo with their licenses.
-      # Every theme also gets the generated ones.
-      officialWallpapers =
+      # The wallpapers of a theme, in the order of its theme.toml. Each one is a
+      # download, or a public domain artwork recolored to the scheme with lutgen.
+      wallpapersOf =
         name:
         let
-          directory = ../../themes/${name}/backgrounds;
+          source = sourceOf name;
+          colors = map (key: source.palette.${key}) [
+            "base00"
+            "base01"
+            "base02"
+            "base03"
+            "base04"
+            "base05"
+            "base06"
+            "base07"
+            "base08"
+            "base09"
+            "base0A"
+            "base0B"
+            "base0C"
+            "base0D"
+            "base0E"
+            "base0F"
+          ];
+          download =
+            index: wallpaper:
+            pkgs.fetchurl {
+              name = "theme-${name}-${toString index}.${extensionOf wallpaper.url}";
+              inherit (wallpaper) url hash;
+            };
+          recolor =
+            index: wallpaper:
+            let
+              artwork = artworks.${wallpaper.recolor};
+              original = pkgs.fetchurl {
+                name = "${wallpaper.recolor}.jpg";
+                inherit (artwork) url hash;
+              };
+            in
+            pkgs.runCommand "theme-${name}-${toString index}.jpg"
+              {
+                nativeBuildInputs = [
+                  pkgs.imagemagick
+                  pkgs.lutgen
+                ];
+              }
+              ''
+                export HOME=$TMPDIR
+                magick ${original} -resize 3840x2160^ -gravity center -extent 3840x2160 source.png
+                lutgen apply --preserve -o recolored.png source.png -- ${lib.escapeShellArgs colors}
+                magick recolored.png -quality 92 $out
+              '';
         in
-        lib.optionals (builtins.pathExists directory) (
-          map (file: "${directory}/${file}") (
-            lib.filter (file: lib.hasSuffix ".png" file || lib.hasSuffix ".jpg" file) (
-              builtins.attrNames (builtins.readDir directory)
-            )
-          )
-        );
+        lib.imap1 (
+          index: wallpaper: (if wallpaper ? recolor then recolor else download) index wallpaper
+        ) source.wallpapers;
+
+      extensionOf = path: lib.last (lib.splitString "." "${path}");
 
       themesDirectory = "${
         config.home-manager.users.${username}.home.profileDirectory
@@ -105,78 +145,10 @@
         })
       '';
 
-      neovimTheme =
-        name: theme:
-        if neovimColorschemes ? ${name} then
-          ''
-            vim.cmd.colorscheme("${neovimColorschemes.${name}}")
-          ''
-        else
-          ''
-            nixInfo.lze.trigger_load("mini.base16")
-            require("mini.base16").setup({
-              palette = {
-                base00 = "${theme.background}",
-                base01 = "${theme.lighter_background}",
-                base02 = "${theme.selection}",
-                base03 = "${theme.muted}",
-                base04 = "${theme.dark_foreground}",
-                base05 = "${theme.foreground}",
-                base06 = "${theme.light_foreground}",
-                base07 = "${theme.bright_foreground}",
-                base08 = "${theme.red}",
-                base09 = "${theme.orange}",
-                base0A = "${theme.yellow}",
-                base0B = "${theme.green}",
-                base0C = "${theme.cyan}",
-                base0D = "${theme.blue}",
-                base0E = "${theme.magenta}",
-                base0F = "${theme.bright_red}",
-              },
-            })
-            vim.g.colors_name = "theme-${name}"
-          '';
-
-      # Three wallpapers drawn from the palette: an eclipse, hills, and blurred color blobs.
-      generatedWallpapers =
-        name: theme:
-        pkgs.runCommand "theme-${name}-wallpapers" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
-          mkdir -p $out
-          magick -size 3840x2160 gradient:'${theme.lighter_background}'-'${theme.darker_background}' \
-            \( -size 3840x2160 xc:none -fill '${theme.accent}' -draw 'circle 2700,800 2700,1250' \
-              -blur 0x180 -channel A -evaluate multiply 0.45 +channel \) -composite \
-            -fill '${theme.background}' -draw 'circle 2700,800 2700,1160' \
-            -fill none -stroke '${theme.accent}' -strokewidth 6 -draw 'circle 2700,800 2700,1160' \
-            $out/eclipse.png
-          magick -size 3840x2160 gradient:'${theme.background}'-'${theme.darker_background}' \
-            -fill '${theme.accent}' -draw 'circle 2800,700 2800,860' \
-            -fill '${theme.selection}' -draw "path 'M 0,1500 C 900,1250 1700,1700 2600,1450 S 3500,1350 3840,1420 L 3840,2160 L 0,2160 Z'" \
-            -fill '${theme.lighter_background}' -draw "path 'M 0,1700 C 1000,1550 1900,1950 2900,1720 S 3600,1650 3840,1700 L 3840,2160 L 0,2160 Z'" \
-            -fill '${theme.darker_background}' -draw "path 'M 0,1920 C 1200,1800 2200,2100 3840,1900 L 3840,2160 L 0,2160 Z'" \
-            $out/hills.png
-          magick -seed 1 -size 960x540 xc:'${theme.darker_background}' \
-            -fill '${theme.accent}' -draw 'circle 760,90 760,330' \
-            -fill '${theme.blue}' -draw 'circle 160,500 160,720' \
-            -fill '${theme.magenta}' -draw 'circle 560,380 560,470' \
-            -channel RGB -blur 0x120 +channel \
-            \( -size 960x540 xc:'${theme.darker_background}' \) +swap \
-            -compose blend -define compose:args=28 -composite \
-            -resize 3840x2160 -attenuate 0.35 +noise Gaussian \
-            $out/aurora.png
-        '';
-
       mkTheme =
         name:
         let
           theme = paletteOf name;
-          generated = generatedWallpapers name theme;
-          wallpapers =
-            officialWallpapers name
-            ++ map (file: "${generated}/${file}") [
-              "eclipse.png"
-              "hills.png"
-              "aurora.png"
-            ];
           files = {
             "dms-theme.json" = builtins.toJSON (dmsTheme name theme);
             "ghostty.conf" = ghosttyTheme theme;
@@ -186,31 +158,21 @@
             "neovim.lua" = neovimTheme name theme;
             "omp.json" = builtins.toJSON (ompTheme theme);
           };
-          swatches = lib.concatMapStringsSep " " (color: "xc:'${color}'") [
-            theme.background
-            theme.lighter_background
-            theme.accent
-            theme.red
-            theme.yellow
-            theme.green
-            theme.blue
-            theme.magenta
-          ];
         in
         pkgs.runCommand "theme-${name}" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
-          mkdir -p $out/backgrounds
+          mkdir -p $out/backgrounds $out/previews
           ${lib.concatStrings (
             lib.imap1 (index: wallpaper: ''
-              ln -s ${wallpaper} $out/backgrounds/${toString index}.${lib.last (lib.splitString "." "${wallpaper}")}
-            '') wallpapers
+              ln -s ${wallpaper} $out/backgrounds/${toString index}.${extensionOf wallpaper}
+              magick '${wallpaper}[0]' -resize 960x540^ -gravity center -extent 960x540 -quality 85 \
+                $out/previews/${toString index}.jpg
+            '') (wallpapersOf name)
           )}
           ${lib.concatStrings (
             lib.mapAttrsToList (file: text: ''
               cp ${pkgs.writeText "theme-${name}-${file}" text} $out/${file}
             '') files
           )}
-          magick '${lib.head wallpapers}[0]' -resize 640x360^ -gravity center -extent 640x360 \
-            \( -size 80x40 ${swatches} +append \) -append $out/preview.png
         '';
 
       themes = pkgs.linkFarm "desktop-themes" (
@@ -237,18 +199,22 @@
           state_dir="''${XDG_STATE_HOME:-$HOME/.local/state}/theme"
           settings="$(readlink -f "''${XDG_CONFIG_HOME:-$HOME/.config}/dms/settings.json")"
 
-          if (( $# != 1 )) || [[ ! -d "$themes_dir/$1" ]]; then
-            echo "Usage: theme-set <theme>" >&2
+          if (( $# < 1 || $# > 2 )) || [[ ! -d "$themes_dir/$1" ]]; then
+            echo "Usage: theme-set <theme> [wallpaper]" >&2
             echo "Themes: $(ls "$themes_dir")" >&2
             exit 1
           fi
           theme="$themes_dir/$1"
+          wallpaper="''${2:-}"
+          if [[ -n "$wallpaper" && ( "$wallpaper" != "$theme/backgrounds/"* || ! -e "$wallpaper" ) ]]; then
+            echo "theme-set: $wallpaper is not a wallpaper of $1" >&2
+            exit 1
+          fi
 
           mkdir -p "$state_dir"
           # The picker can start several switches at once; run them one after the other.
           exec 9>"$state_dir/lock"
           flock 9
-          previous="$(readlink "$state_dir/current" || true)"
           ln -sfn "$theme" "$state_dir/current.new"
           mv -Tf "$state_dir/current.new" "$state_dir/current"
 
@@ -270,7 +236,12 @@
           # The IPC setter skips the DMS hook that exports the icon theme. GTK and
           # Qt (gtk3 platform theme) read it from dconf through the settings portal.
           dconf write /org/gnome/desktop/interface/icon-theme "'$icons'"
-          if [[ "$previous" == "$theme" ]]; then
+          # Without a chosen wallpaper, cycle only when the wallpaper already belongs to
+          # this theme. The link alone can point here before the first switch, for
+          # example after activation.
+          if [[ -n "$wallpaper" ]]; then
+            dms ipc call wallpaper set "$wallpaper" >/dev/null
+          elif [[ "$(dms ipc call wallpaper get)" == "$theme/backgrounds/"* ]]; then
             dms ipc call wallpaper next >/dev/null
           else
             mapfile -t wallpapers < <(find -L "$theme/backgrounds" -maxdepth 1 -type f | sort -V)
@@ -291,16 +262,31 @@
         mkdir -p $out
         cp ${../../hyprland/plugins/themePicker/plugin.json} $out/plugin.json
         cp ${
-          pkgs.replaceVars ../../hyprland/plugins/themePicker/ThemePickerLauncher.qml {
+          pkgs.replaceVars ../../hyprland/plugins/themePicker/ThemePicker.qml {
             themeSet = lib.getExe themeSet;
+            readlink = lib.getExe' pkgs.coreutils "readlink";
+            currentTheme = "${config.home-manager.users.${username}.xdg.stateHome}/theme/current";
             themes = builtins.toJSON (
-              map (name: {
-                inherit name;
-                preview = "${mkTheme name}/preview.png";
-              }) names
+              map (
+                name:
+                let
+                  theme = paletteOf name;
+                in
+                {
+                  id = name;
+                  inherit (sourceOf name) name;
+                  inherit theme;
+                  colors = ansiColors theme;
+                  # theme-set accepts only paths under the theme's own backgrounds folder.
+                  wallpapers = lib.imap1 (index: wallpaper: {
+                    path = "${themesDirectory}/${name}/backgrounds/${toString index}.${extensionOf wallpaper}";
+                    preview = "${mkTheme name}/previews/${toString index}.jpg";
+                  }) (wallpapersOf name);
+                }
+              ) names
             );
           }
-        } $out/ThemePickerLauncher.qml
+        } $out/ThemePicker.qml
       '';
     in
     {
@@ -317,7 +303,7 @@
       ];
 
       home-manager.users.${username} =
-        { config, ... }:
+        { config, lib, ... }:
         {
           home.packages = [
             themes
@@ -335,6 +321,16 @@
           # theme-set links the selected desktop theme here.
           home.file.".omp/agent/themes/desktop.json".source =
             config.lib.file.mkOutOfStoreSymlink "${config.xdg.stateHome}/theme/current/omp.json";
+
+          # Ghostty, Hyprland, Neovim, and omp read the theme through this link.
+          # Point a missing or dangling link at the default theme.
+          home.activation.defaultDesktopTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+            state_dir=${lib.escapeShellArg "${config.xdg.stateHome}/theme"}
+            if [[ ! -d "$state_dir/current" ]]; then
+              run mkdir -p "$state_dir"
+              run ln -sfn ${lib.escapeShellArg "${themesDirectory}/catppuccin-mocha"} "$state_dir/current"
+            fi
+          '';
 
           # Qt apps follow the GTK theme. The gtk3 plugin ships with qtbase.
           home.sessionVariables.QT_QPA_PLATFORMTHEME = "gtk3";

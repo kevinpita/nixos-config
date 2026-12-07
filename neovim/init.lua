@@ -161,26 +161,6 @@ vim.keymap.set("x", "<leader>P", '"_dP', { desc = "Paste over selection" })
 -- Plugins
 nixInfo.lze.load({
   {
-    "gruvbox.nvim",
-    auto_enable = true,
-    colorscheme = "gruvbox",
-  },
-  {
-    "catppuccin-nvim",
-    auto_enable = true,
-    colorscheme = { "catppuccin", "catppuccin-latte", "catppuccin-frappe", "catppuccin-macchiato", "catppuccin-mocha" },
-  },
-  {
-    "nightfox.nvim",
-    auto_enable = true,
-    colorscheme = { "nightfox", "dayfox", "dawnfox", "duskfox", "nordfox", "terafox", "carbonfox" },
-  },
-  {
-    "tokyonight.nvim",
-    auto_enable = true,
-    colorscheme = { "tokyonight", "tokyonight-night", "tokyonight-storm", "tokyonight-moon", "tokyonight-day" },
-  },
-  {
     "mini.base16",
     auto_enable = true,
     lazy = true,
@@ -386,7 +366,7 @@ nixInfo.lze.load({
 local theme_dir = (vim.env.XDG_STATE_HOME or vim.fn.expand("~/.local/state")) .. "/theme"
 local function apply_theme()
   if not pcall(dofile, theme_dir .. "/current/neovim.lua") then
-    vim.cmd.colorscheme("gruvbox")
+    assert(load(nixInfo(nil, "info", "default_theme")))()
   end
 end
 apply_theme()

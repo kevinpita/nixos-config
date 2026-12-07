@@ -68,14 +68,15 @@ inputs:
   config.specs.colorscheme = {
     after = [ "lze" ];
     lazy = true;
-    data = with pkgs.vimPlugins; [
-      catppuccin-nvim
-      gruvbox-nvim
-      mini-base16
-      nightfox-nvim
-      tokyonight-nvim
-    ];
+    data = with pkgs.vimPlugins; [ mini-base16 ];
   };
+
+  # Lua for the default desktop theme, for when theme-set has not linked one.
+  config.info.default_theme =
+    let
+      desktopThemes = import ../modules/_desktop-themes.nix { inherit inputs lib; };
+    in
+    desktopThemes.neovimTheme "catppuccin-mocha" (desktopThemes.paletteOf "catppuccin-mocha");
 
   config.runtimePkgs = with pkgs; [
     tree-sitter

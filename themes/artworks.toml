@@ -1,0 +1,36 @@
+# Public domain artworks from Wikimedia Commons. Themes recolor them to their palette with lutgen.
+
+[great-wave]
+title = "Katsushika Hokusai, The Great Wave off Kanagawa"
+url = "https://upload.wikimedia.org/wikipedia/commons/a/a5/Tsunami_by_hokusai_19th_century.jpg"
+hash = "sha256-MMFwJg3jk/Ub1ZKtrMbwcUtg8VfAl0TpxbbUbmphNxg="
+
+[red-fuji]
+title = "Katsushika Hokusai, Fine Wind, Clear Morning"
+url = "https://upload.wikimedia.org/wikipedia/commons/5/57/Red_Fuji_southern_wind_clear_morning.jpg"
+hash = "sha256-YmbLtDb5WLMZf2oEjDpzinNT601vN3ApcO6f62ifR80="
+
+[wanderer]
+title = "Caspar David Friedrich, Wanderer above the Sea of Fog"
+url = "https://upload.wikimedia.org/wikipedia/commons/b/b9/Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg"
+hash = "sha256-4D5bjBnMmShZJln5iDTlaNPeEak+Axq4CT9cPvEX8h0="
+
+[starry-night]
+title = "Vincent van Gogh, The Starry Night"
+url = "https://upload.wikimedia.org/wikipedia/commons/6/66/VanGogh-starry_night_ballance1.jpg"
+hash = "sha256-Z0QM3Se90UdBTJeQFPOOjgQpwuR0jWluDowEFgsplFo="
+
+[sierra]
+title = "Albert Bierstadt, Among the Sierra Nevada, California"
+url = "https://upload.wikimedia.org/wikipedia/commons/5/5c/Albert_Bierstadt_-_Among_the_Sierra_Nevada%2C_California_-_Google_Art_Project.jpg"
+hash = "sha256-1XkfN/QiFVQSmI0+nySAtHz91ZaMFWnX9IAOrJ8X/vU="
+
+[pillars]
+title = "NASA, ESA, Hubble Heritage Team, Pillars of Creation (2014)"
+url = "https://upload.wikimedia.org/wikipedia/commons/6/68/Pillars_of_creation_2014_HST_WFC3-UVIS_full-res_denoised.jpg"
+hash = "sha256-5CXYTdlCnoWG/h+V3ys8y14kCU/rVFwZTzRzLBa8a5s="
+
+[ninth-wave]
+title = "Ivan Aivazovsky, The Ninth Wave"
+url = "https://upload.wikimedia.org/wikipedia/commons/4/4a/Hovhannes_Aivazovsky_-_The_Ninth_Wave_-_Google_Art_Project.jpg"
+hash = "sha256-0JA7PxHkuxVnuDoFtqKCBMHlZBKkwdS/YoaPamLjgQw="

@@ -84,7 +84,7 @@ To run the audio and mux fixtures from this repository:
 
 ## Theme
 
-`config.yml` selects the theme `desktop`. `modules/_desktop-themes.nix` makes it from the upstream `titanium` theme with the colors of a desktop theme in `themes/`, so other upstream changes still arrive. Answer text is brighter than thinking text. On desktop hosts, `~/.omp/agent/themes/desktop.json` links to the theme that `theme-set` selects, and omp loads it again on each switch. Other hosts show gruvbox.
+`config.yml` selects the theme `desktop`. `modules/_desktop-themes.nix` makes it from the upstream `titanium` theme with the colors of a desktop theme in `themes/`, so other upstream changes still arrive. Answer text is brighter than thinking text. On desktop hosts, `~/.omp/agent/themes/desktop.json` links to the theme that `theme-set` selects, or to catppuccin-mocha before the first selection, and omp loads it again on each switch. Other hosts show catppuccin-mocha.
 
 ## Reply emphasis
 
