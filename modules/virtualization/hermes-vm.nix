@@ -27,7 +27,7 @@
           config = {
             "boot.autostart" = "true";
             "limits.cpu" = "2";
-            "limits.memory" = "4GiB";
+            "limits.memory" = "8GiB";
           };
           devices = {
             eth0 = {
