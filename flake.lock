@@ -47,11 +47,11 @@
     "awesome-copilot": {
       "flake": false,
       "locked": {
-        "lastModified": 1796708468,
-        "narHash": "sha256-5lqJWBvZTjUYitY2NxP+29vDAZ5rLQ0WnHeHI/mxkt0=",
+        "lastModified": 1796770725,
+        "narHash": "sha256-9b6XOBQbZQSjODQ26kipQy3Y55HPI+iDpA2uSu6EBKE=",
         "owner": "github",
         "repo": "awesome-copilot",
-        "rev": "ddc1b0bf3722e2e08edf8178bf9a53b7b72f3268",
+        "rev": "e726d178819a47fdae0e72f61cfb88198e8af23b",
         "type": "github"
       },
       "original": {
@@ -207,11 +207,11 @@
     "cursor-plugins": {
       "flake": false,
       "locked": {
-        "lastModified": 1796695681,
-        "narHash": "sha256-++V3ra4fkk8G9VwzqubRKvpZW/OGhr5mEDu4hLZ7ASc=",
+        "lastModified": 1796752847,
+        "narHash": "sha256-hjwTUItG69JU0SgqrxOkN9PQD3BPN9KpCE8CbsqjMSQ=",
         "owner": "cursor",
         "repo": "plugins",
-        "rev": "ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8",
+        "rev": "faa9c56d0f8034ef75948c7f0dc411ff2d950251",
         "type": "github"
       },
       "original": {
@@ -754,11 +754,11 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1796733899,
-        "narHash": "sha256-7OTFNA2AzYHqDAgQDhueOcIQT8rqIfJiCG0Eu8Ie4NA=",
+        "lastModified": 1796771778,
+        "narHash": "sha256-v/2Bv8RnGza9rAehJEBDIoocNykLVJ4VoxKqsfWhGEc=",
         "owner": "pbakaus",
         "repo": "impeccable",
-        "rev": "9196bd73e0dd7c6b949ace432922ed1fbc1236e8",
+        "rev": "ecf7424fc08556a0f51dd58c92332def5bd6d68c",
         "type": "github"
       },
       "original": {
