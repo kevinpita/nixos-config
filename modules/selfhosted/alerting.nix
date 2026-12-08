@@ -331,6 +331,16 @@
             description = "The cache host could not build a workstation from main. Workstations build that commit locally. Check journalctl -u nix-cache-prebuild.";
           };
         }
+        {
+          alert = "AtuinServerFailed";
+          expr = ''node_systemd_unit_state{job="node",name="atuin.service",state="failed"} == 1'';
+          for = "5m";
+          labels.severity = "warning";
+          annotations = {
+            summary = "Shell history sync server failed on {{ $labels.host }}";
+            description = "atuin.service has failed. Hosts keep their local history and sync again when it runs. Check journalctl -u atuin.";
+          };
+        }
       ];
       grafanaRule = rule: {
         uid = "${rule.alert}-${rule.labels.severity}";
