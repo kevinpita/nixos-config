@@ -47,11 +47,11 @@
     "awesome-copilot": {
       "flake": false,
       "locked": {
-        "lastModified": 1796681643,
-        "narHash": "sha256-bzVvIJVA2kbSPSz/BPTMdirr26xiQReOAiry3pSFoT8=",
+        "lastModified": 1796698818,
+        "narHash": "sha256-sN4zE2aag/DpHOYoVBjRfYTswE/5jwfMg2rFupAhZCs=",
         "owner": "github",
         "repo": "awesome-copilot",
-        "rev": "0fc671a78ea05043690e7e2dda41b6e461575955",
+        "rev": "fe6cb3a25e67d7e2bd54577971b7aa55ea7e2a0e",
         "type": "github"
       },
       "original": {
@@ -207,11 +207,11 @@
     "cursor-plugins": {
       "flake": false,
       "locked": {
-        "lastModified": 1796680215,
-        "narHash": "sha256-Ksri19Pl1sOiZ4bhy+iD6VBhNui4J0s83CT3g8jR0yE=",
+        "lastModified": 1796695681,
+        "narHash": "sha256-++V3ra4fkk8G9VwzqubRKvpZW/OGhr5mEDu4hLZ7ASc=",
         "owner": "cursor",
         "repo": "plugins",
-        "rev": "bcb1b6a7e2ff21ce0adcc5810bf5fbfb5879805a",
+        "rev": "ecaecf2a4bcdf75d2e0ebfcd3a20dcdbcb2320a8",
         "type": "github"
       },
       "original": {
@@ -754,11 +754,11 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1796682170,
-        "narHash": "sha256-g1wCPlvhKwWx4/Br61oBNm2OJeQ4ketej2BYTRVCyis=",
+        "lastModified": 1796692777,
+        "narHash": "sha256-Trauv0lNfTvRFwgpW+eBX7PQq6Gi5KfcNFmwubNNlHo=",
         "owner": "pbakaus",
         "repo": "impeccable",
-        "rev": "83b397e2b80126693c406253c856544ce2a81eee",
+        "rev": "9a3b10596d595ec7e97064f0d439b7bc4576c366",
         "type": "github"
       },
       "original": {
@@ -1190,16 +1190,16 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1796621604,
-        "narHash": "sha256-hh4XprSO9s9y7TZNAssz6pE23bFa6bHqOZbDEnJCFQU=",
+        "lastModified": 1796697117,
+        "narHash": "sha256-zJj/R+18UlEyg1BL8lw6mJgPfhJKfV9oLgw5KHss2ok=",
         "owner": "can1357",
         "repo": "oh-my-pi",
-        "rev": "72d16a4da381d0a95df762298decd38a9cb060c1",
+        "rev": "67e3ac158b31c811b126d7e0e201ce62c60001b7",
         "type": "github"
       },
       "original": {
         "owner": "can1357",
-        "ref": "v19.4.8",
+        "ref": "v19.4.9",
         "repo": "oh-my-pi",
         "type": "github"
       }
