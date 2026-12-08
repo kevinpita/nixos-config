@@ -51,6 +51,14 @@
             monospace = [ "OpenMono Nerd" ];
           };
         };
+        # The Home Manager defaults use English names. Without this,
+        # xdg-user-dirs-update names them from the es_ES locale.
+        xdg.userDirs = {
+          enable = true;
+          createDirectories = true;
+        };
+        # Replace the file that xdg-user-dirs-update wrote before.
+        xdg.configFile."user-dirs.dirs".force = true;
         home.packages = with pkgs; [
           pipewire.jack
 
