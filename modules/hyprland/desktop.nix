@@ -213,6 +213,7 @@
               "image/svg+xml" = "org.gnome.Loupe.desktop";
               "image/tiff" = "org.gnome.Loupe.desktop";
               "image/webp" = "org.gnome.Loupe.desktop";
+              "inode/directory" = "org.gnome.Nautilus.desktop";
             };
 
             systemd.user.services.dms = {
