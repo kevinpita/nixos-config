@@ -36,6 +36,11 @@
         programs.zoxide = {
           enable = true;
           enableZshIntegration = true;
+          # `cd` jumps to the best match when the path does not exist. `cdi` opens a picker.
+          options = [
+            "--cmd"
+            "cd"
+          ];
         };
 
         programs.yazi = {
