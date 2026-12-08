@@ -15,6 +15,11 @@
         programs.atuin = {
           enable = true;
           enableZshIntegration = true;
+          # Keep age secret keys out of the history. zsh gets the same rule below.
+          settings.history_filter = [
+            "SOPS_AGE_KEY"
+            "AGE-SECRET-KEY-"
+          ];
         };
 
         programs.lsd = {
@@ -84,6 +89,10 @@
           history = {
             size = 10000;
             path = "$HOME/.zsh_history";
+            ignorePatterns = [
+              "*SOPS_AGE_KEY*"
+              "*AGE-SECRET-KEY-*"
+            ];
           };
 
           plugins = [
