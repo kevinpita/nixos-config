@@ -47,11 +47,11 @@
     "awesome-copilot": {
       "flake": false,
       "locked": {
-        "lastModified": 1796772198,
-        "narHash": "sha256-U9oc7vDMKP4cO6nZt00BMf9SUVKkt2vFLEI4sPTWia4=",
+        "lastModified": 1796855313,
+        "narHash": "sha256-Z3X6fLjoP3j5lWO0Vd8a+Thu/NV+q/QFvJ1KFMyg6RM=",
         "owner": "github",
         "repo": "awesome-copilot",
-        "rev": "a79765242d31b158ce279f11a88f7eb155a52aea",
+        "rev": "b990ac13134308223522ced4f2414c5bddafe6f6",
         "type": "github"
       },
       "original": {
@@ -207,11 +207,11 @@
     "cursor-plugins": {
       "flake": false,
       "locked": {
-        "lastModified": 1796843879,
-        "narHash": "sha256-LX6qaz4gfCRZGUwtv6cU84l8sBzFFzlDLwXenFBuquA=",
+        "lastModified": 1796857892,
+        "narHash": "sha256-rhDew1B35cgqlUlMz1rm0OLp5WY6uZeZNKFuCLGReIU=",
         "owner": "cursor",
         "repo": "plugins",
-        "rev": "1d1b72adc74c5cfef7a5fbcf8efffb6987f925ce",
+        "rev": "317409ed175db476b48faf419dd5625b6c140201",
         "type": "github"
       },
       "original": {
