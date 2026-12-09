@@ -1,18 +1,18 @@
-defaultThinkingLevel: medium
+defaultThinkingLevel: high
 modelProviderOrder:
   - anthropic
   - openai-codex
 modelRoles:
-  default: anthropic/claude-opus-5-5:medium
-  smol: anthropic/claude-opus-5-5:medium
-  slow: anthropic/claude-opus-5-5:high
-  vision: anthropic/claude-opus-5-5:medium
-  plan: anthropic/claude-opus-5-5:high
+  default: google-ai-ultra/gemini-4-neon:high
+  smol: openai-codex/gpt-6.1-terra:medium
+  slow: google-ai-ultra/gemini-4-neon:high
+  vision: google-ai-ultra/gemini-4-neon:medium
+  plan: google-ai-ultra/gemini-4-neon:high
   commit: openai-codex/gpt-6.1-terra:medium
   tiny: openai-codex/gpt-6.1-terra:low
   memory: openai-codex/gpt-6.1-terra:low
-  task: anthropic/claude-opus-5-5:medium
-  advisor: openai-codex/gpt-6.2-sol:high
+  task: google-ai-ultra/gemini-4-neon:high
+  advisor: anthropic/claude-opus-5-5:high
   image: openai-codex/gpt-image-2
   judge: "@smol"
 modelPresets:
@@ -101,6 +101,51 @@ modelPresets:
       plan: openai-codex/gpt-6.2-astra:high
       task: anthropic/claude-opus-5-5:medium
       advisor: openai-codex/gpt-6.2-sol:high
+      commit: openai-codex/gpt-6.1-terra:medium
+      tiny: openai-codex/gpt-6.1-terra:low
+      memory: openai-codex/gpt-6.1-terra:low
+      judge: "@smol"
+      image: openai-codex/gpt-image-2
+  quick (neon):
+    defaultThinkingLevel: medium
+    modelRoles:
+      default: google-ai-ultra/gemini-4-neon:medium
+      smol: openai-codex/gpt-6.1-terra:low
+      slow: google-ai-ultra/gemini-4-neon:high
+      vision: google-ai-ultra/gemini-4-neon:medium
+      plan: google-ai-ultra/gemini-4-neon:medium
+      task: google-ai-ultra/gemini-4-neon:medium
+      advisor: openai-codex/gpt-6.1-terra:high
+      commit: openai-codex/gpt-6.1-terra:medium
+      tiny: openai-codex/gpt-6.1-terra:low
+      memory: openai-codex/gpt-6.1-terra:low
+      judge: "@smol"
+      image: openai-codex/gpt-image-2
+  code (neon):
+    defaultThinkingLevel: high
+    modelRoles:
+      default: google-ai-ultra/gemini-4-neon:high
+      smol: openai-codex/gpt-6.1-terra:medium
+      slow: google-ai-ultra/gemini-4-neon:high
+      vision: google-ai-ultra/gemini-4-neon:medium
+      plan: google-ai-ultra/gemini-4-neon:high
+      task: google-ai-ultra/gemini-4-neon:high
+      advisor: anthropic/claude-opus-5-5:high
+      commit: openai-codex/gpt-6.1-terra:medium
+      tiny: openai-codex/gpt-6.1-terra:low
+      memory: openai-codex/gpt-6.1-terra:low
+      judge: "@smol"
+      image: openai-codex/gpt-image-2
+  orchestrator (neon):
+    defaultThinkingLevel: high
+    modelRoles:
+      default: google-ai-ultra/gemini-4-neon:high
+      smol: openai-codex/gpt-6.1-terra:medium
+      slow: google-ai-ultra/gemini-4-neon:high
+      vision: google-ai-ultra/gemini-4-neon:medium
+      plan: google-ai-ultra/gemini-4-neon:high
+      task: openai-codex/gpt-6.1-terra:xhigh
+      advisor: anthropic/claude-opus-5-5:high
       commit: openai-codex/gpt-6.1-terra:medium
       tiny: openai-codex/gpt-6.1-terra:low
       memory: openai-codex/gpt-6.1-terra:low
