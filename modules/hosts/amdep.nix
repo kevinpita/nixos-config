@@ -49,7 +49,8 @@
         unitConfig.ConditionPathIsMountPoint = "/storage/datos";
         serviceConfig = {
           Type = "oneshot";
-          ExecStart = "${lib.getExe' pkgs.coreutils "install"} -d -o ${username} -g users ${lib.concatStringsSep " " (lib.attrValues datosDirs)}";
+          # Private, like the home folder that held them.
+          ExecStart = "${lib.getExe' pkgs.coreutils "install"} -d -m 0700 -o ${username} -g users ${lib.concatStringsSep " " (lib.attrValues datosDirs)}";
         };
       };
 
