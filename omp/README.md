@@ -24,17 +24,8 @@ This folder owns the oh-my-pi (omp) harness configuration. `modules/omp.nix` sel
 | `model-preset.ts` | [`/preset`](#model-presets), a model preset switch for one session. |
 | `k8s-status.ts` | The kubectl context and namespace in the omp status line. It reads the files in `KUBECONFIG`, so it follows `kubie ctx` and `kubie ns`. |
 | `emphasis/` | [Reply emphasis](#reply-emphasis): pills, label icons, and colored bold text. |
-| `decisions/` | A centered prompt for decisions the agent needs from you, including questions in its final reply. |
 
 `/send` sends a fork of the current session over SSH and keeps the sender in the original. `/receive` installs the fork and switches the terminal to it. SSH always goes from the workstation to the server, so a server stages with `/send local` and the workstation pulls. `session-relay.e2e.sh` tests it in two incus VMs.
-
-The agent can call `decisions` with related questions, context, and options. The prompt shows one question at a time. Pick an option or write your own answer, then review and send the answers together. Esc returns to chat without sending. If the agent asks in prose instead, the extension can open the same prompt from the reply. The original reply stays in chat.
-
-Use `/decisions off` to ask and answer in chat instead of opening the form automatically. Use `/decisions on` to restore automatic opening. The setting stays with the current session when you resume it. New sessions start with automatic opening on.
-
-Use `/decisions` to check the last finished assistant reply again, including optional questions. This works even when automatic opening is off. If the reply has no question the form can use, omp reports that and stays in chat.
-
-The fallback sends up to the last 12,000 characters of an eligible final reply to the configured `tiny` model. It does not send the conversation or give the model tools. If extraction fails, the reply remains available to answer in chat.
 
 ## Commands
 
