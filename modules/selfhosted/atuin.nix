@@ -83,7 +83,18 @@ in
       };
 
       home-manager.users.${username} = {
-        programs.atuin.settings.sync_address = "http://${server.networking.hostName}.${tailnetDomain}:${toString server.services.atuin.port}";
+        programs.atuin = {
+          # The daemon records the sessions of the coding agents as threads,
+          # with their tool calls, and syncs them like the shell history.
+          # `atuin resume` opens a thread on any host. Threads for the
+          # Antigravity CLI need this package.
+          package = pkgs.atuin-next;
+          daemon.enable = true;
+          settings = {
+            sync_address = "http://${server.networking.hostName}.${tailnetDomain}:${toString server.services.atuin.port}";
+            threads.enabled = true;
+          };
+        };
 
         systemd.user.services.atuin-login = lib.mkIf (!ciMode) {
           Unit = {

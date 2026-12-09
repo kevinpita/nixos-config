@@ -83,6 +83,7 @@ pin traefik-chart modules/selfhosted/web.nix 's/.*ingressChartVersion = "([^"]+)
 pin plannotator omp/plannotator/package.json 's/.*"@plannotator\/pi-extension": ?"([^"]+)".*/\1/p' \
   newest_npm @plannotator/pi-extension
 pin openmono-nerd packages/openmono-nerd/package.nix "$version" newest_tag anomalyco/openmono v
+pin atuin packages/atuin/package.nix "$version" newest_tag atuinsh/atuin v
 
 printf '%s' "$rows" | column -t -s $'\t'
 exit "$failed"
