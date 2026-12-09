@@ -1,6 +1,6 @@
 { config, inputs, ... }:
 {
-  flake.modules.nixos."hosts/t14g6" = { pkgs, ... }: {
+  flake.modules.nixos."hosts/t14g6" = { lib, pkgs, ... }: {
     imports = [
       ../../hosts/t14g6/disko-config.nix
       ../../hosts/t14g6/hardware-configuration.nix
@@ -32,5 +32,10 @@
       "fido2-device=auto"
       "token-timeout=5s"
     ];
+
+    # Use the Bluetooth headset mic in calls: switch to the headset profile while
+    # an app records, then return to A2DP.
+    services.pipewire.wireplumber.extraConfig."51-bluetooth-a2dp"."wireplumber.settings"."bluetooth.autoswitch-to-headset-profile" =
+      lib.mkForce true;
   };
 }
