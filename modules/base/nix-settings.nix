@@ -17,7 +17,9 @@
       enable = true;
       clean = {
         enable = true;
-        extraArgs = "--keep-since 15d --keep 10";
+        # GRUB lists 5 generations. Keep one root per direnv project, so its
+        # environment is not rebuilt after each clean.
+        extraArgs = "--keep 5 --keep-one";
       };
       flake = "/home/${username}/nixos-config";
     };
