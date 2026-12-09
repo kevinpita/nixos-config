@@ -178,7 +178,7 @@ in
       ompBasePackage =
         assert lib.assertMsg (inputs.oh-my-pi.packages.${system}.default.version == ompNatives.version)
           "omp/natives.json pins omp ${ompNatives.version}, but the oh-my-pi input is another release. Run `update`.";
-        (inputs.oh-my-pi.packages.${system}.default.override {
+        inputs.oh-my-pi.packages.${system}.default.override {
           craneLib.buildPackage =
             { passthru, ... }:
             pkgs.runCommand "omp-native-prebuilt-${ompNatives.version}"
@@ -194,10 +194,7 @@ in
                 tar -xzOf "$src" "package/${passthru.platform.addon}" \
                   > "$out/lib/${passthru.platform.nativeLibrary}"
               '';
-        }).overrideAttrs
-          (old: {
-            patches = (old.patches or [ ]) ++ [ ../omp/patches/fork-without-running-turn.patch ];
-          });
+        };
       # pstack is a Claude Code plugin; omp loads that format through
       # --plugin-dir. Its poteto-mode scripts install commander into their own
       # directory on first run, which a store path cannot allow, so the

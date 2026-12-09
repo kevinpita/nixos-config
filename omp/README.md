@@ -137,8 +137,6 @@ Change `modules/omp.nix` for the package, wrapper settings that runtime edits mu
 
 The `oh-my-pi` input is a release tag, not `main`. Upstream publishes the native addon for each release on npm, and the package uses that addon, so no host compiles Rust for omp. The addon matches only the tagged source. `omp-pin-release` in [`packages/`](../packages/README.md) moves the tag in `flake.nix` and `natives.json` to the newest release together. The `update` alias and the cache host's automatic updates run it.
 
-The package applies `patches/fork-without-running-turn.patch` for `/fork pane` and `/fork tab`. While a response runs, the fork opens without confirmation and ends at the last finished answer. The original session continues. If no answer has finished yet, the command reports an error.
-
 ## Applying changes
 
 Run `just switch` from the repository root to deploy Nix-managed changes, then restart omp to load them. Edit the source here rather than linked files under `~/.omp/agent/`.
