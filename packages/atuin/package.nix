@@ -1,5 +1,6 @@
-# Atuin 18.26.0 added Threads for the Antigravity CLI. Delete this package
-# when the nixpkgs input has that version or a later one.
+# Atuin 18.26.0 added Threads for the Antigravity CLI, and the nixpkgs input
+# is older. The `base` aspect stops the build when nixpkgs has this version
+# or a later one. Delete this package then.
 {
   atuin,
   fetchFromGitHub,

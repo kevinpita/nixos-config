@@ -76,6 +76,15 @@ in
       };
     in
     {
+      # The pin is only for the time that nixpkgs is behind it. The cache
+      # host sees this failure first, when it builds with updated inputs.
+      assertions = [
+        {
+          assertion = lib.versionOlder pkgs.atuin.version pkgs.atuin-next.version;
+          message = "nixpkgs has atuin ${pkgs.atuin.version}, so the atuin-next pin (${pkgs.atuin-next.version}) is obsolete. Delete packages/atuin, its entries in modules/packages.nix and scripts/pins.sh, and the `package` line and this assertion in modules/selfhosted/atuin.nix. Update flake.lock in the same commit, because the lock on main still has the older atuin.";
+        }
+      ];
+
       # The account password and the encryption key that every host shares.
       sops.secrets = lib.mkIf (!ciMode) {
         atuin-password = secret;
