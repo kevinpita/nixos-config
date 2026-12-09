@@ -28,6 +28,7 @@
         ink
         lazyrsync
         moreutils
+        rclone
         ripgrep
         tree
 
