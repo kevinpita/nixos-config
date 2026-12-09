@@ -112,6 +112,7 @@ in
           };
           Service = {
             Type = "oneshot";
+            RemainAfterExit = true;
             ExecStart = "${lib.getExe login} ${username} ${config.sops.secrets.atuin-password.path} ${config.sops.secrets.atuin-key.path}";
             Restart = "on-failure";
             RestartSec = "5min";

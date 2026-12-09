@@ -17,6 +17,3 @@ if ! atuin login --username "$username"; then
   atuin logout
   atuin login --username "$username"
 fi
-
-# The shell syncs again later, so a failed first sync is not an error.
-atuin sync || echo "atuin-login: the first sync failed, the shell retries it" >&2
