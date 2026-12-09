@@ -25,6 +25,7 @@ in
 {
   flake.modules.nixos.workstation =
     {
+      config,
       hostname,
       hostsWithRole,
       lib,
@@ -47,11 +48,27 @@ in
         ];
         text = builtins.readFile ./orca-link-servers.sh;
       };
+      # Compares the live configuration with orca/settings.json, or copies it there.
+      settings = pkgs.writeShellApplication {
+        name = "orca-settings";
+        runtimeInputs = with pkgs; [
+          diffutils
+          jq
+          sqlite
+        ];
+        text = ''
+          repo=${lib.escapeShellArg config.programs.nh.flake}
+          ${builtins.readFile ./orca-settings.sh}
+        '';
+      };
     in
     {
       imports = [ common ];
 
-      environment.systemPackages = [ pkgs.orca-desktop ];
+      environment.systemPackages = [
+        pkgs.orca-desktop
+        settings
+      ];
       home-manager.users.${username} =
         { config, lib, ... }:
         {

@@ -76,7 +76,7 @@ Workstations run Orca Desktop and keep local workspaces as the default. Servers 
 
 Nix installs Orca's bundled agent skills on both roles. On workstations, Nix also registers the CLI in `~/.local/bin`, so Orca does not ask to install the CLI and skills. Use `orca-ide` for the CLI and the application menu to open Orca Desktop.
 
-Edit [`orca/settings.json`](orca/settings.json) to set shared Orca Desktop preferences. Run `just switch` and restart Orca to apply the file. Orca reapplies only the listed preferences at startup. Changes in the app do not update the file. Keep credentials, sessions, and pairings out of the file.
+[`orca/settings.json`](orca/settings.json) holds the full Orca Desktop configuration, its `settings` and `ui` preferences, shared by all workstations. Orca reapplies the file at every startup, so a change made in the app lasts only until the next restart. To keep a change from the app, run `orca-settings capture` and commit the diff. `orca-settings diff` shows the changes in the app that the file does not have yet. Run it after an Orca update to find new keys. Its filter keeps state out of the file: credentials, sessions, pairings, IDs, caches, and migration flags.
 
 Workstations pair with the server role over Tailscale SSH. Pairing needs unattended SSH as the same user and tailnet access to TCP 6768. Check the `orca-link-servers` user service on the workstation if a server does not appear under **Remote Orca Servers**.
 

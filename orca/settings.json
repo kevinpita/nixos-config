@@ -1,23 +1,557 @@
 {
-  "agentDefaultSurface": "chat",
-  "agentStatusHooksEnabled": true,
-  "appFontFamily": "OpenMono Nerd",
-  "claudeCodeThemeSync": true,
-  "compactWorktreeCards": false,
-  "defaultTuiAgent": "pi",
-  "deleteOrcaChatsWithWorkspace": false,
-  "experimentalAppRail": false,
-  "experimentalNewWorktreeCardStyle": true,
-  "linuxTilingWindowMode": true,
-  "nativeChatComposerDetails": true,
-  "showAutomationsButton": false,
-  "showMobileButton": true,
-  "terminalFontFamily": "OpenMono Nerd",
-  "terminalFontSize": 20,
-  "terminalFontWeight": 500,
-  "terminalThemeDark": "Ghostty Default Style Dark",
-  "terminalThemeLight": "Builtin Tango Light",
-  "terminalUseSeparateLightTheme": true,
-  "theme": "dark",
-  "uiLanguage": "en"
+  "settings": {
+    "agentCmdOverrides": {},
+    "agentDefaultArgs": {
+      "aider": "",
+      "amp": "",
+      "ante": "",
+      "antigravity": "",
+      "autohand": "",
+      "claude": "",
+      "claude-agent-teams": "",
+      "cline": "",
+      "codebuddy": "",
+      "codex": "",
+      "command-code": "",
+      "continue": "",
+      "copilot": "",
+      "crush": "",
+      "cursor": "",
+      "devin": "",
+      "droid": "",
+      "grok": "",
+      "hermes": "",
+      "kimi": "--yolo",
+      "kiro": "",
+      "mistral-vibe": "",
+      "muse": "",
+      "openclaude": "",
+      "qoder": "",
+      "qoder-cn": "",
+      "qwen-code": "",
+      "rovo": "",
+      "trae": "",
+      "zcode": ""
+    },
+    "agentDefaultEnv": {
+      "goose": {}
+    },
+    "agentDefaultSurface": "chat",
+    "agentHibernationIdleMs": 1800000,
+    "agentLaunchChoices": {},
+    "agentPermissionDefault": "full-access",
+    "agentPermissionOverrides": {
+      "codebuddy": "own",
+      "kilo": "own",
+      "kimi": "own",
+      "mimo-code": "own",
+      "muse": "own",
+      "omp": "own",
+      "opencode": "own",
+      "opencode2": "own",
+      "qoder": "own",
+      "qoder-cn": "own",
+      "zcode": "own"
+    },
+    "agentSkillSharingEnabled": false,
+    "agentStatusHooksEnabled": true,
+    "agentWorkspaceTrustEnabled": true,
+    "aiVaultSearch": {
+      "enabled": true,
+      "historyDays": null
+    },
+    "alwaysForceDeletePreservedBranches": false,
+    "alwaysForceDeleteWorktrees": false,
+    "androidSdkPath": null,
+    "antigravityServerAutoUpdateEnabled": true,
+    "antigravityUsageEnabled": false,
+    "appFontFamily": "OpenMono Nerd",
+    "appIcon": "classic",
+    "artifactSharingEnabled": false,
+    "artifactsEnabled": true,
+    "autoRenameBranchFromWork": true,
+    "botsEnabled": false,
+    "branchPrefix": "git-username",
+    "branchPrefixCustom": "",
+    "browserClientHostedRemoteEnabled": true,
+    "browserExtensionsEnabled": true,
+    "browserGuestWorktreeRetentionBudget": true,
+    "browserMemorySaverHours": 4,
+    "claudeAgentTeamsMode": "off",
+    "claudeCodeThemeSync": true,
+    "claudeOAuthUsageEnabled": true,
+    "claudeSubagentNavigationEnabled": true,
+    "codexSharedServerWarning": true,
+    "codexTerminalServerIsolation": true,
+    "combinedDiffFileTreeVisibleByDefault": false,
+    "commitMessageAi": {
+      "agentId": "omp",
+      "customAgentCommand": "",
+      "customPrompt": "",
+      "enabled": true,
+      "selectedModelByAgent": {
+        "omp": "openai-codex/gpt-6.1-terra"
+      },
+      "selectedThinkingByModel": {}
+    },
+    "compactWorktreeCards": false,
+    "confirmClosePinnedTab": true,
+    "ctrlTabOrderMode": "mru",
+    "defaultTaskSource": "github",
+    "defaultTaskViewPreset": "all",
+    "defaultTuiAgent": "pi",
+    "deleteAgentTranscriptsWithWorkspace": false,
+    "deleteChatHistoryWithWorkspace": false,
+    "deleteOrcaChatsWithWorkspace": false,
+    "devPluginPaths": [],
+    "diffCollapseUnchangedRegions": false,
+    "diffDefaultView": "inline",
+    "diffShowWhitespace": false,
+    "diffWordWrap": false,
+    "disabledPlugins": [],
+    "disabledTuiAgents": [],
+    "editorAutoSave": false,
+    "editorAutoSaveDelayMs": 1000,
+    "editorEndOfLine": "auto",
+    "editorFontFamily": "",
+    "editorFormatOnSave": false,
+    "editorInlineBlame": false,
+    "editorInsertFinalNewline": false,
+    "editorMinimapEnabled": false,
+    "editorPreviewTabsEnabled": true,
+    "editorThemeDark": null,
+    "editorThemeLight": null,
+    "editorWordWrap": true,
+    "electronHttp1CompatibilityMode": false,
+    "experimentalActivity": false,
+    "experimentalActivityCenter": false,
+    "experimentalAgentHibernation": false,
+    "experimentalAppRail": false,
+    "experimentalEphemeralVms": false,
+    "experimentalMobile": false,
+    "experimentalNativeChat": false,
+    "experimentalNewWorktreeCardStyle": true,
+    "experimentalOrchestrationPanel": false,
+    "experimentalPet": false,
+    "experimentalSharedCodexServers": false,
+    "experimentalTerminalAttention": false,
+    "experimentalWslHosts": false,
+    "floatingTerminalCwd": "~",
+    "floatingTerminalCwdMigratedToAppWorkspace": true,
+    "floatingTerminalEnabled": false,
+    "floatingTerminalTriggerLocation": "floating-button",
+    "floatingWorkspaceInSettings": true,
+    "followSymlinkedDirectories": false,
+    "httpProxyBypassRules": "",
+    "httpProxyUrl": "",
+    "jiraIssueKeyCasing": "lowercase",
+    "keepComputerAwakeWhileAgentsRun": false,
+    "leftSidebarAppearanceMode": "default",
+    "leftSidebarTintColor": "#18181b",
+    "leftSidebarTintOpacity": 0.08,
+    "linuxTilingWindowMode": true,
+    "localAccountRuntime": "auto",
+    "localAccountWslDistro": null,
+    "localWindowsRuntimeDefault": {
+      "kind": "windows-host"
+    },
+    "localhostWorktreeLabelsEnabled": false,
+    "machineName": "",
+    "markdownDefaultViewMode": "rich",
+    "markdownReviewToolsEnabled": true,
+    "minimaxEndpoint": "overseas",
+    "minimaxUsageModels": "general",
+    "minimizeToTrayOnClose": false,
+    "mobileAutoRestoreFitMs": null,
+    "mobileEmulatorEnabled": true,
+    "mobilePairingConnectionMode": "local-only",
+    "mobilePairingCustomAddress": null,
+    "mobilePairingCustomAddresses": [],
+    "nativeChatAppearance": {
+      "fontFamily": "OpenMono Nerd",
+      "fontSize": 16
+    },
+    "nativeChatAutoContinueAfterUsageLimit": true,
+    "nativeChatComposerDetails": true,
+    "nativeChatIdleStopMinutes": 30,
+    "nativeChatInheritShellEnvironment": true,
+    "nativeChatInlineVisuals": true,
+    "nativeChatLinkPreviews": true,
+    "nativeChatMarkNewMessages": true,
+    "nativeChatOpenedPullRequests": true,
+    "nativeChatPermissionMode": "full-access",
+    "nativeChatProviders": {},
+    "nativeChatQueueFollowUps": true,
+    "nativeChatResumeWorkOnRestart": false,
+    "nativeChatScrollToLatestOnSend": true,
+    "nativeChatSessionOptions": {
+      "claude": {
+        "model": "claude-opus-5-5",
+        "valuesByModel": {}
+      }
+    },
+    "nativeChatShellEnvironmentVariables": [],
+    "nativeChatTurnDiffSummary": true,
+    "nestWorkspaces": true,
+    "nestedWorkerMaxDepth": 4,
+    "nodeDistMirrorUrl": "",
+    "notifications": {
+      "agentNeedsInput": true,
+      "agentTaskComplete": true,
+      "customSoundId": "system",
+      "customSoundPath": null,
+      "customSoundVolume": 100,
+      "dockUnreadBadge": false,
+      "enabled": true,
+      "mutedNotificationSourceIds": [],
+      "notifyHiddenWorkspaces": false,
+      "suppressWhenFocused": true,
+      "terminalBell": true
+    },
+    "openInApplications": [
+      {
+        "command": "code",
+        "id": "vscode",
+        "label": "VS Code"
+      }
+    ],
+    "openLinksInApp": false,
+    "openLinksInAppInBackground": false,
+    "openLinksInAppModifierInverts": false,
+    "orchestrationCoordinatorApprovalsEnabled": false,
+    "orchestrationWorkerAutoReleaseEnabled": true,
+    "pluginAppTheme": null,
+    "pluginAppThemeDark": "plugin:stablyai.orca-ayu-theme/ayu-dark",
+    "pluginAppThemeLight": null,
+    "pluginConsents": {
+      "stablyai.orca-ayu-theme": "sha256-T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "stablyai.orca-github-vscode-theme": "sha256-T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "stablyai.orca-gruvbox-theme": "sha256-T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "stablyai.orca-tokyo-night-theme": "sha256-T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "stablyai.orca-vscode-default-themes": "sha256-T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "pluginIconTheme": null,
+    "pluginSystemEnabled": true,
+    "prAutoRefresh": "default",
+    "prBotAuthorOverrides": [],
+    "primarySelectionMiddleClickPaste": true,
+    "promptCacheTimerEnabled": false,
+    "promptCacheTtlMs": 300000,
+    "reduceVisualEffects": false,
+    "refreshLocalBaseRefOnWorktreeCreate": false,
+    "richMarkdownSpellcheckEnabled": true,
+    "rightSidebarOpenByDefault": true,
+    "showArtifactsButton": false,
+    "showAutomationsButton": false,
+    "showGitIgnoredFiles": true,
+    "showMenuBarIcon": true,
+    "showMobileButton": true,
+    "showPinnedWorktreesInGroups": false,
+    "showPluginsButton": false,
+    "showSkillsButton": false,
+    "showTasksButton": true,
+    "showTitlebarAppName": true,
+    "skipCloseTerminalWithRunningProcessConfirm": false,
+    "skipCodexRateLimitResetConfirm": false,
+    "skipDeleteArtifactConfirm": false,
+    "skipDeleteAutomationConfirm": false,
+    "skipDeleteChatConfirm": false,
+    "skipDeleteWorktreeConfirm": false,
+    "sourceControlAi": {
+      "actions": {
+        "branchName": {
+          "agentArgs": "",
+          "agentId": "omp",
+          "commandInputTemplate": "{basePrompt}"
+        },
+        "commitMessage": {
+          "agentArgs": "",
+          "agentId": "omp",
+          "commandInputTemplate": "{basePrompt}"
+        },
+        "conversationName": {
+          "commandInputTemplate": "{basePrompt}"
+        },
+        "dictationCleanup": {
+          "agentId": "omp",
+          "commandInputTemplate": "{basePrompt}"
+        },
+        "fixChecks": {
+          "commandInputTemplate": "{basePrompt}"
+        },
+        "fixCommitFailure": {
+          "commandInputTemplate": "{basePrompt}"
+        },
+        "fixPushFailure": {
+          "commandInputTemplate": "{basePrompt}"
+        },
+        "pullRequest": {
+          "agentArgs": "",
+          "agentId": "omp",
+          "commandInputTemplate": "{basePrompt}"
+        },
+        "resolveComments": {
+          "commandInputTemplate": "{basePrompt}"
+        },
+        "resolveConflicts": {
+          "commandInputTemplate": "{basePrompt}"
+        }
+      },
+      "agentId": null,
+      "customAgentCommand": "",
+      "enabled": true,
+      "instructionsByOperation": {
+        "branchName": "",
+        "commitMessage": "",
+        "pullRequest": ""
+      },
+      "launchActionDefaults": {},
+      "modelOverridesByOperation": {
+        "branchName": {
+          "selectedModelByAgent": {
+            "omp": "openai-codex/gpt-6.1-terra"
+          }
+        },
+        "commitMessage": {
+          "selectedModelByAgent": {
+            "omp": "openai-codex/gpt-6.1-terra"
+          }
+        },
+        "dictationCleanup": {
+          "selectedModelByAgent": {
+            "omp": "openai-codex/gpt-6.1-terra"
+          }
+        },
+        "pullRequest": {
+          "selectedModelByAgent": {
+            "omp": "openai-codex/gpt-6.1-terra"
+          }
+        }
+      },
+      "prCreationDefaults": {
+        "draft": false,
+        "generateDetailsOnOpen": false,
+        "openAfterCreate": false,
+        "useTemplate": false
+      },
+      "selectedModelByAgent": {},
+      "selectedThinkingByModel": {}
+    },
+    "sourceControlCompareAgainstUpstream": false,
+    "sourceControlGroupOrder": "changes-first",
+    "sourceControlViewMode": "list",
+    "tabAutoGenerateTitle": true,
+    "telemetry": {
+      "optedIn": false
+    },
+    "terminalActivePaneOpacity": 1,
+    "terminalAllowOsc52Clipboard": true,
+    "terminalBackgroundOpacity": 0.95,
+    "terminalClipboardOnSelect": false,
+    "terminalColorOverridesSplit": true,
+    "terminalCopyTrimsGutter": true,
+    "terminalCursorBlink": true,
+    "terminalCursorStyle": "block",
+    "terminalCustomThemes": [],
+    "terminalDefaultShell": "",
+    "terminalDividerColorDark": "#3f3f46",
+    "terminalDividerColorLight": "#d4d4d8",
+    "terminalDividerThicknessPx": 3,
+    "terminalDroppedImagesPreview": true,
+    "terminalFastScrollSensitivity": 5,
+    "terminalFocusFollowsMouse": false,
+    "terminalFontFamily": "OpenMono Nerd",
+    "terminalFontSize": 20,
+    "terminalFontWeight": 500,
+    "terminalFontWeightBold": 700,
+    "terminalGpuAcceleration": "auto",
+    "terminalHiddenDeliveryGate": true,
+    "terminalHiddenViewParking": true,
+    "terminalHiddenWorktreeRetentionBudget": true,
+    "terminalInactivePaneOpacity": 0.9,
+    "terminalInlineImages": true,
+    "terminalJISYenToBackslash": false,
+    "terminalLigatures": "auto",
+    "terminalLineHeight": 1,
+    "terminalLinkActionPopoverEnabled": true,
+    "terminalLinkClickBehavior": "actions",
+    "terminalMacOptionAsAlt": "auto",
+    "terminalMainSideEffectAuthority": true,
+    "terminalModelQueryAuthority": true,
+    "terminalMouseHideWhileTyping": false,
+    "terminalPaneOpacityTransitionMs": 140,
+    "terminalQuickCommands": [],
+    "terminalRightClickToPaste": false,
+    "terminalScopeHistoryByWorktree": true,
+    "terminalScrollOnUserInput": true,
+    "terminalScrollSensitivity": 1.15,
+    "terminalScrollbackRows": 5000,
+    "terminalShortcutPolicy": "orca-first",
+    "terminalSshViewParking": true,
+    "terminalThemeDark": "Ghostty Default Style Dark",
+    "terminalThemeLight": "Builtin Tango Light",
+    "terminalTuiScrollSensitivity": 1,
+    "terminalUrlMiddleClickBehavior": "open",
+    "terminalUseSeparateLightTheme": true,
+    "terminalWindowsPowerShellImplementation": "auto",
+    "terminalWindowsShell": "powershell.exe",
+    "terminalWindowsWslDistro": null,
+    "theme": "dark",
+    "uiLanguage": "en",
+    "visibleTaskProviders": [
+      "github"
+    ],
+    "voice": {
+      "aiCleanup": true,
+      "aiCleanupConsentAgent": "omp",
+      "dictationHoldToRecord": true,
+      "dictationLanguage": "auto",
+      "dictationMode": "toggle",
+      "enabled": true,
+      "language": "en",
+      "microphoneDeviceId": null,
+      "microphoneDeviceLabel": null,
+      "modelsDir": "",
+      "removeFillerWords": true,
+      "sttModel": "parakeet-tdt-0.6b-v3-int8",
+      "terminalConfirmBeforeInsert": false,
+      "unloadModelAfterMinutes": 15,
+      "userModels": []
+    },
+    "windowBackgroundBlur": false,
+    "workspaceCleanupPolicy": {
+      "automationRuns": {
+        "enabled": false
+      },
+      "inactive": {
+        "action": "archive",
+        "afterDays": 30,
+        "enabled": false
+      },
+      "keepWhen": "any-local-files",
+      "merged": {
+        "enabled": false
+      },
+      "orchestrationWorkers": {
+        "enabled": false
+      },
+      "unchanged": {
+        "afterDays": 1,
+        "enabled": false
+      }
+    },
+    "workspaceDir": "/home/kevin/orca/workspaces",
+    "worktreeVisibilityDefaults": {
+      "external": "hide"
+    },
+    "zcodePlanSite": "zai"
+  },
+  "ui": {
+    "activityBarPosition": "top",
+    "agentActivityDisplayMode": "compact",
+    "agentsCompactMode": true,
+    "agentsGroupBy": "status",
+    "agentsHideAutomationGeneratedWorkspaces": false,
+    "agentsHideCliCreatedWorkspaces": false,
+    "agentsHideWorkspacesFromOtherDevices": false,
+    "agentsReadFilter": "all",
+    "agentsShowChildAgents": false,
+    "agentsShowSearch": true,
+    "alwaysShowDefaultBranchWorkspace": true,
+    "automationHostFilter": {
+      "kind": "all"
+    },
+    "botSidebarView": {
+      "hidePausedBots": false,
+      "hideSleepingWorkers": false,
+      "sortBy": "manual"
+    },
+    "browserDefaultZoomLevel": 0,
+    "combinedDiffFileTreeWidth": 256,
+    "editorFontZoomLevel": 0,
+    "groupBy": "repo",
+    "hideAutomationGeneratedWorkspaces": false,
+    "hideBotCreatedWorkspaces": true,
+    "hideCliCreatedWorkspaces": false,
+    "hideDefaultBranchWorkspace": false,
+    "hideDetachedHeadWorkspaces": false,
+    "hideSleepingWorkspaces": false,
+    "hideWorkspacesFromOtherDevices": false,
+    "markdownTocPanelWidth": 240,
+    "projectOrderBy": "manual",
+    "rightSidebarExplorerView": "files",
+    "rightSidebarTab": "source-control",
+    "rightSidebarWidth": 539,
+    "showActiveOnly": false,
+    "showAgentModels": true,
+    "showSleepingWorkspaces": true,
+    "sidebarProjectsFirst": false,
+    "sidebarWidth": 280,
+    "sortBy": "smart",
+    "statusBarItems": [
+      "claude",
+      "antigravity",
+      "opencode-go",
+      "kimi",
+      "grok",
+      "ssh",
+      "resource-usage",
+      "ports",
+      "zcode",
+      "muse",
+      "git-blame",
+      "codex"
+    ],
+    "statusBarUsageFormat": {
+      "template": ""
+    },
+    "statusBarUsageMode": "verbose",
+    "statusBarVisible": true,
+    "syncTaskStatusFromWorkspaceBoard": false,
+    "uiZoomLevel": 0.5,
+    "usagePercentageDisplay": "used",
+    "workspaceBoardColumnWidth": 308,
+    "workspaceBoardOpacity": 1,
+    "workspaceHostScope": "all",
+    "workspaceStatuses": [
+      {
+        "color": "neutral",
+        "icon": "circle",
+        "id": "todo",
+        "label": "Todo"
+      },
+      {
+        "color": "conductor-progress",
+        "icon": "conductor-progress",
+        "id": "in-progress",
+        "label": "In progress"
+      },
+      {
+        "color": "conductor-review",
+        "icon": "conductor-review",
+        "id": "in-review",
+        "label": "In review"
+      },
+      {
+        "color": "conductor-done",
+        "icon": "conductor-done",
+        "id": "completed",
+        "label": "Done"
+      }
+    ],
+    "worktreeCardProperties": [
+      "status",
+      "unread",
+      "issue",
+      "linear-issue",
+      "jira-issue",
+      "pr",
+      "automation",
+      "cli",
+      "comment",
+      "ports",
+      "inline-agents",
+      "host"
+    ]
+  }
 }
