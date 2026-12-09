@@ -40,17 +40,21 @@
         ];
       };
 
-      # The disk is optional at boot, so create the folders only when it is
+      # The disk is optional at boot, so set up its folders only when it is
       # mounted. A tmpfiles rule would create them on the root disk without it.
       systemd.services.datos-user-dirs = {
-        description = "Create the user folders on /storage/datos";
+        description = "Give ${username} /storage/datos and its user folders";
         wantedBy = [ "multi-user.target" ];
         after = [ "storage-datos.mount" ];
         unitConfig.ConditionPathIsMountPoint = "/storage/datos";
         serviceConfig = {
           Type = "oneshot";
-          # Private, like the home folder that held them.
-          ExecStart = "${lib.getExe' pkgs.coreutils "install"} -d -m 0700 -o ${username} -g users ${lib.concatStringsSep " " (lib.attrValues datosDirs)}";
+          ExecStart = [
+            # The whole disk belongs to the user.
+            "${lib.getExe' pkgs.coreutils "install"} -d -m 0755 -o ${username} -g users /storage/datos"
+            # Private, like the home folder that held them.
+            "${lib.getExe' pkgs.coreutils "install"} -d -m 0700 -o ${username} -g users ${lib.concatStringsSep " " (lib.attrValues datosDirs)}"
+          ];
         };
       };
 
