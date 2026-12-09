@@ -1,7 +1,20 @@
 { config, ... }:
 {
   flake.modules.nixos."hosts/amdep" =
-    { pkgs, ... }:
+    {
+      lib,
+      pkgs,
+      username,
+      ...
+    }:
+    let
+      # Bulk folders that do not need the speed of the NVMe.
+      datosDirs = {
+        download = "/storage/datos/Downloads";
+        music = "/storage/datos/Music";
+        videos = "/storage/datos/Videos";
+      };
+    in
     {
       imports = [
         ../../hosts/amdep/disko-config.nix
@@ -25,6 +38,24 @@
           "noatime"
           "compress=zstd"
         ];
+      };
+
+      # The disk is optional at boot, so create the folders only when it is
+      # mounted. A tmpfiles rule would create them on the root disk without it.
+      systemd.services.datos-user-dirs = {
+        description = "Create the user folders on /storage/datos";
+        wantedBy = [ "multi-user.target" ];
+        after = [ "storage-datos.mount" ];
+        unitConfig.ConditionPathIsMountPoint = "/storage/datos";
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${lib.getExe' pkgs.coreutils "install"} -d -o ${username} -g users ${lib.concatStringsSep " " (lib.attrValues datosDirs)}";
+        };
+      };
+
+      home-manager.users.${username}.xdg.userDirs = datosDirs // {
+        # Home Manager cannot create folders on the disk, and must not fail when it is absent.
+        createDirectories = lib.mkForce false;
       };
 
       hardware.bluetooth.enable = true;
