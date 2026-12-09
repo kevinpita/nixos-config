@@ -19,13 +19,10 @@ This folder owns the oh-my-pi (omp) harness configuration. `modules/omp.nix` sel
 
 | File | What it adds |
 | --- | --- |
-| `session-relay.ts` | `/send <host\|local> <name> [--snapshot]` and `/receive [host] <name>`, which move a session between hosts. |
 | `branch-ref.ts` | `##name` in the prompt: a fuzzy list of the local and remote git branches that inserts "branch `name`" so the model reads it as a branch. It is off in drafts that omp runs as shell or Python code. |
 | `model-preset.ts` | [`/preset`](#model-presets), a model preset switch for one session. |
 | `k8s-status.ts` | The kubectl context and namespace in the omp status line. It reads the files in `KUBECONFIG`, so it follows `kubie ctx` and `kubie ns`. |
 | `emphasis/` | [Reply emphasis](#reply-emphasis): pills, label icons, and colored bold text. |
-
-`/send` sends a fork of the current session over SSH and keeps the sender in the original. `/receive` installs the fork and switches the terminal to it. SSH always goes from the workstation to the server, so a server stages with `/send local` and the workstation pulls. `session-relay.e2e.sh` tests it in two incus VMs.
 
 ## Commands
 
