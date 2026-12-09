@@ -74,7 +74,7 @@ Servers deploy `main` automatically with [Comin](modules/services/comin.nix). Th
 
 Workstations run Orca Desktop and keep local workspaces as the default. Servers run headless Orca as a user service. Remote projects, tools, agent sign-ins, and sessions stay on the server.
 
-Nix installs Orca's bundled agent skills on both roles. Use `orca-ide` for the CLI and the application menu to open Orca Desktop.
+Nix installs Orca's bundled agent skills on both roles. On workstations, Nix also registers the CLI in `~/.local/bin`, so Orca does not ask to install the CLI and skills. Use `orca-ide` for the CLI and the application menu to open Orca Desktop.
 
 Edit [`orca/settings.json`](orca/settings.json) to set shared Orca Desktop preferences. Run `just switch` and restart Orca to apply the file. Orca reapplies only the listed preferences at startup. Changes in the app do not update the file. Keep credentials, sessions, and pairings out of the file.
 

@@ -67,7 +67,12 @@ in
     // {
       inherit contents;
       executableName = "orca-ide-desktop";
-      passthru.cliEntry = "${contents}/resources/app.asar.unpacked/out/cli/index.js";
+      passthru = {
+        cliEntry = "${contents}/resources/app.asar.unpacked/out/cli/index.js";
+        # Orca reports its CLI as registered only when ~/.local/bin/orca-ide
+        # links directly to this file.
+        cliLauncher = "${contents}/resources/bin/orca-ide";
+      };
       extraInstallCommands = ''
         ln -s ${contents}/resources/bin/orca-ide "$out/bin/orca-ide"
         install -Dm644 ${contents}/orca-ide.desktop "$out/share/applications/orca-ide.desktop"
