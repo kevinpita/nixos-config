@@ -48,7 +48,8 @@ in
         ];
         text = builtins.readFile ./orca-link-servers.sh;
       };
-      # Compares the live configuration with orca/settings.json, or copies it there.
+      repo = config.programs.nh.flake;
+      # Syncs the live configuration with orca/settings.json, see orca-settings.sh.
       settings = pkgs.writeShellApplication {
         name = "orca-settings";
         runtimeInputs = with pkgs; [
@@ -57,7 +58,7 @@ in
           sqlite
         ];
         text = ''
-          repo=${lib.escapeShellArg config.programs.nh.flake}
+          repo=${lib.escapeShellArg repo}
           ${builtins.readFile ./orca-settings.sh}
         '';
       };
@@ -72,7 +73,15 @@ in
       home-manager.users.${username} =
         { config, lib, ... }:
         {
-          xdg.configFile."orca/nix-settings.json".source = ../../orca/settings.json;
+          # A direct link to the repo file. Orca applies edits of the file at once
+          # and writes its own changes back through orca-settings, so both show up
+          # in the working tree as a git diff, without a switch.
+          home.activation.linkOrcaSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+            run mkdir -p $VERBOSE_ARG "${config.xdg.configHome}/orca"
+            run ln -sfn $VERBOSE_ARG \
+              "${repo}/orca/settings.json" \
+              "${config.xdg.configHome}/orca/nix-settings.json"
+          '';
 
           # Register the CLI the way Orca's "Install CLI & Skills" does, so the
           # feature tip and Settings see it as installed. Orca compares the

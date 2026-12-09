@@ -1,5 +1,7 @@
 # Compare the live Orca configuration with orca/settings.json, or copy it there.
-# Usage: orca-settings diff|capture
+# Usage: orca-settings diff|capture|sync
+# diff and capture read the profile database. sync reads {settings, ui} from
+# stdin; the Orca startup hook runs it after each configuration change.
 # The Nix wrapper sets $repo to the checkout of this repository.
 # The filter drops state: accounts, IDs, caches, history, dismissed notices,
 # window geometry and migration flags. Everything else is configuration.
@@ -7,19 +9,25 @@ mode=${1:-}
 database="${XDG_CONFIG_HOME:-$HOME/.config}/orca/profiles/local-default/profile-state.db"
 managed="$repo/orca/settings.json"
 
-if [[ $mode != diff && $mode != capture ]]; then
-	printf 'Usage: orca-settings diff|capture\n' >&2
+if [[ $mode != diff && $mode != capture && $mode != sync ]]; then
+	printf 'Usage: orca-settings diff|capture|sync\n' >&2
 	exit 2
-fi
-if [[ ! -f $database ]]; then
-	printf 'No Orca profile database at %s\n' "$database" >&2
-	exit 1
 fi
 
 document() {
 	sqlite3 "file:$database?mode=ro" \
 		"select payload from profile_state_documents where domain = '$1'"
 }
+
+if [[ $mode == sync ]]; then
+	snapshot=$(cat)
+elif [[ -f $database ]]; then
+	snapshot=$(jq -n --argjson settings "$(document settings)" --argjson ui "$(document ui)" \
+		'{settings: $settings, ui: $ui}')
+else
+	printf 'No Orca profile database at %s\n' "$database" >&2
+	exit 1
+fi
 
 state=(
 	# Accounts, secrets and per-machine identity.
@@ -42,16 +50,19 @@ state=(
 pattern=$(IFS='|' && printf '%s' "${state[*]}")
 
 live=$(
-	jq -n --sort-keys --indent 2 \
-		--argjson settings "$(document settings)" \
-		--argjson ui "$(document ui)" \
-		--arg state "$pattern" \
-		'{settings: $settings, ui: $ui}
-		| delpaths([paths | select(map(tostring) | join(".") | test($state))])'
+	jq --sort-keys --indent 2 --arg state "$pattern" \
+		'{settings, ui} | delpaths([paths | select(map(tostring) | join(".") | test($state))])' \
+		<<<"$snapshot"
 )
 
-if [[ $mode == capture ]]; then
-	printf '%s\n' "$live" >"$managed"
+if [[ $mode != diff ]]; then
+	# Write only a real change, so the file keeps its mtime otherwise.
+	if ! cmp -s "$managed" <(printf '%s\n' "$live"); then
+		tmp=$(mktemp "$managed.XXXXXX")
+		printf '%s\n' "$live" >"$tmp"
+		chmod 644 "$tmp"
+		mv -- "$tmp" "$managed"
+	fi
 	exit 0
 fi
 diff -u --label orca/settings.json --label live "$managed" <(printf '%s\n' "$live")
