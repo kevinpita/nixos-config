@@ -18,6 +18,10 @@
             term = "xterm-ghostty";
             shell-integration = "zsh";
             shell-integration-features = "cursor,sudo,title,ssh-env,ssh-terminfo";
+            # Tell the desktop when a long command ends in a terminal that is not in focus.
+            notify-on-command-finish = "unfocused";
+            notify-on-command-finish-action = "notify";
+            notify-on-command-finish-after = "30s";
             # Pass ctrl+shift+o to omp, which uses it to hide tool activity.
             keybind = [ "ctrl+shift+o=unbind" ];
           };
