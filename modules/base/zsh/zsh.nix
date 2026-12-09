@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.base =
+  flake.modules.nixos.cli =
     {
       config,
       lib,
@@ -20,11 +20,16 @@
         programs.atuin = {
           enable = true;
           enableZshIntegration = true;
-          # Keep age secret keys out of the history. zsh gets the same rule below.
-          settings.history_filter = [
-            "SOPS_AGE_KEY"
-            "AGE-SECRET-KEY-"
-          ];
+          settings = {
+            # Keep age secret keys out of the history. zsh gets the same rule below.
+            history_filter = [
+              "SOPS_AGE_KEY"
+              "AGE-SECRET-KEY-"
+            ];
+            # This file replaces the one that atuin writes on its first run,
+            # which sets this value.
+            enter_accept = true;
+          };
         };
 
         programs.lsd = {

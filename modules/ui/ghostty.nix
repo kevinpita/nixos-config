@@ -1,5 +1,5 @@
 {
-  flake.modules.nixos.base = { pkgs, ... }: {
+  flake.modules.nixos.cli = { pkgs, ... }: {
     environment.systemPackages = [ pkgs.ghostty.terminfo ];
   };
 

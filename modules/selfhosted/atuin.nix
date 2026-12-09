@@ -83,12 +83,7 @@ in
       };
 
       home-manager.users.${username} = {
-        programs.atuin.settings = {
-          sync_address = "http://${server.networking.hostName}.${tailnetDomain}:${toString server.services.atuin.port}";
-          # This file replaces the one that atuin writes on its first run,
-          # which sets this value.
-          enter_accept = true;
-        };
+        programs.atuin.settings.sync_address = "http://${server.networking.hostName}.${tailnetDomain}:${toString server.services.atuin.port}";
 
         systemd.user.services.atuin-login = lib.mkIf (!ciMode) {
           Unit = {

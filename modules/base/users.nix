@@ -8,16 +8,18 @@
       ...
     }:
     {
+      users.users.${username} = lib.optionalAttrs (!ciMode) {
+        hashedPasswordFile = config.sops.secrets."user-password".path;
+      };
+    };
+
+  flake.modules.nixos.cli =
+    { username, ... }:
+    {
       users.users.${username} = {
         useDefaultShell = true;
         isNormalUser = true;
-        extraGroups = [
-          "networkmanager"
-          "wheel"
-        ];
-      }
-      // lib.optionalAttrs (!ciMode) {
-        hashedPasswordFile = config.sops.secrets."user-password".path;
+        extraGroups = [ "wheel" ];
       };
 
       home-manager = {

@@ -1,14 +1,21 @@
 { config, ... }:
 {
-  flake.modules.nixos.base =
+  flake.modules.nixos.base = {
+    imports = [ config.flake.modules.nixos.cli ];
+
+    services.fwupd.enable = true;
+  };
+
+  # The command-line environment of every host. It holds no secret, no
+  # tailnet access, and no hardware setting, so the `ephemeral` role imports
+  # it without `base`.
+  flake.modules.nixos.cli =
     { pkgs, ... }:
     {
       imports = with config.flake.modules.nixos; [
         ai
         git
       ];
-
-      services.fwupd.enable = true;
 
       programs.ssh.startAgent = true;
 

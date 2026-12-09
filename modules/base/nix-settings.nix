@@ -1,6 +1,11 @@
 { inputs, ... }:
 {
-  flake.modules.nixos.base = { pkgs, username, ... }: {
+  flake.modules.nixos.base = {
+    hardware.enableAllFirmware = true;
+    system.stateVersion = "24.05";
+  };
+
+  flake.modules.nixos.cli = { pkgs, username, ... }: {
     imports = [ inputs.nix-index-database.nixosModules.default ];
 
     # Prebuilt index for nix-locate, the missing-command hint, and comma.
@@ -46,8 +51,5 @@
       font = "Lat2-Terminus16";
       useXkbConfig = true;
     };
-
-    hardware.enableAllFirmware = true;
-    system.stateVersion = "24.05";
   };
 }

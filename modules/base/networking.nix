@@ -1,11 +1,6 @@
 {
-  flake.modules.nixos.base =
-    {
-      hostname,
-      lib,
-      pkgs,
-      ...
-    }:
+  flake.modules.nixos.cli =
+    { pkgs, ... }:
     {
       environment.systemPackages = with pkgs; [
         curl
@@ -14,6 +9,17 @@
         tcpdump
         wget
       ];
+    };
+
+  flake.modules.nixos.base =
+    {
+      hostname,
+      lib,
+      username,
+      ...
+    }:
+    {
+      users.users.${username}.extraGroups = [ "networkmanager" ];
 
       networking = {
         hostName = hostname;
