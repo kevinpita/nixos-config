@@ -8,7 +8,12 @@
       ...
     }:
     {
-      programs.zsh.enable = true;
+      programs.zsh = {
+        enable = true;
+        # Home Manager runs compinit after it sets the user's fpath. A second
+        # run here sees another fpath, so each one rebuilds the dump of the other.
+        enableGlobalCompInit = false;
+      };
       users.defaultUserShell = pkgs.zsh;
 
       home-manager.users.${username} = {
