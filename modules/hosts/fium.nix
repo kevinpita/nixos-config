@@ -4,7 +4,6 @@ let
     hermes-vm
     ilofan
     kubernetes-server
-    nix-cache-server
     selfhosted
     selfhosted-secrets
     ;
@@ -19,7 +18,6 @@ in
         hermes-vm
         ilofan
         kubernetes-server
-        nix-cache-server
         selfhosted
         selfhosted-secrets
       ];
@@ -64,8 +62,6 @@ in
           ];
         };
       };
-
-      nixCache.publicKey = "fium-cache-1:Aeu01Pv7XdRgBN33KuV5B/DXzeAwpo5nLwd3Kh79fVc=";
 
       selfhosted.web = {
         domain = "kevinpita.com";

@@ -15,8 +15,8 @@ Desktops use Hyprland and DankMaterialShell. The repo also contains Neovim confi
 | --- | --- |
 | [`amdep`](modules/hosts/amdep.nix) | Hyprland desktop, dual-boot with Windows |
 | [`t14g6`](modules/hosts/t14g6.nix) | ThinkPad T14 Gen 6 AMD, Hyprland desktop |
-| [`fium`](modules/hosts/fium.nix) | Self-hosted services, storage, k3s, and the Nix binary cache |
-| [`minidesk`](modules/hosts/minidesk.nix) | Development and work server |
+| [`fium`](modules/hosts/fium.nix) | Self-hosted services, storage, and k3s |
+| [`minidesk`](modules/hosts/minidesk.nix) | Development, work server, and the Nix binary cache |
 | [`microg8`](modules/hosts/microg8.nix) | Server with Btrfs storage |
 | [`installer`](modules/hosts/installer.nix) | Minimal installation ISO |
 | [`sandbox`](modules/hosts/sandbox.nix) | Guest image of the isolated VMs that [`sandbox-vm`](modules/virtualization/sandbox-vm.nix) starts |

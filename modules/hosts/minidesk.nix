@@ -43,6 +43,7 @@
         config.flake.modules.nixos.herdr-ssh-client
         config.flake.modules.nixos.incus
         config.flake.modules.nixos.kubernetes-client
+        config.flake.modules.nixos.nix-cache-server
         config.flake.modules.nixos.server
         config.flake.modules.nixos.work-cloud
         config.flake.modules.nixos.work-github
@@ -65,6 +66,8 @@
 
       # The other hosts read their omp logins from this host.
       omp.authBroker.enable = true;
+
+      nixCache.publicKey = "minidesk-cache-1:Q0NVmlTFd/tgNBsgCvIbMDu0YbyTwljuAStnX5d005s=";
 
       boot.kernelPackages = pkgs.linuxPackages_latest;
     };

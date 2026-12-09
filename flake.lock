@@ -1040,11 +1040,11 @@
     "nixos-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1796771031,
-        "narHash": "sha256-ZfjhgMZT/OfUxU7qVvsnxXgkDx0dcZU486g0Z9xTpaY=",
+        "lastModified": 1796854538,
+        "narHash": "sha256-kyoHYpE7ptq0lOszbJwQ7I8bf08JnA8Ay8GO9BZm2bs=",
         "ref": "refs/heads/main",
-        "rev": "2ef44c12d2867985673854c434ff633897dc3b9b",
-        "revCount": 45,
+        "rev": "6230f272b80cd7330c941c4de570c74c30430078",
+        "revCount": 46,
         "type": "git",
         "url": "ssh://git@github.com/kevinpita/nixos-secrets"
       },
