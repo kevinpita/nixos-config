@@ -117,6 +117,8 @@ OMP loads the pinned Plannotator extension in every session. Use `/plannotator-p
 
 One host can set `omp.authBroker.enable` to run `omp auth-broker serve` as a system service. That host keeps the logins in `~/.omp/agent/agent.db` and refreshes the OAuth tokens. OMP on the broker host connects over loopback. Other hosts connect through Tailscale Serve. OMP needs the broker to start on all these hosts. Run `omp auth-broker login <provider>` on the broker host to add or renew a login. All hosts read the bearer token from `~/.omp/auth-broker.token`, which sops-nix writes from `omp-auth-broker-token` in the `nixos-secrets` file `secrets/common.yaml`.
 
+A sandbox VM that `sandbox-vm` starts is not on the tailnet and gets neither the broker address nor its token. A workstation runs `omp auth-gateway serve` for the VMs as the user service `sandbox-vm-gateway`. OMP in a VM sends its Anthropic and Codex requests to that gateway through an SSH tunnel that the workstation opens, so the VM uses the broker's logins and holds no credential. The token in the VM's `models.yml` is valid only for model requests to that gateway.
+
 ## Subscription usage
 
 Run `omp usage` or `/usage` for the account quota and reset times. Run `omp usage --history` for quota history, `omp stats --summary` for local session statistics, and `omp usage clients` for broker-observed requests and tokens by machine. The dollar estimates are not subscription charges.

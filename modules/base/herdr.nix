@@ -1,5 +1,5 @@
 { inputs, ... }:
-# The TUI and herdr-core run on both roles; the desktop app runs on workstations.
+# The TUI and herdr-core run on every role; the desktop app runs on workstations.
 let
   herdr =
     {
@@ -46,6 +46,12 @@ let
     };
 in
 {
+  flake.modules.nixos.ephemeral =
+    { username, ... }:
+    {
+      imports = [ herdr ];
+      users.users.${username}.linger = true;
+    };
   flake.modules.nixos.server =
     { username, ... }:
     {

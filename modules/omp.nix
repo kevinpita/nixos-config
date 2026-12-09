@@ -23,14 +23,15 @@ in
       repo = config.programs.nh.flake;
       system = pkgs.stdenv.hostPlatform.system;
       # The broker host owns the logins in its agent.db. Every other host
-      # reads them from the broker over the tailnet.
+      # on the tailnet reads them from the broker. A host off the tailnet,
+      # such as a sandbox VM, cannot reach the broker and gets no token.
       authBrokerHost = lib.findSingle (
         host: host.config.omp.authBroker.enable or false
       ) null (throw "Only one host can enable omp.authBroker.") hosts;
       authBrokerUrl =
         if config.omp.authBroker.enable then
           "http://127.0.0.1:${toString authBrokerPort}"
-        else if authBrokerHost != null then
+        else if authBrokerHost != null && config.services.tailscale.enable then
           "http://${authBrokerHost.config.networking.hostName}.${tailnetDomain}:${toString authBrokerPort}"
         else
           null;
@@ -500,7 +501,7 @@ in
 
       # sops-nix creates missing parents of the token path as root. Create
       # ~/.omp first so a fresh host does not get a root-owned omp directory.
-      system.activationScripts = lib.mkIf (!ciMode && authBrokerHost != null) {
+      system.activationScripts = lib.mkIf (!ciMode && authBrokerUrl != null) {
         ompConfigDir = lib.stringAfter [ "users" "groups" ] ''
           if [ ! -e /home/${username}/.omp ]; then
             install -d -o ${username} -g ${config.users.users.${username}.group} /home/${username}/.omp
@@ -511,7 +512,7 @@ in
 
       # The broker and its clients read the shared bearer token from the
       # default token path.
-      sops.secrets = lib.optionalAttrs (!ciMode && authBrokerHost != null) {
+      sops.secrets = lib.optionalAttrs (!ciMode && authBrokerUrl != null) {
         "omp-auth-broker-token" = {
           sopsFile = "${inputs.nixos-secrets}/secrets/common.yaml";
           owner = username;

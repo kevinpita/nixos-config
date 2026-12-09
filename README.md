@@ -19,6 +19,7 @@ Desktops use Hyprland and DankMaterialShell. The repo also contains Neovim confi
 | [`minidesk`](modules/hosts/minidesk.nix) | Development and work server |
 | [`microg8`](modules/hosts/microg8.nix) | Server with Btrfs storage |
 | [`installer`](modules/hosts/installer.nix) | Minimal installation ISO |
+| [`sandbox`](modules/hosts/sandbox.nix) | Guest image of the isolated VMs that [`sandbox-vm`](modules/virtualization/sandbox-vm.nix) starts |
 
 ## Structure
 
@@ -35,7 +36,7 @@ Hosts can also import individual features, such as `development` on `minidesk`.
 | [`flake.nix`](flake.nix) | Inputs and module loading |
 | [`modules/nixos-configurations.nix`](modules/nixos-configurations.nix) | Host discovery and shared package set |
 | [`modules/hosts/`](modules/hosts/) | Host entry points |
-| [`modules/roles/`](modules/roles/) | Desktop, workstation, server, and Kubernetes server roles |
+| [`modules/roles/`](modules/roles/) | Desktop, workstation, server, Kubernetes server, and ephemeral roles |
 | [`modules/`](modules/) | Feature settings grouped by area |
 | [`hosts/`](hosts/) | Hardware, disk layouts, and host-specific desktop files |
 | [`hyprland/`](hyprland/) | Desktop configuration, DMS settings, plugins, and patches |
@@ -64,6 +65,7 @@ just check                   # evaluate every host and run the flake checks
 just pins                    # compare hand-made version pins with upstream
 nix fmt                      # format the repository
 nix build .#installer-iso    # build the installation ISO
+sandbox-vm up                # start an isolated VM for the repository in this directory
 ```
 
 Servers deploy `main` automatically with [Comin](modules/services/comin.nix). The cache host updates the flake inputs daily and pushes the lock only when every workstation builds. See [Applying changes](modules/README.md#applying-changes).

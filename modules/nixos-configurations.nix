@@ -56,6 +56,7 @@ let
       type = lib.types.listOf (
         lib.types.enum [
           "desktop"
+          "ephemeral"
           "server"
           "workstation"
         ]
