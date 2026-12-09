@@ -1,7 +1,38 @@
 { config, ... }:
 {
   flake.modules.nixos."hosts/minidesk" =
-    { lib, pkgs, ... }:
+    {
+      lib,
+      pkgs,
+      username,
+      ...
+    }:
+    let
+      herdrAutoTabs = pkgs.writeShellApplication {
+        name = "herdr-auto-tabs";
+        runtimeInputs = with pkgs; [
+          herdr-core
+          jq
+        ];
+        text = ''
+          hc events --json | jq --unbuffered -r '
+            if has("terminals") then "ready"
+            elif .method == "event" and .params.type == "created" then
+              .params
+              | select(.terminal | contains("/") | not)
+              | select((.data.labels["herdr.space"] // "") == "")
+              | .terminal
+            else empty end
+          ' | while IFS= read -r address; do
+            if [[ "$address" == ready ]]; then
+              echo "Watching new local Herdr terminals"
+            else
+              hc label "$address" herdr.space=sp-hc "herdr.tab=tb-hc-$address" >/dev/null || continue
+            fi
+          done
+        '';
+      };
+    in
     {
       imports = [
         ../../hosts/minidesk/disko-config.nix
@@ -16,6 +47,16 @@
         config.flake.modules.nixos.work-cloud
         config.flake.modules.nixos.work-github
       ];
+
+      home-manager.users.${username}.systemd.user.services.herdr-auto-tabs = {
+        Unit.Description = "Place new Herdr Core terminals in desktop tabs";
+        Service = {
+          ExecStart = lib.getExe herdrAutoTabs;
+          Restart = "always";
+          RestartSec = 2;
+        };
+        Install.WantedBy = [ "default.target" ];
+      };
 
       # Rakazo needs Docker API 1.45+ for volume subpaths. Keep Podman running,
       # but let Docker own its CLI name. Clients select the engine by socket.
