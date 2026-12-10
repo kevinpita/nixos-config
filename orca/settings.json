@@ -122,7 +122,6 @@
     "disabledTuiAgents": [
       "claude",
       "claude-agent-teams",
-      "antigravity",
       "openclaude",
       "grok",
       "codex",
