@@ -77,12 +77,12 @@
       home-manager.users.${username}.home.packages = with pkgs; [
         # Database clients
         dbeaver-bin
-        jetbrains.datagrip
+        datagrip
 
         # Integrated development environments
         arduino-ide
-        jetbrains.goland
-        jetbrains.idea
+        goland
+        intellij-idea
       ];
     };
 }
