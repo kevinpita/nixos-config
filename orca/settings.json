@@ -528,7 +528,7 @@
       "microphoneDeviceLabel": null,
       "modelsDir": "",
       "removeFillerWords": true,
-      "sttModel": "parakeet-tdt-0.6b-v3-int8",
+      "sttModel": "openai-gpt-transcribe",
       "terminalConfirmBeforeInsert": false,
       "unloadModelAfterMinutes": 15,
       "userModels": []
@@ -603,9 +603,10 @@
     "showActiveOnly": false,
     "showAgentModels": true,
     "showSleepingWorkspaces": true,
+    "sidebarOpen": true,
     "sidebarProjectsFirst": false,
-    "sidebarWidth": 280,
-    "sortBy": "smart",
+    "sidebarWidth": 436,
+    "sortBy": "manual",
     "statusBarItems": [
       "claude",
       "antigravity",
@@ -630,7 +631,7 @@
     "usagePercentageDisplay": "used",
     "workspaceBoardColumnWidth": 308,
     "workspaceBoardOpacity": 1,
-    "workspaceHostScope": "all",
+    "workspaceHostScope": "runtime:d9355d2a-04b1-44de-9783-8d793534380a",
     "workspaceStatuses": [
       {
         "color": "neutral",
