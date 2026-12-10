@@ -83,6 +83,7 @@
             neofetch = "fastfetch";
             sshl = ''awk 'tolower($1) == "host" { for (i = 2; i <= NF; i++) if ($i !~ /[*?!]/) print $i }' ~/.ssh/config'';
 
+            ar = "omp --from-agy";
             gittime = ''git commit --amend --date="$(date -Iseconds)" --no-edit'';
             switch = "just --justfile ${config.programs.nh.flake}/justfile switch";
             # Reuses the gh login so GitHub API calls are authenticated without storing the token.
@@ -195,139 +196,6 @@
                     ;;
                   *) echo "usage: browser [chrome|brave|auto|status]" ;;
                 esac
-              }
-
-              ar() {
-                if (( $# == 0 )); then
-                  command atuin resume
-                  return
-                fi
-
-                local -A harnesses=(
-                  agy antigravity
-                  antigravity antigravity
-                  claude claude-code
-                  claude-code claude-code
-                  codex codex
-                  copilot copilot
-                  grok grok
-                  hermes hermes
-                  kiro kiro
-                  opencode opencode
-                  pi pi
-                  omp omp
-                  vibe vibe
-                )
-                local target="" id="" arg next norm
-                local -a atuin_args=()
-                local i=1
-
-                while (( i <= $# )); do
-                  arg="$argv[i]"
-                  next=""
-                  (( i < $# )) && next="$argv[i+1]"
-
-                  case "$arg" in
-                    -h|--help)
-                      print -- "usage: ar <target> <command-or-id> [atuin-flags]"
-                      print -- "       ar <command-or-id> <target> [atuin-flags]"
-                      return 0
-                      ;;
-                    --print|--as-is|--fork|--switch|--branch=*)
-                      atuin_args+=("$arg")
-                      ;;
-                    --branch)
-                      if [[ -z "$next" ]]; then
-                        print -u2 -- "ar: --branch requires a value"
-                        return 2
-                      fi
-                      atuin_args+=(--branch "$next")
-                      (( i++ ))
-                      ;;
-                    --in=*|--in)
-                      if [[ "$arg" == --in=* ]]; then
-                        arg="''${arg#*=}"
-                      else
-                        if [[ -z "$next" ]]; then
-                          print -u2 -- "ar: --in requires a value"
-                          return 2
-                        fi
-                        arg="$next"
-                        (( i++ ))
-                      fi
-                      norm="''${harnesses[(e)$arg]}"
-                      if [[ -z "$norm" ]]; then
-                        print -u2 -- "ar: unknown target: $arg"
-                        return 2
-                      fi
-                      if [[ -n "$target" ]]; then
-                        print -u2 -- "ar: multiple targets: $target, $norm"
-                        return 2
-                      fi
-                      target="$norm"
-                      ;;
-                    --conversation=*|--resume=*|--session=*)
-                      if [[ -n "$id" ]]; then
-                        print -u2 -- "ar: multiple session ids"
-                        return 2
-                      fi
-                      id="''${arg#*=}"
-                      ;;
-                    --conversation|--resume|--session|-r|resume)
-                      if [[ -z "$next" ]]; then
-                        print -u2 -- "ar: $arg requires a session id"
-                        return 2
-                      fi
-                      if [[ -n "$id" ]]; then
-                        print -u2 -- "ar: multiple session ids"
-                        return 2
-                      fi
-                      id="$next"
-                      (( i++ ))
-                      ;;
-                    -*)
-                      print -u2 -- "ar: unknown option: $arg"
-                      return 2
-                      ;;
-                    *)
-                      norm="''${harnesses[(e)$arg]}"
-                      if [[ -n "$norm" ]]; then
-                        case "$next" in
-                          --conversation|--conversation=*|--resume|--resume=*|--session|--session=*|-r|resume)
-                            ;;
-                          *)
-                            if [[ -n "$target" ]]; then
-                              print -u2 -- "ar: multiple targets: $target, $norm"
-                              return 2
-                            fi
-                            target="$norm"
-                            ;;
-                        esac
-                      else
-                        if [[ -n "$id" ]]; then
-                          print -u2 -- "ar: unexpected argument: $arg"
-                          return 2
-                        fi
-                        id="$arg"
-                      fi
-                      ;;
-                  esac
-                  (( i++ ))
-                done
-
-                if [[ "$id" == *.jsonl ]]; then
-                  id="''${id:t}"
-                  id="''${id%.jsonl}"
-                  id="''${id#*_}"
-                fi
-
-                if [[ -z "$target" || -z "$id" ]]; then
-                  print -u2 -- "usage: ar <target> <command-or-id> [atuin-flags]"
-                  print -u2 -- "       ar <command-or-id> <target> [atuin-flags]"
-                  return 2
-                fi
-
-                command atuin resume --in "$target" "''${atuin_args[@]}" -- "$id"
               }
             ''
           ];
