@@ -13,3 +13,6 @@ advisors:
     model: anthropic/claude-opus-5-5:medium
   - name: Preset advisor
     enabled: true
+  - name: Preset advisor 2
+    enabled: true
+    model: "@advisor2"
