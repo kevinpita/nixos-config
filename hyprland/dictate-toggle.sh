@@ -2,6 +2,7 @@ set -euo pipefail
 umask 077
 
 model="${DICTATE_MODEL:-}"
+language="${DICTATE_LANGUAGE:-auto}"
 threads="${DICTATE_THREADS:-8}"
 audio_source="${DICTATE_AUDIO_SOURCE:-default}"
 action="${1:-toggle}"
@@ -319,12 +320,12 @@ print_busy_status() {
 
 transcribe_recording() {
   rm -f "$raw_text"
-  log_msg "Transcribing: model=$model threads=$threads"
+  log_msg "Transcribing: model=$model language=$language threads=$threads"
 
   whisper-cli \
     -m "$model" \
     -f "$audio_file" \
-    -l en \
+    -l "$language" \
     -t "$threads" \
     -otxt \
     -of "$output_base" \

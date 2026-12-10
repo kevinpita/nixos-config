@@ -7,9 +7,9 @@
       ...
     }:
     let
-      whisperSmallEn = pkgs.fetchurl {
-        url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.en.bin";
-        hash = "sha256-xhONbVjsyDIgl+D5h8MvG+i7ChhTKj+I9zTRu/nEHl0=";
+      whisperLargeV3TurboQ5 = pkgs.fetchurl {
+        url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin";
+        hash = "sha256-OUIhcJzVrR9AxG5gMcphvOiJMebgiMGIKUxtWlX/p+I=";
       };
 
       dictateToggle = pkgs.writeShellApplication {
@@ -29,7 +29,7 @@
           xsel
         ];
         text = ''
-          export DICTATE_MODEL="''${DICTATE_MODEL:-${whisperSmallEn}}"
+          export DICTATE_MODEL="''${DICTATE_MODEL:-${whisperLargeV3TurboQ5}}"
         ''
         + builtins.readFile ../../hyprland/dictate-toggle.sh;
       };
