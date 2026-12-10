@@ -1,25 +1,32 @@
 #!/usr/bin/env python3
 import argparse
+import contextlib
+import fcntl
 import hashlib
 import os
 import re
 import shutil
 import sys
 import tempfile
+import time
 import unicodedata
 import wave
 from array import array
 from fractions import Fraction
 from pathlib import Path
 
-from media import (FPS, HEIGHT, RATE, SAMPLES_PER_FRAME, WIDTH, assemble_pcm, encode_aac, ffmpeg,
-                   mux, new_wav, probe, read_json, require, run, sha256, timeline_from_manifest,
-                   verify_master, verify_quiet, write_json)
+from av import AudioFrame, AudioResampler
+from piper import PiperVoice
+
+from media import (FPS, HEIGHT, RATE, SAMPLE_BYTES, SAMPLES_PER_FRAME, WIDTH, assemble_pcm, encode_aac,
+                   ffmpeg, mux, new_wav, probe, read_json, require, run, sha256,
+                   timeline_from_manifest, verify_master, verify_quiet, write_json)
 
 HERE = Path(__file__).resolve().parent
 VOICES = {'es-es': ('es-ES', 'EXPLAINER_VOICE_ES_ES'), 'en-us': ('en-US', 'EXPLAINER_VOICE_EN_US')}
 ALIASES = {'en': 'en-us', 'english': 'en-us', 'es': 'es-es', 'spanish': 'es-es',
            'español': 'es-es', 'castellano': 'es-es', 'spanish from spain': 'es-es'}
+RENDER_SLOTS = max(1, min(4, (os.cpu_count() or 4) // 4))
 
 
 def resolve_voice(language):
@@ -38,79 +45,89 @@ def slugify(topic):
     return name[:60]
 
 
-def trim_voice(raw):
-    data = ffmpeg('-i', str(raw), '-map', '0:a:0', '-ac', '1', '-ar', str(RATE), '-c:a', 'pcm_s16le',
-                  '-f', 's16le', 'pipe:1', capture_output=True).stdout
+def synthesize_line(voice, text):
+    resampler = AudioResampler(format='s16', layout='mono', rate=RATE)
+    data = bytearray()
+    for chunk in voice.synthesize(text):
+        source = AudioFrame.from_ndarray(chunk.audio_int16_array.reshape(1, -1), format='s16', layout='mono')
+        source.sample_rate = chunk.sample_rate
+        for frame in resampler.resample(source):
+            data.extend(memoryview(frame.planes[0])[:frame.samples * SAMPLE_BYTES])
+    for frame in resampler.resample(None):
+        data.extend(memoryview(frame.planes[0])[:frame.samples * SAMPLE_BYTES])
     samples = array('h')
     samples.frombytes(data)
-    if sys.byteorder != 'little':
-        samples.byteswap()
     audible = 130  # about -48 dBFS; retain 40 ms around the audible region
     head = next((i for i, value in enumerate(samples) if abs(value) >= audible), None)
     require(head is not None, 'synthesis produced no audible signal')
     tail = next(i for i, value in enumerate(reversed(samples)) if abs(value) >= audible)
     pad = RATE * 40 // 1000
     start, end = max(0, head - pad), len(samples) - max(0, tail - pad)
-    return data[start * 2:end * 2]
+    return memoryview(data)[start * SAMPLE_BYTES:end * SAMPLE_BYTES]
 
 
-def synthesize(voice, text, folder, output):
+def synthesize(voice, text, output):
     require(type(text) is str and any(c.isalnum() for c in text), 'speech beat needs narration text')
     lines = [' '.join(line.split()) for line in text.splitlines() if line.strip()]
     require(all(any(c.isalnum() for c in line) for line in lines), 'empty speech line')
-    run('piper', '-m', voice, '-d', str(folder), '--sentence-silence', '0',
-        input=('\n'.join(lines) + '\n').encode('utf-8'))
-    files = sorted(folder.glob('*.wav'), key=lambda path: int(path.stem))
-    require(len(files) == len(lines), f'Piper returned {len(files)} WAVs for {len(lines)} speech lines')
-    pcm = bytes(RATE * 2 // 10).join(trim_voice(path) for path in files)
-    count = len(pcm) // 2
+    pcm = bytes(RATE * SAMPLE_BYTES // 10).join(synthesize_line(voice, line) for line in lines)
+    count = len(pcm) // SAMPLE_BYTES
     frames = (count + SAMPLES_PER_FRAME - 1) // SAMPLES_PER_FRAME
-    pcm += bytes((frames * SAMPLES_PER_FRAME - count) * 2)
+    pcm += bytes((frames * SAMPLES_PER_FRAME - count) * SAMPLE_BYTES)
     with new_wav(output) as wav:
         wav.writeframes(pcm)
     return frames, hashlib.sha256(pcm).hexdigest()
 
 
-def prepare(storyboard, job, voice):
+def prepare(storyboard, job, model):
     require(type(storyboard) is dict and type(storyboard.get('scenes')) is list, 'storyboard needs scenes')
     frame = 0
     actions, classes = set(), set()
     result = []
     clips = job / 'voice'
     clips.mkdir()
-    with tempfile.TemporaryDirectory(dir=job) as scratch:
-        scratch = Path(scratch)
-        for scene_index, scene in enumerate(storyboard['scenes']):
-            name, cls = scene['id'], scene['class']
-            require(type(cls) is str and cls.isidentifier() and cls not in classes, f'{name}: Manim class must be unique')
-            classes.add(cls)
-            beats = []
-            for beat_index, beat in enumerate(scene['beats']):
-                item = {**beat, 'start_frame': frame}
-                label = f'{name}/{beat["id"]}'
-                if beat['kind'] == 'speech':
-                    action = beat['action']
-                    require(type(action) is str and action.startswith('draw_') and action.isidentifier(), f'{label}: use a draw_* method')
-                    require((cls, action) not in actions, f'{label}: use a distinct draw method for each beat')
-                    require(0 < Fraction(str(beat.get('motion', 1))) <= 1, f'{label}: motion must be in (0, 1]')
-                    actions.add((cls, action))
-                    path = clips / f'{scene_index}-{beat_index}.wav'
-                    try:
-                        frames, digest = synthesize(voice, beat['text'], scratch / path.stem, path)
-                    except (ValueError, OSError) as error:
-                        raise ValueError(f'{label}: {error}') from error
-                    item.update(frames=frames, clip=str(path.relative_to(job)), pcm_sha256=digest)
-                elif beat['kind'] == 'pause':
-                    frames = beat['frames']
-                else:
-                    raise ValueError(f'{label}: unknown beat kind {beat["kind"]!r}')
-                require(type(frames) is int and frames > 0, f'{label}: frames must be a positive integer')
-                frame += frames
-                beats.append(item)
-            result.append({'id': name, 'class': cls, 'beats': beats})
+    voice = None
+    for scene_index, scene in enumerate(storyboard['scenes']):
+        name, cls = scene['id'], scene['class']
+        require(type(cls) is str and cls.isidentifier() and cls not in classes, f'{name}: Manim class must be unique')
+        classes.add(cls)
+        beats = []
+        for beat_index, beat in enumerate(scene['beats']):
+            item = {**beat, 'start_frame': frame}
+            label = f'{name}/{beat["id"]}'
+            if beat['kind'] == 'speech':
+                action = beat['action']
+                require(type(action) is str and action.startswith('draw_') and action.isidentifier(), f'{label}: use a draw_* method')
+                require((cls, action) not in actions, f'{label}: use a distinct draw method for each beat')
+                require(0 < Fraction(str(beat.get('motion', 1))) <= 1, f'{label}: motion must be in (0, 1]')
+                actions.add((cls, action))
+                path = clips / f'{scene_index}-{beat_index}.wav'
+                try:
+                    if voice is None:
+                        voice = PiperVoice.load(model)
+                    frames, digest = synthesize(voice, beat['text'], path)
+                except (ValueError, OSError) as error:
+                    raise ValueError(f'{label}: {error}') from error
+                item.update(frames=frames, clip=str(path.relative_to(job)), pcm_sha256=digest)
+            elif beat['kind'] == 'pause':
+                frames = beat['frames']
+            else:
+                raise ValueError(f'{label}: unknown beat kind {beat["kind"]!r}')
+            require(type(frames) is int and frames > 0, f'{label}: frames must be a positive integer')
+            frame += frames
+            beats.append(item)
+        result.append({'id': name, 'class': cls, 'beats': beats})
     manifest = job / 'manifest.json'
     write_json(manifest, {'fps': FPS, 'scenes': result})
     return manifest
+
+
+def vaapi_device():
+    dri = Path('/dev/dri')
+    for node in sorted(dri.glob('renderD*')):
+        if os.access(node, os.R_OK | os.W_OK):
+            return str(node)
+    return None
 
 
 def render_visuals(job, manifest):
@@ -135,8 +152,20 @@ def render_visuals(job, manifest):
         filters = '[0:v]'
     else:
         filters = ''.join(f'[{i}:v]' for i in range(len(inputs))) + f'concat=n={len(inputs)}:v=1:a=0,'
-    filters += f'setpts=N/({FPS}*TB)[v]'
-    ffmpeg('-y', *args, '-filter_complex', filters, '-map', '[v]', '-r', str(FPS), '-c:v', 'libx264',
+    filters += f'setpts=N/({FPS}*TB)'
+    device = vaapi_device()
+    if device:
+        print(f'Encoding video with h264_vaapi on {device}', flush=True)
+        try:
+            ffmpeg('-y', '-vaapi_device', device, *args, '-filter_complex', f'{filters},format=nv12,hwupload[v]',
+                   '-map', '[v]', '-r', str(FPS), '-c:v', 'h264_vaapi', '-rc_mode', 'CQP', '-qp', '18',
+                   '-bf', '0', '-video_track_timescale', str(RATE), str(movie))
+        except ValueError:
+            print(f'WARN: h264_vaapi failed on {device}. Using libx264.', file=sys.stderr)
+        else:
+            return movie
+    print('Encoding video with libx264', flush=True)
+    ffmpeg('-y', *args, '-filter_complex', f'{filters}[v]', '-map', '[v]', '-r', str(FPS), '-c:v', 'libx264',
            '-preset', 'fast', '-crf', '18', '-pix_fmt', 'yuv420p', '-video_track_timescale', str(RATE), str(movie))
     return movie
 
@@ -155,6 +184,25 @@ def publish(candidate, output):
             return target
 
 
+@contextlib.contextmanager
+def acquire_slot(slots_dir):
+    slots_dir.mkdir(parents=True, exist_ok=True)
+    announced = False
+    while True:
+        for index in range(RENDER_SLOTS):
+            with (slots_dir / f'slot-{index}.lock').open('a') as handle:
+                try:
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    continue
+                yield
+                return
+        if not announced:
+            print(f'Waiting for render slot ({RENDER_SLOTS} active)...', flush=True)
+            announced = True
+        time.sleep(0.5)
+
+
 def render(topic, language, storyboard, scenes):
     locale, voice = resolve_voice(language)
     slug = slugify(topic)
@@ -165,21 +213,22 @@ def render(topic, language, storyboard, scenes):
     print(f'Job: {job}', flush=True)
     shutil.copyfile(storyboard, job / 'storyboard.json')
     shutil.copyfile(scenes, job / 'scenes.py')
-    manifest = prepare(read_json(job / 'storyboard.json'), job, voice)
-    timeline = timeline_from_manifest(manifest)
-    master, reference = job / 'narration.wav', job / 'reference.m4a'
-    assemble_pcm(timeline, master)
-    verify_master(timeline, master)
-    verify_quiet(timeline, master)
-    encode_aac(master, reference)
-    write_json(job / 'encode.json', {'master_sha256': sha256(master), 'reference_sha256': sha256(reference)})
-    visuals = render_visuals(job, manifest)
-    output.parent.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=output.parent, prefix='.explainer-') as scratch:
-        candidate = Path(scratch) / output.name
-        mux(visuals, reference, candidate)
-        run(sys.executable, '-B', str(HERE / 'check-video.py'), str(candidate), str(manifest))
-        output = publish(candidate, output)
+    with acquire_slot(root.parent / 'slots'):
+        manifest = prepare(read_json(job / 'storyboard.json'), job, voice)
+        timeline = timeline_from_manifest(manifest)
+        master, reference = job / 'narration.wav', job / 'reference.m4a'
+        assemble_pcm(timeline, master)
+        verify_master(timeline, master)
+        verify_quiet(timeline, master)
+        encode_aac(master, reference)
+        write_json(job / 'encode.json', {'master_sha256': sha256(master), 'reference_sha256': sha256(reference)})
+        visuals = render_visuals(job, manifest)
+        output.parent.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=output.parent, prefix='.explainer-') as scratch:
+            candidate = Path(scratch) / output.name
+            mux(visuals, reference, candidate)
+            run(sys.executable, '-B', str(HERE / 'check-video.py'), str(candidate), str(manifest))
+            output = publish(candidate, output)
     print(f'Video: {output}')
     print(f'Manifest: {manifest}')
 

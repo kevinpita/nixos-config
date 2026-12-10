@@ -63,6 +63,8 @@ nix build .#explainer-video-env --out-link "$HOME/.cache/omp/explainer-video/run
 
 Deploy the command and skill with `just switch`, then restart omp. In the directory where the output should go, run `/explainer-video Estimar pi con puntos in Spanish from Spain`. The command writes the checked MP4 to `videos/`. The [explainer skill](../agents/skills/explainer-video/SKILL.md) owns the storyboard format, render steps, and job files. The package in `packages/explainer-video/` owns the tools and voice pins. The build can fetch dependencies. The runtime runs the media tools without network access.
 
+Render jobs wait when all local slots are in use. The final H.264 encode uses VA-API when available and falls back to CPU encoding. Manim still draws scenes with Cairo.
+
 To run the audio and mux fixtures from this repository:
 
 ```sh

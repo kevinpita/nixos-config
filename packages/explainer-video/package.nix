@@ -63,14 +63,22 @@ writeShellApplication {
     coreutils
     ffmpeg-headless
     manim
-    piper
-    python3
+    (python3.withPackages (ps: [
+      ps.av
+      (ps.toPythonModule piper)
+    ]))
   ];
   inheritPath = false;
   text = ''
     export LC_ALL=C.UTF-8
     export EXPLAINER_VOICE_ES_ES=${spanish}/voice.onnx
     export EXPLAINER_VOICE_EN_US=${english}/voice.onnx
-    exec bwrap --die-with-parent --unshare-net --bind / / --dev /dev -- "$@"
+    devices=()
+    for node in /dev/dri/renderD*; do
+      if [[ -c "$node" ]]; then
+        devices+=(--dev-bind-try "$node" "$node")
+      fi
+    done
+    exec bwrap --die-with-parent --unshare-net --bind / / --dev /dev "''${devices[@]}" -- "$@"
   '';
 }
