@@ -6,7 +6,6 @@
   fetchurl,
   lib,
   nodejs_24,
-  runCommand,
   stdenvNoCC,
 }:
 let
@@ -55,11 +54,6 @@ let
       '';
     }
   );
-  skillNames = [
-    "orca-cli"
-    "orca-computer-use"
-    "orchestration"
-  ];
 in
 {
   orca-desktop = appimageTools.wrapAppImage (
@@ -96,17 +90,4 @@ in
       description = "Headless Orca runtime and CLI";
     };
   };
-
-  orca-agent-skills =
-    runCommand "orca-agent-skills-${version}"
-      {
-        passthru = { inherit skillNames; };
-      }
-      ''
-        export HOME="$TMPDIR/home"
-        mkdir -p "$HOME"
-        ${contents}/resources/bin/orca-ide skills install --agent universal \
-          ${lib.concatMapStringsSep " " (name: "--skill ${name}") skillNames}
-        mv "$HOME/.agents/skills" "$out"
-      '';
 }

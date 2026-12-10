@@ -1,22 +1,39 @@
 let
   port = 6768;
+  skillNames = [
+    "orca-cli"
+    "orca-computer-use"
+    "orchestration"
+  ];
+  skillAgents = [
+    "claude"
+    "antigravity"
+    "omp"
+  ];
   common =
+    orcaCli:
     {
       config,
-      lib,
       pkgs,
       username,
       ...
     }:
     {
-      home-manager.users.${username}.home.file = lib.listToAttrs (
-        map (
-          name:
-          lib.nameValuePair ".agents/skills/${name}" {
-            source = "${pkgs.orca-agent-skills}/${name}";
-          }
-        ) pkgs.orca-agent-skills.skillNames
-      );
+      home-manager.users.${username} =
+        { config, lib, ... }:
+        {
+          # Orca checks ~/.agents/skills/<name> with lstat and readdir, so a
+          # home.file symlink into the Nix store fails its check ("Review skill").
+          # Delegate to Orca's own installer so the shared copies, digests, and
+          # per-agent links match what Orca expects.
+          home.activation.installOrcaSkills = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+            run env -u ORCA_CLI_COMMAND HOME=${lib.escapeShellArg config.home.homeDirectory} \
+              ${orcaCli pkgs} skills install \
+              ${lib.concatMapStringsSep " " (name: "--skill ${lib.escapeShellArg name}") skillNames} \
+              --agent ${lib.escapeShellArg (lib.concatStringsSep "," skillAgents)} \
+              --force
+          '';
+        };
       networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
         port
       ];
@@ -64,7 +81,7 @@ in
       };
     in
     {
-      imports = [ common ];
+      imports = [ (common (pkgs: pkgs.orca-desktop.cliLauncher)) ];
 
       environment.systemPackages = [
         pkgs.orca-desktop
@@ -131,7 +148,7 @@ in
       };
     in
     {
-      imports = [ common ];
+      imports = [ (common (pkgs: lib.getExe pkgs.orca-server)) ];
 
       environment.systemPackages = [ pkgs.orca-server ];
       systemd.user.services.orca-server = {

@@ -10,7 +10,6 @@
     omp-pin-release = final.callPackage ../packages/omp-pin-release/package.nix { };
     open-code-review = final.callPackage ../packages/open-code-review/package.nix { };
     inherit (final.callPackage ../packages/orca/package.nix { })
-      orca-agent-skills
       orca-desktop
       orca-server
       ;
