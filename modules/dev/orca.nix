@@ -71,6 +71,7 @@ in
         name = "orca-settings";
         runtimeInputs = with pkgs; [
           diffutils
+          git
           jq
           sqlite
         ];

@@ -1,7 +1,8 @@
 # Compare the live Orca configuration with orca/settings.json, or copy it there.
 # Usage: orca-settings diff|capture|sync
-# diff and capture read the profile database. sync reads {settings, ui} from
-# stdin; the Orca startup hook runs it after each configuration change.
+# diff and capture read the profile database; capture also commits changes to
+# orca/settings.json. sync reads {settings, ui} from stdin; the Orca startup
+# hook runs it after each configuration change.
 # The Nix wrapper sets $repo to the checkout of this repository.
 # The filter drops state: accounts, IDs, caches, history, dismissed notices,
 # window geometry and migration flags. Everything else is configuration.
@@ -62,6 +63,15 @@ if [[ $mode != diff ]]; then
 		printf '%s\n' "$live" >"$tmp"
 		chmod 644 "$tmp"
 		mv -- "$tmp" "$managed"
+	fi
+	if [[ $mode == capture ]]; then
+		status=0
+		git -C "$repo" diff --quiet --no-ext-diff HEAD -- orca/settings.json || status=$?
+		if ((status == 1)); then
+			git -C "$repo" commit --only -m 'chore(orca): update settings' -- orca/settings.json
+		elif ((status != 0)); then
+			exit "$status"
+		fi
 	fi
 	exit 0
 fi
