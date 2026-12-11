@@ -3,17 +3,17 @@ modelProviderOrder:
   - anthropic
   - openai-codex
 modelRoles:
-  default: google-ai-ultra/gemini-4-neon:high
-  smol: openai-codex/gpt-6.1-terra:medium
-  slow: google-ai-ultra/gemini-4-neon:high
-  vision: google-ai-ultra/gemini-4-neon:medium
-  plan: google-ai-ultra/gemini-4-neon:high
+  default: openai-codex/gpt-6.2-sol:high
+  smol: openai-codex/gpt-6.2-sol:medium
+  slow: openai-codex/gpt-6.2-sol:xhigh
+  vision: openai-codex/gpt-6.2-sol:medium
+  plan: openai-codex/gpt-6.2-sol:xhigh
   commit: openai-codex/gpt-6.1-terra:medium
   tiny: openai-codex/gpt-6.1-terra:low
   memory: openai-codex/gpt-6.1-terra:low
-  task: google-ai-ultra/gemini-4-neon:high
-  advisor: anthropic/claude-opus-5-5:high
-  advisor2: openai-codex/gpt-6.2-sol:high
+  task: openai-codex/gpt-6.2-sol:high
+  advisor: anthropic/claude-opus-5-5:medium
+  advisor2: google-ai-ultra/gemini-4-neon:high
   image: openai-codex/gpt-image-2
   judge: "@smol"
 modelPresets:
