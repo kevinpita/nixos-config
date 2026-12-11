@@ -182,7 +182,6 @@
     "experimentalAppRail": false,
     "experimentalEphemeralVms": false,
     "experimentalMobile": false,
-    "experimentalNativeChat": false,
     "experimentalNewWorktreeCardStyle": true,
     "experimentalOrchestrationPanel": false,
     "experimentalPet": false,
