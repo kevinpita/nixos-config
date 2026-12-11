@@ -1,4 +1,7 @@
 {
+  "agentUsage": {
+    "enabled": true
+  },
   "calculator": {
     "enabled": true,
     "trigger": "="

@@ -35,6 +35,10 @@ Use `patches/` only for changes to upstream packaged behavior. The module that a
 
 Keep shared preferences in Git. Store per-user history and frequently changing runtime state outside the checkout.
 
+## AI usage
+
+The **AI usage** widget shows subscription quotas and reset times. OMP supplies ChatGPT and Claude usage. The official Antigravity CLI supplies Antigravity usage. The widget shows available reset grants but cannot apply them or switch accounts.
+
 ## Usage log
 
 `hyprland.lua` appends one JSON line to `~/nixos-config-log/<hostname>.jsonl` for each bind press, window open, and workspace switch. The log stays on the machine and records window classes, never titles or typed text. Use it to find unused binds and apps that deserve one. A window open does not record how the app was launched, so compare bind and window counts as clues only.
