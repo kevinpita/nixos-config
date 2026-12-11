@@ -32,6 +32,7 @@ omp loads only the `*.md` files in `commands/` as commands.
 | --- | --- |
 | `eval.md` | [`/eval`](#model-and-skill-evals), a guided command to create test cases and compare models or skill versions. |
 | `pre-pr.md` | `/pre-pr`, an adversarial review of a branch, a PR, a commit, or a range. |
+| `review-loop.md` | `/review-loop`, runs the `review-loop` skill for automated multi-model Orca review and fix passes. |
 | `impeccable.md` | `/impeccable`, the name that the `impeccable` skill uses for itself. |
 | `explainer-video.md` | [`/explainer-video`](#explainer-video) for narrated Manim videos. |
 | `tldr.md` | `/tldr`, a 2- or 3-sentence version of the last answer. Its `side: true` frontmatter makes it a `/btw` side question, so it stays off the transcript and can run while a turn streams. |
