@@ -137,11 +137,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796958739,
-        "narHash": "sha256-5/pYNk4A10aykKiXhhYmUa4hlzCSi+KPVbI9e/ueMX8=",
+        "lastModified": 1797021612,
+        "narHash": "sha256-fNWv4B30b7ofs5yaRICRNioN9ui7/2/jtxO2m6erFTE=",
         "owner": "kevinpita",
         "repo": "claude-desktop-nix",
-        "rev": "08225c7da334ecccc5e28e264bd10f0dc1c6143c",
+        "rev": "fe63f92d5cedc41a36685042b5d60bfff766256e",
         "type": "github"
       },
       "original": {
@@ -302,11 +302,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796838527,
-        "narHash": "sha256-ztv+JEGG7sxCTEHfarkyMOkoo0kP0cJMLQ795ORGB/A=",
+        "lastModified": 1797021547,
+        "narHash": "sha256-ZKlvDyqq92L5VfdE/2vumOFMgyGWnevFCF6nmLXwVC4=",
         "owner": "kevinpita",
         "repo": "dnie-nix",
-        "rev": "c4aabd397d98378df7c6316db620045996c6ec3f",
+        "rev": "5beddf3e007d9a820cfee5eb3900db8622b50a7e",
         "type": "github"
       },
       "original": {
@@ -754,11 +754,11 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1796949590,
-        "narHash": "sha256-ZjJ7OFr/nFoy3tokRJpalBKn+4KvRCJAnuzQXLCTU2g=",
+        "lastModified": 1797028345,
+        "narHash": "sha256-AFIxCmtWchrwCkuSGzeNTOm3NYpjohZ42RtoFehIyaU=",
         "owner": "pbakaus",
         "repo": "impeccable",
-        "rev": "bc91dceb9443dfa14e8c2f4b1e50cfeb30a8d382",
+        "rev": "8693e5f8046858886ab24a99ab1051b2ef0797ae",
         "type": "github"
       },
       "original": {
