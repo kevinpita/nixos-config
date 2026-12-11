@@ -43,7 +43,7 @@ Hosts can also import individual features, such as `development` on `minidesk`.
 | [`themes/`](themes/) | Desktop theme palettes and wallpapers |
 | [`neovim/`](neovim/) | Neovim Lua configuration and Nix wrapper |
 | [`herdr/`](herdr/) | herdr settings, linked writable into `~/.config/herdr` |
-| [`orca/`](orca/) | Orca Desktop preferences shared by workstations |
+| [`orca/`](orca/) | Orca preferences shared separately by workstations and servers |
 | [`orca-slicer/`](orca-slicer/) | Orca Slicer printer, process, and filament presets, linked writable into its configuration |
 | [`agents/`](agents/) | Harness-independent agent instructions and skills |
 | [`agy/`](agy/) | Antigravity CLI settings, linked writable into `~/.gemini/antigravity-cli` |
@@ -76,7 +76,11 @@ Workstations run Orca Desktop and keep local workspaces as the default. Servers 
 
 Nix installs Orca's bundled agent skills on both roles. On workstations, Nix also registers the CLI in `~/.local/bin`, so Orca does not ask to install the CLI and skills. Use `orca-ide` for the CLI and the application menu to open Orca Desktop.
 
-[`orca/settings.json`](orca/settings.json) holds the full Orca Desktop configuration, its `settings` and `ui` preferences, shared by all workstations. Orca Desktop links to the file in this checkout and keeps both sides in sync while it runs: a change in the app goes to the file, and an edit of the file, by hand or from `git pull`, goes to the app. Both show up as a git diff, without a switch. While the file is not valid JSON, Orca does not write to it. `orca-settings diff` compares the file with the stored configuration. `orca-settings capture` copies the stored configuration to the file and commits `orca/settings.json` when it changed. A filter keeps state out of the file: credentials, sessions, pairings, IDs, caches, and migration flags.
+[`orca/settings.json`](orca/settings.json) holds the Orca Desktop `settings` and `ui` preferences shared by workstations. Orca Desktop keeps the file and its stored preferences in sync while it runs. A file edit or `git pull` takes effect without a NixOS switch. The export filter excludes known account IDs, caches, and migration flags. Orca does not write to the file while it contains invalid JSON.
+
+[`orca/server-settings.json`](orca/server-settings.json) holds portable Orca server preferences, such as agent defaults and workspace rules. Each server applies the file at the next start of `orca-server.service` after deployment. A failed import appears in the service journal and leaves Orca running. Each server keeps its own credentials, pairings, projects, and sessions.
+
+Run `orca-settings diff` to compare the live configuration with the file for the machine's role. Run `orca-settings capture` to update that file in the local NixOS configuration checkout and commit it if it changed. On Minidesk, run `orca-settings capture` after changing the settings in its running Orca service. Server edits do not go back to the file automatically.
 
 Workstations pair with the server role over Tailscale SSH. Pairing needs unattended SSH as the same user and tailnet access to TCP 6768. Check the `orca-link-servers` user service on the workstation if a server does not appear under **Remote Orca Servers**.
 

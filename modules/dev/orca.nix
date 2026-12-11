@@ -10,6 +10,35 @@ let
     "antigravity"
     "omp"
   ];
+  serverSettings = pkgs: "${pkgs.lib.getExe pkgs.python3} ${./orca-server-settings.py}";
+  mkSettings =
+    {
+      lib,
+      pkgs,
+      repo,
+      role,
+    }:
+    pkgs.writeShellApplication {
+      name = "orca-settings";
+      runtimeInputs = [
+        pkgs.diffutils
+        pkgs.git
+      ]
+      ++ lib.optionals (role == "desktop") [
+        pkgs.jq
+        pkgs.sqlite
+      ];
+      text = ''
+        repo=${lib.escapeShellArg repo}
+        role=${role}
+        ${lib.optionalString (role == "server") ''
+          export_server_settings() {
+            ${serverSettings pkgs} export
+          }
+        ''}
+        ${builtins.readFile ./orca-settings.sh}
+      '';
+    };
   common =
     orcaCli:
     {
@@ -66,19 +95,9 @@ in
         text = builtins.readFile ./orca-link-servers.sh;
       };
       repo = config.programs.nh.flake;
-      # Syncs the live configuration with orca/settings.json, see orca-settings.sh.
-      settings = pkgs.writeShellApplication {
-        name = "orca-settings";
-        runtimeInputs = with pkgs; [
-          diffutils
-          git
-          jq
-          sqlite
-        ];
-        text = ''
-          repo=${lib.escapeShellArg repo}
-          ${builtins.readFile ./orca-settings.sh}
-        '';
+      settings = mkSettings {
+        inherit lib pkgs repo;
+        role = "desktop";
       };
     in
     {
@@ -138,6 +157,11 @@ in
       ...
     }:
     let
+      settings = mkSettings {
+        inherit lib pkgs;
+        repo = config.programs.nh.flake;
+        role = "server";
+      };
       serve = pkgs.writeShellApplication {
         name = "orca-serve-tailnet";
         runtimeInputs = [ config.services.tailscale.package ];
@@ -151,7 +175,10 @@ in
     {
       imports = [ (common (pkgs: lib.getExe pkgs.orca-server)) ];
 
-      environment.systemPackages = [ pkgs.orca-server ];
+      environment.systemPackages = [
+        pkgs.orca-server
+        settings
+      ];
       systemd.user.services.orca-server = {
         description = "Headless Orca runtime on Tailscale";
         wantedBy = [ "default.target" ];
@@ -161,6 +188,7 @@ in
         };
         serviceConfig = {
           ExecStart = lib.getExe serve;
+          ExecStartPost = "-${serverSettings pkgs} apply ${../../orca/server-settings.json}";
           Restart = "on-failure";
           RestartSec = "15s";
           UMask = "0077";
