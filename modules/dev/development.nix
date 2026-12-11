@@ -72,17 +72,33 @@
     };
 
   flake.modules.nixos.workstation =
-    { pkgs, username, ... }:
     {
-      home-manager.users.${username}.home.packages = with pkgs; [
-        # Database clients
-        dbeaver-bin
-        datagrip
+      config,
+      pkgs,
+      username,
+      ...
+    }:
+    let
+      sublimeUserPackage = "${config.programs.nh.flake}/sublime-text/User";
+    in
+    {
+      home-manager.users.${username} =
+        { config, ... }:
+        {
+          home.packages = with pkgs; [
+            # Database clients
+            dbeaver-bin
+            datagrip
 
-        # Integrated development environments
-        arduino-ide
-        goland
-        intellij-idea
-      ];
+            # Editors and integrated development environments
+            arduino-ide
+            goland
+            intellij-idea
+            sublime4
+          ];
+
+          xdg.configFile."sublime-text/Packages/User".source =
+            config.lib.file.mkOutOfStoreSymlink sublimeUserPackage;
+        };
     };
 }
