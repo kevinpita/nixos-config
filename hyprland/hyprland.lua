@@ -223,7 +223,7 @@ hl.bind(mainMod .. " + N", function()
         hl.dispatch(hl.dsp.exec_cmd("uwsm app -- heynote"))
     end
 end)
-hl.bind(mainMod .. " + O", focus_or_launch("class:^(obsidian)$", "uwsm app -- obsidian"))
+hl.bind(mainMod .. " + O", focus_or_launch("class:^(orca)$", "uwsm app -- orca-ide-desktop"))
 hl.bind(mainMod .. " + S", focus_or_launch("class:^(slack|Slack)$", "uwsm app -- slack"))
 hl.bind(mainMod .. " + T", focus_or_launch("class:^(org.telegram.desktop|TelegramDesktop)$", "uwsm app -- Telegram"))
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("omasnap"))
