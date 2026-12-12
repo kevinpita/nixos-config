@@ -41,7 +41,7 @@
     "agentHibernationIdleMs": 1800000,
     "agentLaunchChoices": {
       "omp": {
-        "model": "google-ai-ultra/gemini-4-neon",
+        "model": "openai-codex/gpt-6.3-astra",
         "options": {
           "effort": "high"
         }
@@ -182,7 +182,6 @@
     "experimentalAppRail": false,
     "experimentalEphemeralVms": false,
     "experimentalMobile": false,
-    "experimentalNativeChat": false,
     "experimentalNewWorktreeCardStyle": true,
     "experimentalOrchestrationPanel": false,
     "experimentalPet": false,
@@ -306,7 +305,7 @@
     "showAutomationsButton": true,
     "showGitIgnoredFiles": true,
     "showMenuBarIcon": true,
-    "showMobileButton": true,
+    "showMobileButton": false,
     "showPinnedWorktreesInGroups": false,
     "showPluginsButton": false,
     "showSkillsButton": false,
@@ -576,7 +575,8 @@
       "kind": "all"
     },
     "botChatFolds": {
-      "runtime:d9355d2a-04b1-44de-9783-8d793534380a\u00007a0a4765-5967-48b8-8a23-c74f33da7b3d\u0000314ced4d-a3b7-4cd4-a56d-154e316bb495": "open"
+      "runtime:d9355d2a-04b1-44de-9783-8d793534380a\u00007a0a4765-5967-48b8-8a23-c74f33da7b3d\u0000314ced4d-a3b7-4cd4-a56d-154e316bb495": "open",
+      "runtime:e5222659-014f-43ec-bc3d-028bb1211d3d\u00001483f015-b8e0-48a6-8a7f-0ba7a423aef0\u0000b88ef73f-0267-4563-8dce-bd360ae9b39f": "open"
     },
     "botSidebarView": {
       "hidePausedBots": false,
@@ -597,7 +597,7 @@
     "markdownTocPanelWidth": 240,
     "projectOrderBy": "manual",
     "rightSidebarExplorerView": "files",
-    "rightSidebarTab": "source-control",
+    "rightSidebarTab": "bot-activity",
     "rightSidebarWidth": 539,
     "showActiveOnly": false,
     "showAgentModels": true,
@@ -630,7 +630,7 @@
     "usagePercentageDisplay": "used",
     "workspaceBoardColumnWidth": 308,
     "workspaceBoardOpacity": 1,
-    "workspaceHostScope": "runtime:d9355d2a-04b1-44de-9783-8d793534380a",
+    "workspaceHostScope": "all",
     "workspaceStatuses": [
       {
         "color": "neutral",
