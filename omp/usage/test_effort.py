@@ -74,16 +74,16 @@ class EffortTracking(unittest.IsolatedAsyncioTestCase):
         self.add_span(spans, 2, "high", None)
         self.add_span(spans, 3, "medium", 0)
         self.add_span(spans, 4, None, None)
-        self.add_span(spans, 5, "high", 8, model="gpt-6.2-astra")
+        self.add_span(spans, 5, "high", 8, model="gpt-6.3-astra")
         self.add_span(spans, 6, "high", 12, operation="other")
         await self.send(payload)
         await self.send(payload, compressed=True)
         rows = read_effort(self.db)
         self.assertEqual(rows, [
-            ("openai", "gpt-6.2-astra", "high", 1, 0, 50, 50, 20, 30, 8),
             ("openai", "gpt-6.2-sol", "high", 2, 1, 100, 100, 40, 60, 12),
             ("openai", "gpt-6.2-sol", "medium", 1, 0, 50, 50, 20, 30, 0),
             ("openai", "gpt-6.2-sol", "unknown", 1, 1, 50, 50, 20, 30, None),
+            ("openai", "gpt-6.3-astra", "high", 1, 0, 50, 50, 20, 30, 8),
         ])
 
         def run_cli(mode):

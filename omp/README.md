@@ -43,7 +43,7 @@ omp loads only the `*.md` files in `commands/` as commands.
 ## Model and skill evals
 
 1. Run `/eval create` in the project where you want to keep the cases. Describe a task and what counts as success. OMP drafts the inputs and checks. Approve them to save `.omp/evals/<name>/evals.json`.
-1. Run `/eval <name>` and select one or more models. To skip the picker, use explicit selectors, for example `/eval review ^openai-codex/gpt-6.2-astra:high --trials 2`.
+1. Run `/eval <name>` and select one or more models. To skip the picker, use explicit selectors, for example `/eval review ^openai-codex/gpt-6.3-astra:high --trials 2`.
 1. Check the models, versions, and number of trials before you approve the run. Each model receives the same cases in a fresh working directory. Use only trusted tasks and fixtures. The working directory is not a sandbox.
 1. Open the `report.md` path in the reply. Compare results for the same task and check the cited evidence. Trial files, transcripts, and the approved suite snapshot stay under `$XDG_STATE_HOME/omp/evals/` (default `~/.local/state/omp/evals/`).
 

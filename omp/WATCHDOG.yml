@@ -2,9 +2,9 @@ advisors:
   - name: FABLE 5.2
     enabled: false
     model: anthropic/claude-fable-5-2:medium
-  - name: ASTRA 6.2
+  - name: ASTRA 6.3
     enabled: false
-    model: openai-codex/gpt-6.2-astra:high
+    model: openai-codex/gpt-6.3-astra:high
   - name: GPT-SOL
     enabled: false
     model: openai-codex/gpt-6.2-sol:high
