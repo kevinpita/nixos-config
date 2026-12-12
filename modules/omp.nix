@@ -366,6 +366,8 @@ in
             "$out"/
         '';
       agentSkills = withExternalSkills (withPackagedSkills ../agents/skills);
+      sharedInstructions =
+        builtins.readFile ../agents/AGENTS.md + "\n" + builtins.readFile ../agents/RULES.md;
     in
     {
       imports = [
@@ -384,6 +386,7 @@ in
 
       programs.nix-ld.enable = true;
       environment.systemPackages = [
+        pkgs.codex
         (pkgs.symlinkJoin {
           name = pkgs.antigravity-cli.name;
           paths = [ pkgs.antigravity-cli ];
@@ -568,8 +571,14 @@ in
           '';
 
           home.file = {
-            ".gemini/config/AGENTS.md".text =
-              builtins.readFile ../agents/AGENTS.md + "\n" + builtins.readFile ../agents/RULES.md;
+            ".claude/CLAUDE.md".text = sharedInstructions;
+            ".codex/AGENTS.md".text = sharedInstructions;
+            # Codex manages .system alongside these catalogs. Orca installs its
+            # own skills in ~/.agents/skills, which Codex also reads.
+            ".codex/skills/shared".source = agentSkills;
+            ".codex/skills/pstack".source = "${pstackPlugin}/skills";
+
+            ".gemini/config/AGENTS.md".text = sharedInstructions;
             ".gemini/config/skills.json".text = builtins.toJSON {
               entries = [ { path = "${agentSkills}"; } ];
             };

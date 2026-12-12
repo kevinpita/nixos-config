@@ -7,6 +7,7 @@ let
   ];
   skillAgents = [
     "claude"
+    "codex"
     "antigravity"
     "omp"
   ];

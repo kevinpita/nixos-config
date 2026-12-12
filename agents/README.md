@@ -20,10 +20,11 @@ Harness settings and files that use harness-specific syntax belong in the folder
 | omp | `~/.omp/agent/AGENTS.md` (with `omp/AGENTS.md` appended) | `~/.omp/agent/RULES.md` | `~/.omp/agent/skills` |
 | Antigravity CLI | `~/.gemini/config/AGENTS.md` | the end of `~/.gemini/config/AGENTS.md` | `~/.gemini/config/skills.json` |
 | Claude Code | `~/.claude/CLAUDE.md` | the end of `~/.claude/CLAUDE.md` | not installed |
+| Codex | `~/.codex/AGENTS.md` | the end of `~/.codex/AGENTS.md` | `~/.codex/skills/shared` |
 
 omp gives `AGENTS.md` to the main session only. Task subagents get `RULES.md`, so a rule that a subagent must follow belongs there.
 
-omp and Antigravity CLI use the same catalog in [`modules/omp.nix`](../modules/omp.nix). It includes:
+omp, Antigravity CLI, and Codex use the same catalog in [`modules/omp.nix`](../modules/omp.nix). It includes:
 
 - The skills in this directory.
 - The `forklab` skill from its CLI package.
@@ -38,7 +39,13 @@ omp and Antigravity CLI use the same catalog in [`modules/omp.nix`](../modules/o
   - [`marekkirejczyk/skills`](https://github.com/marekkirejczyk/skills)
   - [`cursor/plugins`](https://github.com/cursor/plugins)
 
-Flake inputs pin the external skills. Both agents load the pinned pstack plugin, which provides `bro`.
+Flake inputs pin the external skills. omp and Antigravity CLI load the pstack plugin. Codex reads its skills from `~/.codex/skills/pstack` and Orca's skills from `~/.agents/skills`.
+
+## Codex in Orca
+
+The `codex-cli-nix` input supplies the native `.#codex` package. `nix flake update` updates it with the other inputs. To update only Codex, run `nix flake update codex-cli-nix`.
+
+Run `codex login` on the host that runs the workspace. Codex keeps its own `config.toml`, login, and sessions on that host. In Orca, open a **Codex** chat, choose **GPT-6.3 Astra**, and select **Persistent** in the effort menu for long tasks.
 
 ## Applying changes
 

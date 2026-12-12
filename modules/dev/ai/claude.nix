@@ -15,16 +15,11 @@
       home-manager.users.${username} =
         { config, lib, ... }:
         {
-          home.file = {
-            # Claude Code reads one instruction file, so it gets both as one.
-            ".claude/CLAUDE.md".text =
-              builtins.readFile ../../../agents/AGENTS.md + "\n" + builtins.readFile ../../../agents/RULES.md;
-            # Reports Claude Code agent state to herdr. Same file that
-            # `herdr integration install claude` writes, pinned to the package.
-            # claude-settings.json runs it from the SessionStart hook.
-            ".claude/hooks/herdr-agent-state.sh" = lib.mkIf config.programs.herdr.enable {
-              source = "${config.programs.herdr.package}/share/herdr/integrations/claude/herdr-agent-state.sh";
-            };
+          # Reports Claude Code agent state to herdr. Same file that
+          # `herdr integration install claude` writes, pinned to the package.
+          # claude-settings.json runs it from the SessionStart hook.
+          home.file.".claude/hooks/herdr-agent-state.sh" = lib.mkIf config.programs.herdr.enable {
+            source = "${config.programs.herdr.package}/share/herdr/integrations/claude/herdr-agent-state.sh";
           };
 
           # A direct symlink to the repo file, so Claude Code can edit its own

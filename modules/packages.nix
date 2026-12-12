@@ -2,6 +2,7 @@
 {
   flake.overlays.default = final: _prev: {
     atuin-next = final.callPackage ../packages/atuin/package.nix { };
+    codex = final.callPackage "${inputs.codex-cli-nix}/package.nix" { };
     exrpd = final.callPackage ../packages/exrpd/package.nix { };
     explainer-video-env = final.callPackage ../packages/explainer-video/package.nix { };
     herdr-app = (inputs.herdr-nix.overlays.default final _prev).herdr;
