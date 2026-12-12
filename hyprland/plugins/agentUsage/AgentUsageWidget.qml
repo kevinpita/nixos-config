@@ -6,26 +6,57 @@ import Quickshell.Io
 import qs.Common
 import qs.DCommon.Widgets
 import qs.Modules.Plugins
+import "Usage.js" as Usage
 
 PluginComponent {
     id: root
 
-    property double lastRequest: 0
     readonly property int refreshInterval: 300000
-    readonly property bool loading: ompReader.running || agyReader.running
+    readonly property bool loading: ompReader.running || agyReader.running || historyReader.running
     readonly property var providers: [
-        { name: "ChatGPT", data: ompReader.snapshot.chatgpt, loading: ompReader.running },
-        { name: "Claude", data: ompReader.snapshot.claude, loading: ompReader.running },
-        { name: "Antigravity", data: agyReader.snapshot.antigravity, loading: agyReader.running }
+        { key: "claude", name: "Claude", color: "#d97757" },
+        { key: "codex", name: "Codex", color: Theme.surfaceText },
+        { key: "antigravity", name: "Antigravity", color: "#3186ff" }
     ]
+    readonly property var barPlans: providers.slice(0, 2).map(provider => {
+        const data = ompReader.snapshot[provider.key === "codex" ? "chatgpt" : "claude"];
+        const plans = (data?.groups ?? []).map(Usage.plan);
+        // An account can have saved resets but no active quota window.
+        for (const detail of data?.details ?? []) {
+            const parts = detail.label.split(" · ");
+            const label = parts.length > 1 ? parts.shift() : "";
+            let plan = plans.find(p => p.label === label);
+            if (!plan) {
+                plan = Usage.plan({ label, windows: [] });
+                plans.push(plan);
+            }
+            plan.details.push({ label: parts[0], value: detail.value });
+        }
+        return Object.assign({}, provider, { plans, left: Usage.barPercent(plans) });
+    })
+    readonly property var tiles: {
+        const result = [];
+        for (const provider of barPlans) {
+            for (const plan of provider.plans.length ? provider.plans : [null]) {
+                const name = provider.name + (plan?.label ? " · " + plan.label : "");
+                result.push({ name, icon: provider.key, color: provider.color, plan, loading: ompReader.running });
+            }
+        }
+        const groups = agyReader.snapshot.antigravity?.groups ?? [];
+        if (!groups.length)
+            result.push(Object.assign({}, providers[2], { icon: "gemini", plan: null, loading: agyReader.running }));
+        for (const group of groups) {
+            const gemini = group.label === "Gemini models";
+            result.push({ name: gemini ? "Gemini" : "Claude / GPT · AG", icon: gemini ? "gemini" : "antigravity-claude",
+                color: gemini ? providers[2].color : providers[0].color, plan: Usage.plan(group) });
+        }
+        return result;
+    }
 
     function refresh(force) {
-        const now = Date.now();
-        if (loading || (!force && now - lastRequest < refreshInterval))
-            return;
-        lastRequest = now;
-        ompReader.running = true;
-        agyReader.running = true;
+        ompReader.refresh(force);
+        agyReader.refresh(force);
+        historyReader.refresh(force);
     }
 
     onInteractionActiveChanged: {
@@ -36,66 +67,28 @@ PluginComponent {
     Timer {
         interval: root.refreshInterval
         repeat: true
-        running: root.interactionActive
-        onTriggered: root.refresh(false)
-    }
-
-    QuotaReader {
-        id: ompReader
-        command: ["@ompUsage@"]
-    }
-
-    QuotaReader {
-        id: agyReader
-        command: ["@agyUsage@"]
-    }
-
-    horizontalBarPill: Component { UsageIcon {} }
-    verticalBarPill: Component { UsageIcon {} }
-
-    popoutWidth: 460
-    popoutContent: Component {
-        PopoutComponent {
-            headerText: "AI usage"
-            headerActions: Component {
-                DRefreshButton {
-                    busy: root.loading
-                    buttonSize: 32
-                    tooltipText: "Refresh usage"
-                    onClicked: root.refresh(true)
-                }
-            }
-
-            DFlickable {
-                width: parent.width
-                height: Math.min(cards.implicitHeight, 480)
-                contentHeight: cards.implicitHeight
-                clip: true
-
-                Column {
-                    id: cards
-                    width: parent.width
-                    spacing: Theme.spacingS
-
-                    Repeater {
-                        model: root.providers
-                        delegate: ProviderCard {}
-                    }
-                }
-            }
+        triggeredOnStart: true
+        running: root.surfaceLive || root.interactionActive
+        onTriggered: {
+            if (root.interactionActive)
+                root.refresh(false);
+            else
+                ompReader.refresh(false);
         }
     }
 
-    component UsageIcon: DIcon {
-        name: "monitoring"
-        size: root.iconSize
-        color: Theme.widgetIconColor
-        Accessible.name: "AI usage"
-    }
-
-    component QuotaReader: Process {
+    component Reader: Process {
         id: reader
         property var snapshot: ({})
+        property double lastRequest: 0
+
+        function refresh(force) {
+            const now = Date.now();
+            if (running || (!force && now - lastRequest < root.refreshInterval))
+                return;
+            lastRequest = now;
+            running = true;
+        }
 
         workingDirectory: "/"
         stdout: StdioCollector { id: collector }
@@ -105,141 +98,147 @@ PluginComponent {
                     reader.snapshot = JSON.parse(collector.text);
                     return;
                 } catch (error) {
-                    // The view does not show raw command output.
+                    // Never show raw command output.
                 }
             }
             reader.snapshot = {};
         }
     }
 
-    component ProviderCard: Rectangle {
-        id: card
+    Reader { id: ompReader; command: ["@ompUsage@"] }
+    Reader { id: agyReader; command: ["@agyUsage@"] }
+    Reader { id: historyReader; command: ["@tokenHistory@"] }
+
+    component BarPlan: Row {
+        id: badge
         required property var modelData
-        readonly property var reading: modelData.data
+        spacing: Theme.spacingXS
+        Accessible.name: modelData.name + ": " + (modelData.left === null ? "Quota unavailable" : modelData.left + "% left")
+        ProviderIcon {
+            anchors.verticalCenter: parent.verticalCenter
+            providerId: badge.modelData.key
+            color: providerId === "codex" ? Theme.widgetIconColor : badge.modelData.color
+            size: root.iconSize
+        }
+        StyledText {
+            id: percentage
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.ceil(measure.advanceWidth)
+            horizontalAlignment: Text.AlignRight
+            text: badge.modelData.left === null ? "—" : badge.modelData.left + "%"
+            color: Theme.widgetTextColor
+            font.pixelSize: root.textSize
+            font.weight: Font.DemiBold
+            TextMetrics { id: measure; font: percentage.font; text: "100%" }
+        }
+        StyledText {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "left"
+            color: Theme.widgetTextColor
+            opacity: 0.75
+            font.pixelSize: root.textSize
+        }
+    }
 
-        width: parent.width
-        height: content.implicitHeight + 2 * Theme.spacingM
-        radius: Theme.cornerRadius
-        color: Theme.surfaceContainerHigh
-
-        ColumnLayout {
-            id: content
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.margins: Theme.spacingM
-            spacing: Theme.spacingS
-
-            StyledText {
-                text: card.modelData.name
-                font.pixelSize: Theme.fontSizeLarge
-                font.weight: Font.DemiBold
-                color: Theme.surfaceText
-            }
-
-            StyledText {
-                visible: !card.reading
-                text: card.modelData.loading ? "Checking quota…" : "Quota unavailable"
-                font.pixelSize: Theme.fontSizeMedium
-                color: Theme.surfaceVariantText
-            }
-
+    horizontalBarPill: Component {
+        Row {
+            spacing: Theme.spacingM
+            Repeater { model: root.barPlans; delegate: BarPlan {} }
+        }
+    }
+    verticalBarPill: Component {
+        Column {
+            spacing: Theme.spacingXS
             Repeater {
-                model: card.reading?.groups ?? []
-                delegate: ColumnLayout {
-                    id: group
+                model: root.barPlans
+                delegate: Column {
+                    id: vertical
                     required property var modelData
-                    Layout.fillWidth: true
-                    spacing: Theme.spacingXS
-
-                    StyledText {
-                        visible: text.length > 0
-                        text: group.modelData.label
-                        font.pixelSize: Theme.fontSizeSmall
-                        font.weight: Font.Medium
-                        color: Theme.surfaceVariantText
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    ProviderIcon {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        providerId: vertical.modelData.key
+                        color: vertical.modelData.color
+                        size: root.iconSize
                     }
-
-                    Repeater {
-                        model: group.modelData.windows
-                        delegate: QuotaRow {}
-                    }
-                }
-            }
-
-            Repeater {
-                model: card.reading?.details ?? []
-                delegate: RowLayout {
-                    id: detail
-                    required property var modelData
-                    Layout.fillWidth: true
-
                     StyledText {
-                        Layout.fillWidth: true
-                        text: detail.modelData.label
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: vertical.modelData.left === null ? "—" : vertical.modelData.left + "%"
+                        color: Theme.widgetTextColor
                         font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.surfaceVariantText
-                    }
-
-                    StyledText {
-                        text: detail.modelData.value
-                        font.pixelSize: Theme.fontSizeSmall
-                        font.weight: Font.Medium
-                        color: Theme.surfaceText
                     }
                 }
             }
         }
     }
 
-    component QuotaRow: RowLayout {
-        id: row
-        required property var modelData
-        readonly property bool hasPercentage: typeof modelData.used === "number"
-        readonly property color meterColor: modelData.used >= 100 ? Theme.error : modelData.used >= 85 ? Theme.warning : Theme.primary
-
-        Layout.fillWidth: true
-        spacing: Theme.spacingS
-
-        StyledText {
-            Layout.fillWidth: true
-            Layout.minimumWidth: 0
-            text: row.modelData.label
-            elide: Text.ElideRight
-            font.pixelSize: Theme.fontSizeMedium
-            color: Theme.surfaceText
-        }
-
-        Rectangle {
-            visible: row.hasPercentage
-            Layout.preferredWidth: 54
-            implicitHeight: 5
-            radius: height / 2
-            color: Theme.surfaceContainerHighest
-
-            Rectangle {
-                height: parent.height
-                width: row.hasPercentage ? parent.width * row.modelData.used / 100 : 0
-                visible: width > 0
-                radius: parent.radius
-                color: row.meterColor
+    popoutWidth: 864
+    popoutContent: Component {
+        PopoutComponent {
+            id: panel
+            property double now: Date.now()
+            headerText: "AI usage · % left · resets in"
+            headerActions: Component {
+                Row {
+                    spacing: Theme.spacingS
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 3; height: 12; radius: 1.5
+                        color: Theme.error
+                    }
+                    StyledText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Even pace"
+                        font.pixelSize: Theme.fontSizeSmall
+                        color: Theme.surfaceVariantText
+                    }
+                    DRefreshButton {
+                        busy: root.loading
+                        buttonSize: 32
+                        tooltipText: "Refresh usage"
+                        onClicked: root.refresh(true)
+                    }
+                }
             }
-        }
-
-        StyledText {
-            Layout.preferredWidth: 76
-            text: row.hasPercentage ? Math.round(row.modelData.used) + "% used" : typeof row.modelData.remaining === "number" ? row.modelData.remaining + " left" : ""
-            horizontalAlignment: Text.AlignRight
-            font.pixelSize: Theme.fontSizeSmall
-            color: Theme.surfaceText
-        }
-
-        StyledText {
-            Layout.preferredWidth: 148
-            text: row.modelData.resetAt ? "Resets " + Qt.formatDateTime(new Date(row.modelData.resetAt * 1000), "ddd d MMM, HH:mm") : ""
-            horizontalAlignment: Text.AlignRight
-            font.pixelSize: Theme.fontSizeSmall
-            color: Theme.surfaceVariantText
+            Timer {
+                interval: 30000
+                running: root.interactionActive
+                triggeredOnStart: true
+                repeat: true
+                onTriggered: panel.now = Date.now()
+            }
+            DFlickable {
+                width: parent.width
+                height: Math.min(content.implicitHeight, 560)
+                contentHeight: content.implicitHeight
+                clip: true
+                Column {
+                    id: content
+                    width: parent.width
+                    spacing: Theme.spacingM
+                    GridLayout {
+                        width: parent.width
+                        columns: Math.max(1, Math.min(root.tiles.length, Math.floor((width + columnSpacing) / 196)))
+                        columnSpacing: Theme.spacingS
+                        rowSpacing: Theme.spacingS
+                        Repeater {
+                            model: root.tiles
+                            delegate: QuotaTile {
+                                now: panel.now
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                Layout.preferredWidth: 1
+                            }
+                        }
+                    }
+                    TokenGraph {
+                        width: parent.width
+                        providers: root.providers
+                        history: historyReader.snapshot
+                        loading: historyReader.running
+                    }
+                }
+            }
         }
     }
 }

@@ -1,8 +1,8 @@
 {
   "id": "agentUsage",
   "name": "AI Usage",
-  "description": "Read ChatGPT, Claude, and Antigravity quotas and reset times",
-  "version": "1.0.0",
+  "description": "Remaining Claude, Codex and Antigravity quotas, reset times and local token history",
+  "version": "2.0.0",
   "author": "Kevin Pita",
   "type": "widget",
   "capabilities": ["dankbar-widget"],

@@ -24,14 +24,19 @@
       agyUsage = pkgs.writeShellScript "agent-usage-agy" ''
         exec ${python} -I ${src}/agy_usage.py ${lib.getExe agy}
       '';
+      tokenHistory = pkgs.writeShellScript "agent-usage-history" ''
+        exec ${python} -I ${src}/token_history.py \
+          ${lib.getExe' config.programs.omp.package "omp"} ${lib.getExe pkgs.ccusage}
+      '';
     in
     {
       programs.nixos-hyprland.dmsPlugins.agentUsage = pkgs.runCommand "agent-usage-plugin" { } ''
         mkdir -p "$out"
-        cp ${src}/plugin.json "$out/"
+        cp ${src}/{plugin.json,LICENSE,ProviderIcon.qml,QuotaTile.qml,TokenGraph.qml,Usage.js} "$out/"
         substitute ${src}/AgentUsageWidget.qml "$out/AgentUsageWidget.qml" \
           --replace-fail '@ompUsage@' '${ompUsage}' \
-          --replace-fail '@agyUsage@' '${agyUsage}'
+          --replace-fail '@agyUsage@' '${agyUsage}' \
+          --replace-fail '@tokenHistory@' '${tokenHistory}'
       '';
     };
 }

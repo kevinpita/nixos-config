@@ -37,7 +37,9 @@ Keep shared preferences in Git. Store per-user history and frequently changing r
 
 ## AI usage
 
-The **AI usage** widget shows subscription quotas and reset times. OMP supplies ChatGPT and Claude usage. The official Antigravity CLI supplies Antigravity usage. The widget shows available reset grants but cannot apply them or switch accounts.
+The **AI usage** widget adapts [Gimeno's Quickshell panel](https://github.com/GodGMN/arch-rice-dotfiles/tree/main/home/.config/quickshell) to DMS. The bar shows the weekly quota left for Claude and Codex. If a weekly percentage is missing, it shows the lowest available percentage. Open the panel for each account and Antigravity model group. The outer ring shows the week and the inner ring shows five hours. A single limit uses the outer ring. The red mark shows how much quota would remain at an even pace, measured at midnight for the week and now for five hours.
+
+OMP and the official Antigravity CLI supply quotas and reset times. The widget shows saved resets but cannot apply them or switch accounts. The 30-day chart counts tokens on this machine from OMP statistics and offline Antigravity reports from `ccusage`. Hover over a day for its breakdown. No Hyperion server is required.
 
 ## Usage log
 
