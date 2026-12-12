@@ -394,6 +394,26 @@ in
               --run 'if [ -f "$HOME/.gemini/gitconfig" ]; then export GIT_CONFIG_GLOBAL="$HOME/.gemini/gitconfig"; fi'
           '';
         })
+        pkgs.ccusage
+        (pkgs.writeShellApplication {
+          name = "agyu";
+          runtimeInputs = [
+            pkgs.jq
+            pkgs.util-linux
+          ];
+          text = ''
+            export ANTIGRAVITY_DATA_DIR="$HOME/.gemini/antigravity-cli"
+            ${lib.getExe pkgs.ccusage} antigravity daily --offline --json |
+              jq -r '
+                ["Date", "Model", "Input", "Output", "Cache write", "Cache read"],
+                (.daily[] | .date as $date | .modelBreakdowns[] |
+                  select(.modelName | startswith("gemini-")) |
+                  [$date, .modelName, .inputTokens, .outputTokens, .cacheCreationTokens, .cacheReadTokens])
+                | @tsv
+              ' |
+              column -t -s $'\t'
+          '';
+        })
         (pkgs.writeShellScriptBin "omp-usage-report" ''
           exec ${lib.getExe pkgs.python3} ${../omp/usage/track.py} \
             --state-dir /var/lib/${ompUsageDirectory} report "$@"
