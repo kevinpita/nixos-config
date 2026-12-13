@@ -238,9 +238,12 @@ Rectangle {
                 model: graph.subscriptions
                 delegate: Choice {
                     required property var modelData
+                    readonly property real count: graph.detail?.subscriptions.get(modelData.key) ?? 0
+                    readonly property bool hasCount: !graph.partial || count > 0
+                    visible: active || hasCount
                     brand: modelData.color
                     active: graph.subscription === modelData.key
-                    text: modelData.name + "  " + graph.amount(graph.detail?.subscriptions.get(modelData.key), graph.partial)
+                    text: hasCount ? modelData.name + "  " + Usage.compact(count) : modelData.name
                     onClicked: graph.subscription = modelData.key
                 }
             }
