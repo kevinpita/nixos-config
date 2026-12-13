@@ -223,11 +223,11 @@
     "cursor-plugins": {
       "flake": false,
       "locked": {
-        "lastModified": 1797037227,
-        "narHash": "sha256-GYpB4VIvlLBgraPXv//YxSOSmmRtJVd455ljusRxxyw=",
+        "lastModified": 1797123639,
+        "narHash": "sha256-7+S53vF3649H9FxXzILKa/FCwLR563BkBw2RPHCKCLc=",
         "owner": "cursor",
         "repo": "plugins",
-        "rev": "c6a1d764ee9eb0308ee099e17c04e566c76128b9",
+        "rev": "67f6abcbeaa4b549c30f7fd7074424b3f747dcab",
         "type": "github"
       },
       "original": {
@@ -1206,16 +1206,16 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797011426,
-        "narHash": "sha256-EIqEQER7HAUi4mpBvoUUlnqxxy1TnQ20adB76kC5CwI=",
+        "lastModified": 1797125711,
+        "narHash": "sha256-W1tD8MX8MFGh86wxAkACG0ipovBD00SdPKK1W2gZ8EQ=",
         "owner": "can1357",
         "repo": "oh-my-pi",
-        "rev": "1260b67459232c47a4bfacc979d95c929f6e3525",
+        "rev": "f8e5b80af1229795be26731e0904864a0090f3de",
         "type": "github"
       },
       "original": {
         "owner": "can1357",
-        "ref": "v19.5.1",
+        "ref": "v19.6.0",
         "repo": "oh-my-pi",
         "type": "github"
       }
