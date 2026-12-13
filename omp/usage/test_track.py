@@ -97,6 +97,23 @@ class Tracking(unittest.TestCase):
                 self.assertIn(f'recorded_activity="{expected}"}} 2.0', metrics)
                 self.assertNotIn("omp_quota_observed_points_per_million_tokens{", metrics)
 
+    def test_weekly_history_counts_unmatched_changes_once(self):
+        def report(used, minutes):
+            codex = self.quota(CODEX, used, minutes)
+            codex["limits"][0]["window"]["id"] = "7d"
+            return codex
+
+        self.collect(report(.30, 5), now=self.now - 5 * MINUTE)
+        self.collect(report(.32, 0))
+        self.collect(report(.32, 0))
+        self.record("remote", model="gpt-6.3-astra", provider=CODEX)
+        self.collect(report(.35, -5), self.quota(CLAUDE, .4, -5, window=FABLE), now=self.now + 5 * MINUTE)
+        weekly = json.loads((self.root / "usage.json").read_text())["weekly"]
+        self.assertEqual(len(weekly), 1)
+        self.assertEqual(weekly[0]["provider"], "codex")
+        self.assertEqual(weekly[0]["used"], 35)
+        self.assertEqual(weekly[0]["unattributed"], 2)
+
     def test_changed_and_expired_windows(self):
         self.collect(self.quota(CLAUDE, .90, minutes=5, reset=self.reset - 24 * 60 * MINUTE), now=self.now - 5 * MINUTE)
         self.record("remote")

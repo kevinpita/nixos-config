@@ -134,6 +134,18 @@ The collector compares samples only when it reads the usage counters within one 
 
 Each machine collects its own OMP request traces, even when it uses the auth broker for login. The collector keeps counts by provider, model, and requested effort. It does not store prompts or replies. Use **Thinking-level host** in Grafana to filter the thinking-level panels without changing the account quota panels. Calls made before trace collection started, and calls from other clients, have no thinking-level history. If a trace omits effort or the reasoning token count, the report shows it as unknown. Reasoning tokens are part of output and do not add to the total.
 
+### Private AI history
+
+The `ai-history` service on `fium` stores daily token counts in SQLite. The endpoint accepts requests from the configured workstations and servers over Tailscale. Each machine reports only its own counts. The service stores the provider, client, model, date, and token categories, not prompts or replies. It treats each provider as one subscription. It cannot distinguish two accounts with the same provider.
+
+`ai-history-sync` refreshes the local OMP index and reads offline `ccusage` reports for Claude Code, Codex, and Antigravity. It sends the retained history again after a machine reconnects. A repeat upload replaces counts instead of adding them. If a source fails, the server keeps its previous counts and the widget flags the missing source. Broker token counters do not contribute to these totals.
+
+The broker supplies separate weekly quota samples for Claude and Codex. Unattributed points can include web and mobile use, OMP advisor calls, and background tasks that the broker did not record. They do not identify a device or establish a token count.
+
+The [AI usage widget](../hyprland/README.md#ai-usage) reads the last 30 days from the service. In Grafana, open **Selfhosted > AI usage** to filter the same records by subscription, computer, and date. The quota panels apply to the whole subscription, even when you select one computer.
+
+Check `systemctl status ai-history-sync` on a machine that has not synced. Check `systemctl status ai-history` on `fium` if the chart cannot load.
+
 ## Configuration or package?
 
 Change `modules/omp.nix` for the package, wrapper settings that runtime edits must not override, or which files are installed. Change this folder for the content of those files. The `oh-my-pi` flake input provides omp. The `pstack` input pins the pstack plugin package. `modules/omp.nix` also owns the skill catalog and pstack skills that omp, Antigravity CLI, and Codex share. See [`agents/README.md`](../agents/README.md) for where each harness reads them.

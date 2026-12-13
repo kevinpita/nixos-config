@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Templates as T
 import qs.Common
 import qs.DCommon.Widgets
 import "Usage.js" as Usage
@@ -11,135 +12,287 @@ Rectangle {
     required property var history
     required property bool loading
     required property var providers
-    property int hovered: -1
+    property bool quota: false
+    property bool includeCache: true
+    property string subscription: ""
+    property string computer: ""
+    property int selected: -1
     readonly property var days: history.days ?? []
-    readonly property var series: providers.filter(p => days.some(day => day[p.key] > 0))
-    readonly property var totals: days.map(day => series.reduce((sum, p) => sum + (day[p.key] ?? 0), 0))
-    readonly property real peak: Math.max(0, ...totals)
-    readonly property int focusIndex: hovered >= 0 ? hovered : days.length - 1
-    readonly property var focusDay: days[focusIndex]
-    readonly property string status: {
-        if (loading && !days.length) return "Loading…";
-        if (!days.length || history.missing.length === 2) return "History unavailable";
-        if (history.missing.length) return history.missing[0] + " unavailable";
-        return peak ? "" : "No token usage";
+    readonly property var hosts: history.hosts ?? []
+    readonly property var subscriptions: {
+        const result = providers.slice();
+        const seen = new Set(providers.map(p => p.key));
+        for (const day of days) {
+            for (const row of day.usage) {
+                if (seen.has(row.provider)) continue;
+                seen.add(row.provider);
+                result.push({key: row.provider, name: row.provider, color: Qt.hsla((result.length * 0.618) % 1, 0.58, 0.58, 1)});
+            }
+        }
+        return result;
+    }
+    readonly property var series: quota ? providers.filter(p => p.key === "claude" || p.key === "codex")
+                                      : subscriptions.filter(p => !subscription || p.key === subscription)
+    readonly property var tokens: quota ? [] : days.map(d => Usage.tokenDay(d, subscription, computer, includeCache))
+    readonly property real peak: quota ? 100 : Math.max(0, ...tokens.map(d => d.total))
+    readonly property real total: tokens.reduce((sum, d) => sum + d.total, 0)
+    readonly property int focusIndex: pointer.hovered ? plot.indexAt(pointer.point.position.x)
+                                                     : selected >= 0 ? selected : days.length - 1
+    readonly property var day: days[focusIndex]
+    readonly property var detail: tokens[focusIndex]
+    readonly property var scope: computer ? hosts.filter(h => h.name === computer) : hosts
+    readonly property bool partial: scope.some(h => incomplete(h, day))
+    readonly property bool partialHistory: scope.some(h => incomplete(h, days[days.length - 1]))
+    readonly property string notice: {
+        if (!days.length) return loading ? "Loading history…" : "History unavailable";
+        if (quota) return days.some(d => d.quotas.length) ? "" : "No quota samples";
+        if (!scope.some(h => h.updated !== null) && !total) return "No synced data";
+        if (partialHistory) return "Partial history";
+        return peak ? "" : "No tokens in 30 days";
     }
 
-    implicitHeight: peak ? 216 : 48
+    function incomplete(host, day) {
+        return host.updated === null || host.missing.length > 0 || Qt.formatDate(new Date(host.updated * 1000), "yyyy-MM-dd") < day?.date;
+    }
+
+    function amount(value, partial) {
+        return value ? Usage.compact(value) : partial ? "—" : "0";
+    }
+
+    function points(value) {
+        return value > 0 && value < 0.01 ? "<0.01" : String(Math.round(value * 100) / 100);
+    }
+    onSubscriptionsChanged: {
+        if (days.length && !subscriptions.some(p => p.key === subscription)) subscription = "";
+    }
+    onHostsChanged: {
+        if (hosts.length && !hosts.some(h => h.name === computer)) computer = "";
+    }
+    implicitHeight: content.implicitHeight + 2 * Theme.spacingM
     radius: Theme.cornerRadius
     color: Theme.surfaceContainerHigh
-    onSeriesChanged: plot.requestPaint()
-    onTotalsChanged: plot.requestPaint()
+
+    component Label: StyledText {
+        textFormat: Text.PlainText
+        font.pixelSize: Theme.fontSizeSmall
+        color: Theme.surfaceVariantText
+    }
+
+    component Choice: T.AbstractButton {
+        id: choice
+        required property bool active
+        property color brand: "transparent"
+        property string note: ""
+        hoverEnabled: true
+        padding: Theme.spacingXS
+        horizontalPadding: Theme.spacingS
+        implicitWidth: implicitContentWidth + leftPadding + rightPadding
+        implicitHeight: Math.max(28, implicitContentHeight + topPadding + bottomPadding)
+        Accessible.name: text + (note ? ", " + note : "")
+        Accessible.checked: active
+        background: Rectangle {
+            radius: Theme.spacingS
+            color: Qt.alpha(Theme.surfaceText, choice.down ? 0.24 : choice.active ? 0.15 : choice.hovered ? 0.08 : 0)
+            border.color: choice.visualFocus ? Theme.surfaceText : "transparent"
+        }
+        contentItem: Column {
+            Row {
+                spacing: Theme.spacingXS
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: choice.brand.a > 0
+                    width: 9; height: 9; radius: 2
+                    color: choice.brand
+                }
+                Label {
+                    text: choice.text
+                    font.weight: choice.active ? Font.Bold : Font.Medium
+                    color: Theme.surfaceText
+                }
+            }
+            Label { visible: !!text; text: choice.note }
+        }
+    }
 
     ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: Theme.spacingM
+        id: content
+        x: Theme.spacingM
+        y: Theme.spacingM
+        width: parent.width - 2 * Theme.spacingM
         spacing: Theme.spacingS
         RowLayout {
             Layout.fillWidth: true
-            StyledText {
-                text: "Tokens · 30 days"
+            spacing: Theme.spacingM
+            Choice { text: "Tokens"; active: !graph.quota; onClicked: graph.quota = false }
+            Choice { text: "7-day quota used"; active: graph.quota; onClicked: graph.quota = true }
+            Item { Layout.fillWidth: true }
+            Label {
+                visible: !!text
+                text: graph.notice
+                color: !graph.quota && graph.partialHistory ? Theme.warning : Theme.surfaceVariantText
+            }
+            Label {
+                visible: graph.days.length > 0 && (graph.quota || graph.total > 0)
+                text: graph.quota ? "Account-wide · last sample per day" : Usage.compact(graph.total) + " tokens in 30 days"
                 color: Theme.surfaceText
                 font.pixelSize: Theme.fontSizeMedium
                 font.weight: Font.DemiBold
             }
-            Item { Layout.fillWidth: true }
-            StyledText {
-                text: graph.status
-                color: Theme.surfaceVariantText
-                font.pixelSize: Theme.fontSizeSmall
-            }
-            StyledText {
-                visible: graph.peak > 0
-                text: Usage.compact(graph.totals.reduce((a, b) => a + b, 0)) + " total"
-                color: Theme.surfaceText
-                font.pixelSize: Theme.fontSizeMedium
+            Choice {
+                visible: !graph.quota && graph.days.length > 0
+                text: graph.includeCache ? "Cache included" : "Input + output only"
+                active: graph.includeCache
+                onClicked: graph.includeCache = !graph.includeCache
             }
         }
-        Canvas {
+        Item {
             id: plot
+            visible: graph.days.length > 0
             Layout.fillWidth: true
-            Layout.fillHeight: true
-            visible: graph.peak > 0
-            onWidthChanged: requestPaint()
-            onHeightChanged: requestPaint()
-            onPaint: {
-                const ctx = getContext("2d");
-                ctx.clearRect(0, 0, width, height);
-                if (!graph.peak) return;
-                const days = graph.days;
-                const x = i => 1 + i * (width - 2) / (days.length - 1);
-                const y = value => height - 1 - value / graph.peak * (height - 5);
-                let lower = days.map(() => 0);
-                for (let s = graph.series.length - 1; s >= 0; s--) {
-                    const provider = graph.series[s];
-                    const upper = days.map((day, i) => lower[i] + (day[provider.key] ?? 0));
-                    ctx.beginPath();
-                    ctx.moveTo(x(0), y(upper[0]));
-                    for (let i = 1; i < days.length; i++) {
-                        const mid = (x(i - 1) + x(i)) / 2;
-                        ctx.bezierCurveTo(mid, y(upper[i - 1]), mid, y(upper[i]), x(i), y(upper[i]));
-                    }
-                    ctx.lineTo(x(days.length - 1), y(lower[days.length - 1]));
-                    for (let i = days.length - 2; i >= 0; i--) {
-                        const mid = (x(i + 1) + x(i)) / 2;
-                        ctx.bezierCurveTo(mid, y(lower[i + 1]), mid, y(lower[i]), x(i), y(lower[i]));
-                    }
-                    ctx.closePath();
-                    ctx.fillStyle = provider.color;
-                    ctx.fill();
-                    lower = upper;
+            implicitHeight: graph.quota ? 88 : 108
+            activeFocusOnTab: true
+            function indexAt(x) {
+                return Math.min(graph.days.length - 1, Math.floor(x / width * graph.days.length));
+            }
+            Keys.onLeftPressed: graph.selected = Math.max(0, graph.focusIndex - 1)
+            Keys.onRightPressed: graph.selected = Math.min(graph.days.length - 1, graph.focusIndex + 1)
+            Keys.onEscapePressed: graph.selected = -1
+            HoverHandler { id: pointer }
+            TapHandler {
+                onTapped: (eventPoint, button) => {
+                    const index = plot.indexAt(eventPoint.position.x);
+                    graph.selected = graph.selected === index ? -1 : index;
                 }
             }
-            Rectangle {
-                visible: graph.hovered >= 0
-                x: 1 + graph.hovered * (plot.width - 2) / (graph.days.length - 1)
-                width: 1; height: parent.height
-                color: Qt.alpha(Theme.surfaceText, 0.6)
-            }
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                acceptedButtons: Qt.NoButton
-                onPositionChanged: mouse => graph.hovered = Math.round(mouse.x / width * (graph.days.length - 1))
-                onExited: graph.hovered = -1
+            Repeater {
+                model: graph.days
+                delegate: Rectangle {
+                    id: slot
+                    required property int index
+                    required property var modelData
+                    readonly property real barWidth: width - 4
+                    x: index * width
+                    width: plot.width / graph.days.length
+                    height: plot.height
+                    color: graph.focusIndex === index ? Qt.alpha(Theme.surfaceText, 0.12) : "transparent"
+                    border.color: plot.activeFocus && graph.focusIndex === index ? Theme.surfaceText : "transparent"
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        x: 2; width: slot.barWidth; height: 1
+                        color: Qt.alpha(Theme.surfaceText, 0.22)
+                    }
+                    Column {
+                        visible: !graph.quota
+                        anchors.bottom: parent.bottom
+                        x: 2
+                        Repeater {
+                            model: graph.quota ? [] : graph.series
+                            delegate: Rectangle {
+                                required property var modelData
+                                width: slot.barWidth
+                                height: graph.peak ? (graph.tokens[slot.index]?.subscriptions.get(modelData.key) ?? 0) * plot.height / graph.peak : 0
+                                color: modelData.color
+                            }
+                        }
+                    }
+                    Repeater {
+                        model: graph.quota ? graph.series : []
+                        delegate: Rectangle {
+                            required property int index
+                            required property var modelData
+                            readonly property var sample: slot.modelData.quotas.find(q => q.provider === modelData.key)
+                            y: slot.height - height
+                            x: 2 + index * (width + 1)
+                            width: (slot.barWidth - 1) / 2
+                            height: sample ? Math.max(1, sample.used * plot.height / 100) : 0
+                            color: modelData.color
+                        }
+                    }
+                }
             }
         }
         RowLayout {
-            visible: graph.peak > 0
+            visible: graph.days.length > 0
             Layout.fillWidth: true
-            spacing: Theme.spacingM
-            Column {
-                StyledText {
-                    text: graph.hovered < 0 ? "Today" : (graph.focusDay?.date ?? "")
-                    font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.surfaceVariantText
+            Label { text: graph.days[0]?.date ?? "" }
+            Item { Layout.fillWidth: true }
+            Label {
+                text: {
+                    if (!graph.day || graph.quota) return graph.day?.date ?? "";
+                    const total = graph.detail?.total ?? 0;
+                    return graph.day.date + "   " + (!total && graph.partial ? "Incomplete data" : Usage.compact(total) + " tokens");
                 }
-                StyledText {
-                    text: Usage.compact(graph.totals[graph.focusIndex] ?? 0)
-                    font.pixelSize: Theme.fontSizeLarge
-                    font.weight: Font.Bold
-                    color: Theme.surfaceText
-                }
+                font.pixelSize: Theme.fontSizeMedium
+                font.weight: Font.DemiBold
+                color: Theme.surfaceText
             }
             Item { Layout.fillWidth: true }
+            Label { text: "Today" }
+        }
+        Flow {
+            visible: graph.days.length > 0 && !graph.quota
+            Layout.fillWidth: true
+            spacing: Theme.spacingXS
+            Choice { text: "All subscriptions"; active: !graph.subscription; onClicked: graph.subscription = "" }
             Repeater {
-                model: graph.series
+                model: graph.subscriptions
+                delegate: Choice {
+                    required property var modelData
+                    brand: modelData.color
+                    active: graph.subscription === modelData.key
+                    text: modelData.name + "  " + graph.amount(graph.detail?.subscriptions.get(modelData.key), graph.partial)
+                    onClicked: graph.subscription = modelData.key
+                }
+            }
+        }
+        Flow {
+            visible: graph.days.length > 0 && !graph.quota
+            Layout.fillWidth: true
+            spacing: Theme.spacingXS
+            Choice {
+                text: "All computers"
+                note: "Last sync"
+                active: !graph.computer
+                onClicked: graph.computer = ""
+            }
+            Repeater {
+                model: graph.hosts
+                delegate: Choice {
+                    required property var modelData
+                    active: graph.computer === modelData.name
+                    text: modelData.name + "  " + graph.amount(graph.detail?.computers.get(modelData.name), graph.incomplete(modelData, graph.day))
+                    note: modelData.updated === null ? "Never synced" : Qt.formatDateTime(new Date(modelData.updated * 1000), "MMM d, HH:mm")
+                    onClicked: graph.computer = modelData.name
+                }
+            }
+        }
+        Label {
+            Layout.fillWidth: true
+            visible: !graph.quota && !!text
+            wrapMode: Text.Wrap
+            text: graph.scope.filter(h => h.missing.length).map(h => h.name + ": " + h.missing.join(", ") + " unavailable").join("   ")
+            color: Theme.warning
+        }
+        RowLayout {
+            visible: graph.days.length > 0 && graph.quota
+            Layout.alignment: Qt.AlignHCenter
+            spacing: Theme.spacingM
+            Repeater {
+                model: graph.quota ? graph.series : []
                 delegate: RowLayout {
                     id: entry
                     required property var modelData
+                    readonly property var sample: graph.day?.quotas.find(q => q.provider === modelData.key)
                     spacing: Theme.spacingXS
-                    Rectangle { implicitWidth: 8; implicitHeight: 8; radius: 4; color: entry.modelData.color }
-                    StyledText {
-                        text: entry.modelData.name
-                        color: Theme.surfaceVariantText
-                        font.pixelSize: Theme.fontSizeSmall
-                    }
-                    StyledText {
-                        text: Usage.compact(graph.focusDay?.[entry.modelData.key] ?? 0)
+                    Rectangle { implicitWidth: 9; implicitHeight: 9; radius: 2; color: entry.modelData.color }
+                    Label {
+                        text: entry.modelData.name + "  " + (entry.sample ? graph.points(entry.sample.used) + "% used" : "No sample")
                         color: Theme.surfaceText
                         font.weight: Font.DemiBold
-                        font.pixelSize: Theme.fontSizeSmall
+                    }
+                    Label {
+                        visible: entry.sample?.unattributed != null
+                        text: visible ? "Unattributed: +" + graph.points(entry.sample.unattributed) + " pts" : ""
                     }
                 }
             }

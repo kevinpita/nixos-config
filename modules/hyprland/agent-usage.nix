@@ -25,8 +25,7 @@
         exec ${python} -I ${src}/agy_usage.py ${lib.getExe agy}
       '';
       tokenHistory = pkgs.writeShellScript "agent-usage-history" ''
-        exec ${python} -I ${src}/token_history.py \
-          ${lib.getExe' config.programs.omp.package "omp"} ${lib.getExe pkgs.ccusage}
+        exec ${lib.getExe pkgs.curl} -q --noproxy '*' --fail --silent --max-time 5 ${lib.escapeShellArg config.aiHistory.url}
       '';
     in
     {

@@ -1,0 +1,92 @@
+{
+  "uid": "ai-usage",
+  "title": "AI usage",
+  "description": "Daily token counts from each computer and account-wide quota samples from the broker. Days follow the computers' local calendar.",
+  "tags": ["nixos", "omp"],
+  "timezone": "Europe/Madrid",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "refresh": "5m",
+  "time": {"from": "now-29d/d", "to": "now"},
+  "templating": {
+    "list": [
+      {
+        "name": "subscription", "label": "Subscription", "type": "query",
+        "datasource": {"type": "frser-sqlite-datasource", "uid": "ai-history"},
+        "query": "SELECT provider FROM usage UNION SELECT provider FROM weekly ORDER BY 1",
+        "refresh": 1, "multi": true, "includeAll": true, "options": [],
+        "current": {"text": "All", "value": "$__all"}
+      },
+      {
+        "name": "computer", "label": "Computer", "type": "query",
+        "datasource": {"type": "frser-sqlite-datasource", "uid": "ai-history"},
+        "query": "SELECT name FROM hosts ORDER BY name",
+        "refresh": 1, "multi": true, "includeAll": true, "options": [],
+        "current": {"text": "All", "value": "$__all"}
+      },
+      {
+        "name": "count", "label": "Daily totals", "type": "custom", "query": "All tokens,Input and output only",
+        "current": {"text": "All tokens", "value": "All tokens"},
+        "options": [{"text": "All tokens", "value": "All tokens", "selected": true}, {"text": "Input and output only", "value": "Input and output only", "selected": false}]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1, "title": "Daily tokens by subscription", "type": "barchart",
+      "description": "One bar per calendar day. A gap means no recorded tokens. Check when each computer last synced.",
+      "datasource": {"type": "frser-sqlite-datasource", "uid": "ai-history"},
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 9},
+      "targets": [{"refId": "A", "queryType": "table", "timeColumns": [], "rawQueryText": "WITH RECURSIVE days(day) AS (SELECT date($__from/1000,'unixepoch','localtime') UNION ALL SELECT date(day,'+1 day') FROM days WHERE day < date($__to/1000,'unixepoch','localtime')), subscriptions AS (SELECT DISTINCT provider FROM usage WHERE provider IN (${subscription:sqlstring})) SELECT day AS Day, s.provider AS Subscription, coalesce(sum(input + output + CASE WHEN ${count:sqlstring} = 'All tokens' THEN cache_read + cache_write + unclassified ELSE 0 END), 0) AS Tokens FROM days CROSS JOIN subscriptions s LEFT JOIN usage u ON u.date = day AND u.provider = s.provider AND u.host IN (${computer:sqlstring}) GROUP BY day, s.provider ORDER BY day, s.provider"}],
+      "transformations": [{"id": "groupingToMatrix", "options": {"rowField": "Day", "columnField": "Subscription", "valueField": "Tokens"}}],
+      "fieldConfig": {"defaults": {"unit": "short", "min": 0, "color": {"mode": "palette-classic"}}, "overrides": [
+        {"matcher": {"id": "byName", "options": "claude"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "#d97757"}}]},
+        {"matcher": {"id": "byName", "options": "codex"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "green"}}]},
+        {"matcher": {"id": "byName", "options": "antigravity"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "#3186ff"}}]}
+      ]},
+      "options": {"orientation": "vertical", "stacking": "normal", "showValue": "never", "xTickLabelRotation": 45, "xTickLabelSpacing": 100, "tooltip": {"mode": "multi", "sort": "desc"}, "legend": {"showLegend": true, "placement": "bottom", "displayMode": "list", "calcs": ["sum"]}}
+    },
+    {
+      "id": 2, "title": "Tokens by computer", "type": "table",
+      "datasource": {"type": "frser-sqlite-datasource", "uid": "ai-history"},
+      "gridPos": {"x": 0, "y": 9, "w": 16, "h": 8},
+      "targets": [{"refId": "A", "queryType": "table", "timeColumns": [], "rawQueryText": "SELECT provider AS Subscription, host AS Computer, sum(input + output + cache_read + cache_write + unclassified) AS Total, sum(input) AS Input, sum(output) AS Output, sum(cache_read) AS [Cache read], sum(cache_write) AS [Cache write], sum(unclassified) AS Other FROM usage WHERE date BETWEEN date($__from/1000,'unixepoch','localtime') AND date($__to/1000,'unixepoch','localtime') AND provider IN (${subscription:sqlstring}) AND host IN (${computer:sqlstring}) GROUP BY provider, host ORDER BY provider, Total DESC"}],
+      "fieldConfig": {"defaults": {"unit": "short", "custom": {"minWidth": 85}}, "overrides": []},
+      "options": {"showHeader": true}
+    },
+    {
+      "id": 3, "title": "Last sync", "type": "table",
+      "description": "Computers appear after their first upload. If a source fails, its previous counts remain in the history.",
+      "datasource": {"type": "frser-sqlite-datasource", "uid": "ai-history"},
+      "gridPos": {"x": 16, "y": 9, "w": 8, "h": 8},
+      "targets": [{"refId": "A", "queryType": "table", "timeColumns": ["Updated"], "rawQueryText": "SELECT name AS Computer, updated AS Updated, (SELECT group_concat(value, ', ') FROM json_each(missing)) AS [Unavailable sources] FROM hosts WHERE name IN (${computer:sqlstring}) ORDER BY updated DESC"}],
+      "fieldConfig": {"defaults": {"noValue": "—", "custom": {"minWidth": 105}}, "overrides": [{"matcher": {"id": "byName", "options": "Updated"}, "properties": [{"id": "unit", "value": "dateTimeFromNow"}]}]},
+      "options": {"showHeader": true}
+    },
+    {
+      "id": 4, "title": "Weekly quota used", "type": "timeseries",
+      "description": "Last sample per day for the whole account. The computer filter does not apply.",
+      "datasource": {"type": "frser-sqlite-datasource", "uid": "ai-history"},
+      "gridPos": {"x": 0, "y": 17, "w": 12, "h": 8},
+      "targets": [{"refId": "A", "queryType": "time series", "timeColumns": ["time"], "rawQueryText": "SELECT fetched/1000 AS time, provider, used FROM weekly WHERE date BETWEEN date($__from/1000,'unixepoch','localtime') AND date($__to/1000,'unixepoch','localtime') AND provider IN (${subscription:sqlstring}) ORDER BY fetched"}],
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100, "displayName": "${__field.labels.provider}", "custom": {"showPoints": "always", "lineInterpolation": "stepAfter"}}, "overrides": []}
+    },
+    {
+      "id": 5, "title": "Quota increases without a known computer", "type": "table",
+      "description": "Percentage points without matching broker activity on a known computer. They may include advisors, background tasks or web and mobile use. These are not token estimates.",
+      "datasource": {"type": "frser-sqlite-datasource", "uid": "ai-history"},
+      "gridPos": {"x": 12, "y": 17, "w": 12, "h": 8},
+      "targets": [{"refId": "A", "queryType": "table", "timeColumns": [], "rawQueryText": "SELECT date AS Day, provider AS Subscription, unattributed AS [Percentage points] FROM weekly WHERE date BETWEEN date($__from/1000,'unixepoch','localtime') AND date($__to/1000,'unixepoch','localtime') AND provider IN (${subscription:sqlstring}) AND unattributed > 0 ORDER BY date DESC, provider"}],
+      "options": {"showHeader": true}
+    },
+    {
+      "id": 6, "title": "Tokens by client and model", "type": "table",
+      "datasource": {"type": "frser-sqlite-datasource", "uid": "ai-history"},
+      "gridPos": {"x": 0, "y": 25, "w": 24, "h": 8},
+      "targets": [{"refId": "A", "queryType": "table", "timeColumns": [], "rawQueryText": "SELECT provider AS Subscription, host AS Computer, source AS Client, model AS Model, sum(input + output + cache_read + cache_write + unclassified) AS Total, sum(input + output) AS [Input + output], sum(cache_read + cache_write) AS Cache, sum(unclassified) AS Other FROM usage WHERE date BETWEEN date($__from/1000,'unixepoch','localtime') AND date($__to/1000,'unixepoch','localtime') AND provider IN (${subscription:sqlstring}) AND host IN (${computer:sqlstring}) GROUP BY provider, host, source, model ORDER BY Total DESC"}],
+      "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+      "options": {"showHeader": true}
+    }
+  ]
+}

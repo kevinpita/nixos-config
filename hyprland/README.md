@@ -39,7 +39,11 @@ Keep shared preferences in Git. Store per-user history and frequently changing r
 
 The **AI usage** widget adapts [Gimeno's Quickshell panel](https://github.com/GodGMN/arch-rice-dotfiles/tree/main/home/.config/quickshell) to DMS. The bar shows the weekly quota left for Claude and Codex. If a weekly percentage is missing, it shows the lowest available percentage. Open the panel for each account and Antigravity model group. The outer ring shows the week and the inner ring shows five hours. A single limit uses the outer ring. The red mark shows how much quota would remain at an even pace, measured at midnight for the week and now for five hours.
 
-OMP and the official Antigravity CLI supply quotas and reset times. The widget shows saved resets but cannot apply them or switch accounts. The 30-day chart counts tokens on this machine from OMP statistics and offline Antigravity reports from `ccusage`. Hover over a day for its breakdown. No Hyperion server is required.
+OMP and the official Antigravity CLI supply quotas and reset times. The widget shows saved resets but cannot apply them or switch accounts.
+
+The 30-day chart reads [private AI history](../omp/README.md#private-ai-history) across computers. Each bar covers one calendar day. Select a subscription or computer to filter the chart. Hover over a day for the breakdown or select it to keep it in view. Switch from **Cache included** to **Input + output only** to exclude cache reads, cache writes, and tokens without a reported category.
+
+**7-day quota used** shows the last weekly quota sample for each day, not the tokens used that day. Unattributed points are quota increases without an identified computer in the broker records. These can include OMP advisors and background tasks.
 
 ## Usage log
 

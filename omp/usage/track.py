@@ -123,6 +123,9 @@ def snapshots(payload, now):
                 "window": limit["id"], "label": label, "used": fraction * 100,
                 "reset": reset if number(reset) else None, "fetched": fetched,
                 "meter": quota_meter(provider, limit, split_fable_tiers) if accounts[provider] == 1 else None,
+                "weekly": limit["id"] == "anthropic:7d" or (
+                    limit["id"] in ("openai-codex:primary", "openai-codex:secondary") and window.get("id") == "7d"
+                ),
             }
 
 
@@ -189,7 +192,25 @@ def collect(payload, rows, previous, now):
             if same_meter:
                 quota["change"] = compare(before, quota)
         quotas.append(quota)
-    return {"collected": now, "quotas": quotas}
+    # Keep daily samples locally so a failed upload cannot lose a quota change.
+    weekly = {(row["date"], row["provider"]): row for row in previous.get("weekly", [])}
+    for quota in quotas:
+        if not quota["weekly"] or not quota["meter"]:
+            continue
+        day = datetime.fromtimestamp(quota["fetched"] / 1000).date().isoformat()
+        provider = "claude" if quota["provider"] == "anthropic" else "codex"
+        last = weekly.get((day, provider))
+        if last and last["fetched"] >= quota["fetched"]:
+            continue
+        unmatched = last["unattributed"] if last else None
+        change = quota["change"]
+        if change and change["recorded_activity"] in ("unattributed", "unknown_host"):
+            unmatched = round((unmatched or 0) + change["points"], 6)
+        weekly[day, provider] = {
+            "date": day, "provider": provider, "fetched": quota["fetched"],
+            "used": round(quota["used"], 6), "unattributed": unmatched,
+        }
+    return {"collected": now, "quotas": quotas, "weekly": list(weekly.values())}
 
 
 def escape_label(value):

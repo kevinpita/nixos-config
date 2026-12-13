@@ -58,6 +58,25 @@ function resetIn(window, now) {
     return days + "d" + (hours % 24 && days < 10 ? hours % 24 + "h" : "");
 }
 
+function tokenDay(day, provider, computer, includeCache) {
+    // Each filter shows the day's subtotals under the other filter.
+    const subscriptions = new Map();
+    const computers = new Map();
+    let total = 0;
+    for (const row of day.usage) {
+        const tokens = row.input + row.output + (includeCache ? row.cache_read + row.cache_write + (row.unclassified ?? 0) : 0);
+        const matchesHost = !computer || row.host === computer;
+        const matchesProvider = !provider || row.provider === provider;
+        if (matchesHost)
+            subscriptions.set(row.provider, (subscriptions.get(row.provider) ?? 0) + tokens);
+        if (matchesProvider)
+            computers.set(row.host, (computers.get(row.host) ?? 0) + tokens);
+        if (matchesHost && matchesProvider)
+            total += tokens;
+    }
+    return {subscriptions, computers, total};
+}
+
 function compact(value) {
     if (value >= 1e9) return (value / 1e9).toFixed(1).replace(/\.0$/, "") + "B";
     if (value >= 1e6) return (value / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
