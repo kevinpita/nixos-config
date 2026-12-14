@@ -58,9 +58,17 @@
         };
       };
 
-      home-manager.users.${username}.xdg.userDirs = datosDirs // {
-        # Home Manager cannot create folders on the disk, and must not fail when it is absent.
-        createDirectories = lib.mkForce false;
+      home-manager.users.${username} = {
+        xdg.userDirs = datosDirs // {
+          # Home Manager cannot create folders on the disk, and must not fail when it is absent.
+          createDirectories = lib.mkForce false;
+        };
+
+        # Some applications use paths under $HOME instead of the XDG user directories.
+        systemd.user.tmpfiles.rules = [
+          "L %h/Downloads - - - - ${datosDirs.download}"
+          "L %h/Music - - - - ${datosDirs.music}"
+        ];
       };
 
       hardware.bluetooth.enable = true;
