@@ -18,7 +18,33 @@ PluginComponent {
         { key: "codex", name: "Codex", color: Theme.surfaceText },
         { key: "antigravity", name: "Antigravity", color: "#3186ff" }
     ]
-    readonly property var barPlans: providers.slice(0, 2).map(provider => {
+    readonly property var ompProviders: providers.slice(0, 2)
+    readonly property var agyProviders: [
+        { key: "gemini", name: "Gemini", color: providers[2].color, group: "Gemini models" },
+        { key: "antigravity-claude", name: "Claude / GPT · AG", color: providers[0].color, group: "Claude / GPT models" }
+    ]
+    readonly property var barOptions: ompProviders.concat(agyProviders).map(p => ({ value: p.key, label: p.name }))
+    property var barKeys: ompProviders.map(p => p.key)
+
+    function loadBarKeys() {
+        if (!pluginService || !pluginId)
+            return;
+        const saved = pluginService.loadPluginState(pluginId, "barKeys", []);
+        const keys = barOptions.filter(p => Array.isArray(saved) && saved.includes(p.value)).map(p => p.value);
+        barKeys = keys.length ? keys : ompProviders.map(p => p.key);
+    }
+
+    onPluginIdChanged: loadBarKeys()
+    onPluginServiceChanged: loadBarKeys()
+    Connections {
+        target: root.pluginService
+        function onPluginStateChanged(id) {
+            if (id === root.pluginId)
+                root.loadBarKeys();
+        }
+    }
+
+    readonly property var ompPlans: ompProviders.map(provider => {
         const data = ompReader.snapshot[provider.key === "codex" ? "chatgpt" : "claude"];
         const plans = (data?.groups ?? []).map(Usage.plan);
         // An account can have saved resets but no active quota window.
@@ -34,29 +60,41 @@ PluginComponent {
         }
         return Object.assign({}, provider, { plans, left: Usage.barPercent(plans) });
     })
+    readonly property var agyPlans: agyProviders.map(provider => {
+        const groups = agyReader.snapshot.antigravity?.groups ?? [];
+        const plans = groups.filter(group => group.label === provider.group).map(Usage.plan);
+        return Object.assign({}, provider, { plans, left: Usage.barPercent(plans) });
+    })
+    readonly property var barPlans: ompPlans.concat(agyPlans).filter(p => barKeys.includes(p.key))
     readonly property var tiles: {
         const result = [];
-        for (const provider of barPlans) {
+        for (const provider of ompPlans) {
             for (const plan of provider.plans.length ? provider.plans : [null]) {
                 const name = provider.name + (plan?.label ? " · " + plan.label : "");
                 result.push({ name, icon: provider.key, color: provider.color, plan, loading: ompReader.running });
             }
         }
-        const groups = agyReader.snapshot.antigravity?.groups ?? [];
-        if (!groups.length)
-            result.push(Object.assign({}, providers[2], { icon: "gemini", plan: null, loading: agyReader.running }));
-        for (const group of groups) {
-            const gemini = group.label === "Gemini models";
-            result.push({ name: gemini ? "Gemini" : "Claude / GPT · AG", icon: gemini ? "gemini" : "antigravity-claude",
-                color: gemini ? providers[2].color : providers[0].color, plan: Usage.plan(group) });
+        for (const provider of agyPlans) {
+            for (const plan of provider.plans)
+                result.push({ name: provider.name, icon: provider.key, color: provider.color, plan });
         }
+        if (!agyPlans.some(p => p.plans.length))
+            result.push(Object.assign({}, providers[2], { icon: "gemini", plan: null, loading: agyReader.running }));
         return result;
     }
 
     function refresh(force) {
-        ompReader.refresh(force);
-        agyReader.refresh(force);
-        historyReader.refresh(force);
+        if (force || interactionActive || ompProviders.some(p => barKeys.includes(p.key)))
+            ompReader.refresh(force);
+        if (force || interactionActive || agyProviders.some(p => barKeys.includes(p.key)))
+            agyReader.refresh(force);
+        if (force || interactionActive)
+            historyReader.refresh(force);
+    }
+
+    onBarKeysChanged: {
+        if (surfaceLive)
+            refresh(false);
     }
 
     onInteractionActiveChanged: {
@@ -69,12 +107,7 @@ PluginComponent {
         repeat: true
         triggeredOnStart: true
         running: root.surfaceLive || root.interactionActive
-        onTriggered: {
-            if (root.interactionActive)
-                root.refresh(false);
-            else
-                ompReader.refresh(false);
-        }
+        onTriggered: root.refresh(false)
     }
 
     component Reader: Process {
@@ -216,6 +249,27 @@ PluginComponent {
                     id: content
                     width: parent.width
                     spacing: Theme.spacingM
+                    RowLayout {
+                        width: parent.width
+                        spacing: Theme.spacingM
+                        StyledText {
+                            text: "Show in bar"
+                            font.pixelSize: Theme.fontSizeMedium
+                            color: Theme.surfaceText
+                        }
+                        DFilterChips {
+                            Layout.fillWidth: true
+                            multiSelect: true
+                            model: root.barOptions
+                            selectedValues: root.barKeys
+                            onSelectionToggled: (index, selected) => {
+                                const key = model[index].value;
+                                const keys = selected ? root.barKeys.concat(key) : root.barKeys.filter(k => k !== key);
+                                if (keys.length)
+                                    root.pluginService.savePluginState(root.pluginId, "barKeys", keys);
+                            }
+                        }
+                    }
                     GridLayout {
                         width: parent.width
                         columns: Math.max(1, Math.min(root.tiles.length, Math.floor((width + columnSpacing) / 196)))

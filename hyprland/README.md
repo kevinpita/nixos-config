@@ -37,7 +37,9 @@ Keep shared preferences in Git. Store per-user history and frequently changing r
 
 ## AI usage
 
-The **AI usage** widget adapts [Gimeno's Quickshell panel](https://github.com/GodGMN/arch-rice-dotfiles/tree/main/home/.config/quickshell) to DMS. The bar shows the weekly quota left for Claude and Codex. If a weekly percentage is missing, it shows the lowest available percentage. Open the panel for each account and Antigravity model group. The outer ring shows the week and the inner ring shows five hours. A single limit uses the outer ring. The red mark shows how much quota would remain at an even pace, measured at midnight for the week and now for five hours.
+The **AI usage** widget adapts [Gimeno's Quickshell panel](https://github.com/GodGMN/arch-rice-dotfiles/tree/main/home/.config/quickshell) to DMS. Open the panel and use **Show in bar** to select Claude, Codex, or either Antigravity model group. Keep at least one quota selected. DMS saves the selection locally. The bar shows the weekly quota left. If a weekly percentage is missing, it shows the lowest available percentage.
+
+The panel always shows all available accounts and model groups. The outer ring shows the week and the inner ring shows five hours. A single limit uses the outer ring. The red mark shows how much quota would remain at an even pace, measured at midnight for the week and now for five hours.
 
 OMP and the official Antigravity CLI supply quotas and reset times. The widget shows saved resets but cannot apply them or switch accounts.
 
