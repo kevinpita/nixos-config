@@ -354,7 +354,19 @@
           "commandInputTemplate": "{basePrompt}"
         },
         "resolveConflicts": {
-          "commandInputTemplate": "{basePrompt}"
+          "agentId": "antigravity",
+          "commandInputTemplate": "{basePrompt}",
+          "launchPreferences": {
+            "agentId": "antigravity",
+            "modelSelection": {
+              "base": "default",
+              "model": {
+                "agentId": "antigravity",
+                "value": "gemini-4-neon"
+              }
+            }
+          },
+          "surface": "chat"
         }
       },
       "agentId": null,
