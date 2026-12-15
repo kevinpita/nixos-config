@@ -84,6 +84,7 @@ pin plannotator omp/plannotator/package.json 's/.*"@plannotator\/pi-extension": 
   newest_npm @plannotator/pi-extension
 pin openmono-nerd packages/openmono-nerd/package.nix "$version" newest_tag anomalyco/openmono v
 pin atuin packages/atuin/package.nix "$version" newest_tag atuinsh/atuin v
+pin claude-code modules/dev/ai/claude.nix "$version" newest_npm @anthropic-ai/claude-code
 
 printf '%s' "$rows" | column -t -s $'\t'
 exit "$failed"

@@ -8,9 +8,19 @@
     }:
     let
       repo = config.programs.nh.flake;
+      # Keep /eval-builder available until nixpkgs reaches 2.1.347.
+      claudeCode = pkgs.claude-code.override {
+        manifest = {
+          version = "2.1.347";
+          platforms.linux-x64 = {
+            binary = "claude.zst";
+            checksum = "48a3a2dc5d2e38468a07bbde2590b043c185aa99a8168c808eb84373208d533e";
+          };
+        };
+      };
     in
     {
-      environment.systemPackages = [ pkgs.claude-code ];
+      environment.systemPackages = [ claudeCode ];
 
       home-manager.users.${username} =
         { config, lib, ... }:
