@@ -170,11 +170,11 @@
     "codex-cli-nix": {
       "flake": false,
       "locked": {
-        "lastModified": 1797113430,
-        "narHash": "sha256-4A4gYoQ28LCG5UmQxbjg780Qn0cQNBSVyQv/A4ndows=",
+        "lastModified": 1797376213,
+        "narHash": "sha256-ebx5D3fh2yAXVz+vC3xbCO7Tdz5TTqs6G95emMCSVjg=",
         "owner": "sadjow",
         "repo": "codex-cli-nix",
-        "rev": "2aadf8ecacf5d60864ecb51301eb860927db2158",
+        "rev": "549059e42d821877dbb3df27a09c81cdf2d2bf58",
         "type": "github"
       },
       "original": {
@@ -734,11 +734,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797319809,
-        "narHash": "sha256-T/W6s4fheYYbXMl5tEBDze285vLfC+EenwV7xyW8bRU=",
+        "lastModified": 1797372053,
+        "narHash": "sha256-SnH10KmTFiuQ/Tih/PLlodIQgxmX3IPPQ4m3S61WWPA=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "e2161c597c8ffcb518c28dd47bbd16db28a7cc9c",
+        "rev": "14c7e02fed7854dc7b5deb2c146e0baa529cbc77",
         "type": "github"
       },
       "original": {
@@ -770,11 +770,11 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1797366435,
-        "narHash": "sha256-hMkpqvVEb7PNmfM/0YZi8Sxdt9lt0aq3GU3M/0IGhMw=",
+        "lastModified": 1797373923,
+        "narHash": "sha256-/P96RTTCEVZ2eRYmb+0UM/KTyIss07ck1tu1SDWZ9TY=",
         "owner": "pbakaus",
         "repo": "impeccable",
-        "rev": "b055b78f05d6f4afe79d9f6e15ea41e8e9646a46",
+        "rev": "1139187a15c7177f082f1f9ab3f0ca08affa8773",
         "type": "github"
       },
       "original": {
