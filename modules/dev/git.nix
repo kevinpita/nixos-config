@@ -14,7 +14,10 @@
       home-manager.users.${username} = {
         programs.gh = {
           enable = true;
-          extensions = [ pkgs.gh-stack ];
+          extensions = [
+            pkgs.gh-pr-artifact
+            pkgs.gh-stack
+          ];
         };
 
         home.packages = with pkgs; [

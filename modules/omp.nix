@@ -293,13 +293,14 @@ in
             --run ${lib.escapeShellArg ompPlugins}
         '';
       };
-      # forklab ships its skill in its package.
+      prArtifactSkill = "${pkgs.gh-pr-artifact}/share/skills/gh-pr-artifact/gh-pr-artifact";
       withPackagedSkills =
         skills:
         pkgs.runCommand "agent-skills" { } ''
           mkdir "$out"
           ln -s ${skills}/* \
             ${pkgs.forklab}/share/forklab/.agents/skills/forklab \
+            ${prArtifactSkill} \
             "$out"/
         '';
       # impeccable's launcher runs the engine at scripts/bin/<os>-<arch>/ when
@@ -574,6 +575,7 @@ in
 
           home.file = {
             ".claude/CLAUDE.md".text = sharedInstructions;
+            ".claude/skills/gh-pr-artifact".source = prArtifactSkill;
             ".codex/AGENTS.md".text = sharedInstructions;
             # Codex manages .system alongside these catalogs. Orca installs its
             # own skills in ~/.agents/skills, which Codex also reads.

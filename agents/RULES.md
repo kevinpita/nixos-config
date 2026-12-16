@@ -12,6 +12,14 @@
 - Do not push until the user asks you to.
 - Do not edit PR titles or bodies, and do not post comments, until the user asks you to.
 
+## PR evidence
+
+- When the user asks you to open a GitHub PR or push changes to an existing PR, publish evidence by default after the PR or push succeeds. Use the `gh-pr-artifact` skill. A draft description or a review alone does not authorize publication.
+- Report what you checked, the actual results, and what you could not verify. Show the failure and fix for bugs, examples for backend changes, or measurements before and after performance changes. For UI changes, attach before and after screenshots or a video.
+- Check the report and attachments for secrets, private data, and undisclosed security issues before upload. Publish only what is safe to share with the repository's readers.
+- Use `gh pr-artifact publish` with `--name verification-report` and `--commit` set to the full SHA you verified. Update the same report after each push with fresh evidence for that commit.
+- Read the artifact back and verify the commit, content, and attachments. Tell the user what you published and link to it. If you skipped publication or any part failed, explain why.
+
 ## Kubernetes
 
 - "k" means Kubernetes. In the user's zsh, `k` is an alias for `kubectl`.

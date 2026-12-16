@@ -19,7 +19,7 @@ Harness settings and files that use harness-specific syntax belong in the folder
 | --- | --- | --- | --- |
 | omp | `~/.omp/agent/AGENTS.md` (with `omp/AGENTS.md` appended) | `~/.omp/agent/RULES.md` | `~/.omp/agent/skills` |
 | Antigravity CLI | `~/.gemini/config/AGENTS.md` | the end of `~/.gemini/config/AGENTS.md` | `~/.gemini/config/skills.json` |
-| Claude Code | `~/.claude/CLAUDE.md` | the end of `~/.claude/CLAUDE.md` | not installed |
+| Claude Code | `~/.claude/CLAUDE.md` | the end of `~/.claude/CLAUDE.md` | `~/.claude/skills/gh-pr-artifact` only |
 | Codex | `~/.codex/AGENTS.md` | the end of `~/.codex/AGENTS.md` | `~/.codex/skills/shared` |
 
 omp gives `AGENTS.md` to the main session only. Task subagents get `RULES.md`, so a rule that a subagent must follow belongs there.
@@ -27,7 +27,7 @@ omp gives `AGENTS.md` to the main session only. Task subagents get `RULES.md`, s
 omp, Antigravity CLI, and Codex use the same catalog in [`modules/omp.nix`](../modules/omp.nix). It includes:
 
 - The skills in this directory.
-- The `forklab` skill from its CLI package.
+- The `forklab` and [`gh-pr-artifact`](https://github.com/github/gh-pr-artifact) skills from their CLI packages.
 - The `impeccable` skill from [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) with its pinned engine binary.
 - Selected skills from these repositories:
   - [`felipebasurto/unslop-ui`](https://github.com/felipebasurto/unslop-ui)
@@ -39,7 +39,11 @@ omp, Antigravity CLI, and Codex use the same catalog in [`modules/omp.nix`](../m
   - [`marekkirejczyk/skills`](https://github.com/marekkirejczyk/skills)
   - [`cursor/plugins`](https://github.com/cursor/plugins)
 
-Flake inputs pin the external skills. omp and Antigravity CLI load the pstack plugin. Codex reads its skills from `~/.codex/skills/pstack` and Orca's skills from `~/.agents/skills`.
+Flake inputs pin the remaining external skills. omp and Antigravity CLI load the pstack plugin. Codex reads its skills from `~/.codex/skills/pstack` and Orca's skills from `~/.agents/skills`.
+
+## PR evidence
+
+`RULES.md` tells agents to publish verification reports in the PR's **Artifacts** tab and send you the link. Enable [Pull Request Artifacts](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/adding-artifacts-to-a-pull-request) under **Feature preview** on GitHub.com. The Git module installs the extension. `packages/gh-pr-artifact/package.nix` pins the extension and the skill to the same release.
 
 ## Codex in Orca
 
