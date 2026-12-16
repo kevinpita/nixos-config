@@ -9,7 +9,7 @@
     let
       cfg = config.selfhosted.web;
       grafanaDomain = "grafana.${cfg.domain}";
-      ingressChartVersion = "41.5.0";
+      ingressChartVersion = "43.3.0";
       hostIPv4Addresses = lib.concatMap (
         interface: map (address: address.address) interface.ipv4.addresses
       ) (lib.attrValues config.networking.interfaces);
@@ -122,7 +122,7 @@
           name = "traefik";
           repo = "https://traefik.github.io/charts";
           version = ingressChartVersion;
-          hash = "sha256-MPjbcxggGbJ2QXnX/Ap+/JUFZwIE+Ef/w6d5usquOho=";
+          hash = "sha256-pj7C16sGaKWxtAJx5+nPM/+HOrZ/PzL3CMzxFlz4TvA=";
           targetNamespace = "ingress";
           createNamespace = true;
           extraFieldDefinitions.spec.version = ingressChartVersion;

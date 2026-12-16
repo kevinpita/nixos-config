@@ -9,7 +9,7 @@
   stdenvNoCC,
 }:
 let
-  version = "1.4.287";
+  version = "1.4.312";
   release = "https://github.com/stablyai/orca/releases/download/v${version}";
   meta = {
     homepage = "https://orca.dev";
@@ -22,7 +22,7 @@ let
     pname = "orca-ide";
     src = fetchurl {
       url = "${release}/orca-linux.AppImage";
-      hash = "sha256-IadGa3595wfJx1jFRIYj1cAV/SuH4B6pkQbfrKoEy/k=";
+      hash = "sha256-bd8Kek4vABIxAzkuFyAneirtkv6Uyv46y4261aSej3I=";
     };
   };
   serverBundle = stdenvNoCC.mkDerivation {
@@ -30,7 +30,7 @@ let
     pname = "orca-server-bundle";
     src = fetchurl {
       url = "${release}/orca-server-linux-x64.tar.gz";
-      hash = "sha256-o6AkAQn/TZaLWRbrg64zt7rCkiF5NX5o/P41VrarHhU=";
+      hash = "sha256-JOinz08RGVyHPfb0fLtUAkf8/zQccre13ejnt+uQSpQ=";
     };
     dontBuild = true;
     dontFixup = true;

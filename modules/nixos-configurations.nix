@@ -10,22 +10,11 @@ let
   system = "x86_64-linux";
 
   overlays = [
-    (_final: _prev: {
-      inherit (inputs.kevinpita-nixpkgs.legacyPackages.${system}) helm-tui;
-      inherit (inputs.nixpkgs-pgbot.legacyPackages.${system}) pgbot;
-    })
-
     inputs.claude-desktop-nix.overlays.default
 
     inputs.bast-nix.overlays.default
 
-    inputs.ku-nix.overlays.default
-
-    inputs.lazyrsync-nix.overlays.default
-
     inputs.ink-nix.overlays.default
-
-    inputs.whisp-nix.overlays.default
 
     inputs.forklab.overlays.default
 

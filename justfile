@@ -10,6 +10,6 @@ boot:
 check:
   nix flake check "{{justfile_directory()}}"
 
-# Compare the hand-made version pins with their upstream.
+# Compare manual pins with the locked nixpkgs and upstream.
 pins:
   "{{justfile_directory()}}/scripts/pins.sh"

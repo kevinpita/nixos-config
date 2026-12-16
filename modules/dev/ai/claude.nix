@@ -11,10 +11,10 @@
       # Keep /eval-builder available until nixpkgs reaches 2.1.347.
       claudeCode = pkgs.claude-code.override {
         manifest = {
-          version = "2.1.347";
+          version = "2.1.348";
           platforms.linux-x64 = {
             binary = "claude.zst";
-            checksum = "48a3a2dc5d2e38468a07bbde2590b043c185aa99a8168c808eb84373208d533e";
+            checksum = "c6fed7cb54db2fa631dda18c49fafbbc0bac80aaec97393d909357e9879c03f9";
           };
         };
       };

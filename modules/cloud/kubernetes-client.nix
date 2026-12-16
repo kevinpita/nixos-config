@@ -9,43 +9,20 @@
       ...
     }:
     let
-      helm3 = pkgs.stdenvNoCC.mkDerivation {
+      helm3 = pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
         pname = "kubernetes-helm";
-        version = "3.22.0";
+        version = "3.22.2";
         src = pkgs.fetchurl {
-          url = "https://get.helm.sh/helm-v3.22.0-linux-amd64.tar.gz";
-          hash = "sha256-Hkq0nkKWJs9saVjZFCSLeMlzCAPCdRuHYn4XHcgA57s=";
+          url = "https://get.helm.sh/helm-v${finalAttrs.version}-linux-amd64.tar.gz";
+          hash = "sha256-zrWre6n46XOnnCP+aLWTLb9PlDyy3gZ5qvVOaHlKn/0=";
         };
         installPhase = ''
           install -Dm755 helm $out/bin/helm
         '';
         meta.mainProgram = "helm";
-      };
+      });
       helm = pkgs.wrapHelm helm3 {
         plugins = [ pkgs.kubernetes-helmPlugins.helm-diff ];
-      };
-      fluxcd = pkgs.stdenvNoCC.mkDerivation {
-        pname = "fluxcd";
-        version = "2.10.0";
-        src = pkgs.fetchurl {
-          url = "https://github.com/fluxcd/flux2/releases/download/v2.10.0/flux_2.10.0_linux_amd64.tar.gz";
-          hash = "sha256-II3XASwE/t7tWy0LbmPfOxWxw0o4FSeBFoXAmLyfhlk=";
-        };
-        sourceRoot = ".";
-        nativeBuildInputs = [ pkgs.installShellFiles ];
-        installPhase = ''
-          runHook preInstall
-          install -Dm755 flux $out/bin/flux
-          installShellCompletion --cmd flux \
-            --bash <($out/bin/flux completion bash) \
-            --fish <($out/bin/flux completion fish) \
-            --zsh <($out/bin/flux completion zsh)
-          runHook postInstall
-        '';
-        meta = pkgs.fluxcd.meta // {
-          platforms = [ "x86_64-linux" ];
-          changelog = "https://github.com/fluxcd/flux2/releases/tag/v2.10.0";
-        };
       };
       secretsPath = "${inputs.nixos-secrets}/secrets";
       kubeFiles = lib.filterAttrs (
@@ -68,7 +45,7 @@
       );
 
       environment.systemPackages = [
-        fluxcd
+        pkgs.fluxcd
         pkgs.helm-tui
         pkgs.k9s
         pkgs.ku

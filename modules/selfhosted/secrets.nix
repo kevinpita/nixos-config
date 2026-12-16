@@ -12,7 +12,7 @@ in
     }:
     let
       domain = "bao.${config.selfhosted.web.domain}";
-      chartVersion = "2.10.0";
+      chartVersion = "2.15.0";
       tokenLogFilter = ''
         format filter {
           wrap json
@@ -88,7 +88,7 @@ in
         name = "external-secrets";
         repo = "https://charts.external-secrets.io";
         version = chartVersion;
-        hash = "sha256-uW6Uj/82dGOLXT+eQ4hvN5bgRznEtBJ5Ka7S3ax9FBg=";
+        hash = "sha256-7ZTUHMZ+OS6kXjcDRetJGw/cITh/Gqrvz44ubIUInh0=";
         targetNamespace = "external-secrets";
         createNamespace = true;
         extraFieldDefinitions.spec.version = chartVersion;

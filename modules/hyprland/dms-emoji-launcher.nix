@@ -9,8 +9,8 @@
       emojiLauncherSource = pkgs.fetchFromGitHub {
         owner = "devnullvoid";
         repo = "dms-emoji-launcher";
-        rev = "8ff394e3ddfcb2fd755ed2e7b4c6f01f3e26e596";
-        hash = "sha256-fmIddCvACwO8wbAtLBMtDnEXXQJjb7+o2s4jW3f8VIU=";
+        rev = "cd7bbba76c0d9b8da65337de5125659846e1ce5c";
+        hash = "sha256-pTXb+f5mHgRkfLHlXrp/QJXP8156VgzQ13kXv8a0rto=";
       };
       emojiLauncherPlugin = pkgs.applyPatches {
         name = "dms-emoji-launcher";

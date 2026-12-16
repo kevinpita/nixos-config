@@ -12,15 +12,15 @@
       cfg = config.programs.nixos-hyprland;
       hostConfig = "hosts/${hostname}/hyprland.lua";
       sessionCommand = "${lib.getExe config.programs.uwsm.package} start -e -D Hyprland hyprland.desktop";
-      omasnap = pkgs.stdenv.mkDerivation {
+      omasnap = pkgs.stdenv.mkDerivation (finalAttrs: {
         pname = "omasnap";
-        version = "1.19.1";
+        version = "1.27.0";
 
         src = pkgs.fetchFromGitHub {
-          owner = "tobi";
+          owner = "omacom";
           repo = "omasnap";
-          rev = "a07a68d5b73c38166b470196dfeb1afeae75fbb6";
-          hash = "sha256-9Dqtevs8TDKcfRuxuDwcNmhcgBThLRh6Qpkl6xTzmw8=";
+          tag = "v${finalAttrs.version}";
+          hash = "sha256-filquoTe+UG0OrttEuFKhk8AxXJWe11Ju9olR57BYnA=";
         };
 
         nativeBuildInputs = with pkgs; [
@@ -32,6 +32,7 @@
         ];
         buildInputs = with pkgs; [
           kdePackages.layer-shell-qt
+          libdeflate
           qt6.qtbase
           wayland
         ];
@@ -40,43 +41,31 @@
           substituteInPlace CMakeLists.txt \
             --replace-fail /usr/share/wayland-protocols ${pkgs.wayland-protocols}/share/wayland-protocols
         '';
-        cmakeFlags = [ "-DBUILD_TESTING=OFF" ];
+        # Upstream includes the tests and stitch-replay in the default target.
+        ninjaFlags = [ "omasnap" ];
+        cmakeFlags = [
+          "-DOMASNAP_VERSION=${finalAttrs.version}"
+          "-DCMAKE_SKIP_INSTALL_ALL_DEPENDENCY=ON"
+        ];
         qtWrapperArgs = [
           "--prefix PATH : ${
             lib.makeBinPath [
               config.programs.hyprland.package
               pkgs.tesseract
               pkgs.wl-clipboard
+              pkgs.xdg-utils
             ]
           }"
         ];
 
         meta = {
           description = "Native Wayland screenshot and annotation tool for Hyprland";
-          homepage = "https://github.com/tobi/omasnap";
+          homepage = "https://github.com/omacom/omasnap";
           license = lib.licenses.mit;
           mainProgram = "omasnap";
           platforms = lib.platforms.linux;
         };
-      };
-      # 0.2.1 parses hyprctl JSON through hyprland-rs, which rejects the
-      # id-less workspace objects of Hyprland 0.57, so only the region page showed.
-      sharePicker = pkgs.hyprland-preview-share-picker.overrideAttrs (
-        finalAttrs: _: {
-          version = "0.3.0";
-          src = pkgs.fetchFromGitHub {
-            owner = "WhySoBad";
-            repo = "hyprland-preview-share-picker";
-            tag = "v${finalAttrs.version}";
-            fetchSubmodules = true;
-            hash = "sha256-Fg9u1lXJLMmQjHwHbt7oWXVK6o4ip01fpb5bqm5Q8sw=";
-          };
-          cargoDeps = pkgs.rustPlatform.fetchCargoVendor {
-            inherit (finalAttrs) src;
-            hash = "sha256-4nd0X6Ii6pbpQgzFCw2yXhl2+C5FyqDsHtbzKNpGW5o=";
-          };
-        }
-      );
+      });
       superDoubleTap = pkgs.writeShellApplication {
         name = "super-double-tap";
         runtimeInputs = with pkgs; [
@@ -246,7 +235,7 @@
               "hypr/xdph.conf".text = ''
                 screencopy {
                   cursor_mode = 2
-                  custom_picker_binary = ${lib.getExe sharePicker}
+                  custom_picker_binary = ${lib.getExe pkgs.hyprland-preview-share-picker}
                 }
               '';
               "hyprland-preview-share-picker/config.yaml".text = ''

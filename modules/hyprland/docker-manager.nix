@@ -10,8 +10,8 @@
       dockerManagerPlugin = pkgs.fetchFromGitHub {
         owner = "LuckShiba";
         repo = "DmsDockerManager";
-        rev = "v1.3.1";
-        hash = "sha256-YDCwXF0dyuNy07voKvkLlKfHFfPkhSS4oGopn+EnM+0=";
+        rev = "v1.4.0";
+        hash = "sha256-6S78NAbcrHifUe+UMtHS9+dyR/eE/SCs0R6H0oeaERo=";
       };
     in
     {

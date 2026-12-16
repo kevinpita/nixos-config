@@ -224,23 +224,10 @@ in
         chmod -R u+w "$out"
         rm -rf "$out/agents"
       '';
-      plannotatorPlugin = pkgs.buildNpmPackage {
-        pname = "omp-plannotator";
-        version = "0.29.7";
-        src = ../omp/plannotator;
-        npmDepsHash = "sha256-w9OwfTAkfyONt+HrR4F5rNDJID6Fl0qrU7eAjPLVIS0=";
-        npmFlags = [ "--legacy-peer-deps" ];
-        dontNpmBuild = true;
-        installPhase = ''
-          mkdir -p "$out"
-          cp -r node_modules "$out/"
-        '';
-      };
       # `omp --<name>` adds the plugin directory that omp.optInPluginDirs.<name>
       # names for that run. The wrapper removes the flag before omp parses it.
       # Arguments after `--` are message text and stay unchanged.
       ompPlugins = ''
-        extensions=(--extension ${plannotatorPlugin}/node_modules/@plannotator/pi-extension/index.ts)
         n=$#
         literal=
         for ((i = 0; i < n; i++)); do
@@ -252,7 +239,6 @@ in
           fi
           case $arg in
           --) literal=1; set -- "$@" "$arg" ;;
-          --no-tools) extensions=(); set -- "$@" "$arg" ;;
           ${lib.concatLines (
             lib.mapAttrsToList (
               name: dir: "--${name}) set -- \"$@\" --plugin-dir ${dir} ;;"
@@ -262,7 +248,7 @@ in
           esac
         done
         if [ "''${OMP_EVAL_WORKER-}" != 1 ]; then
-          set -- --plugin-dir ${pstackPlugin} "''${extensions[@]}" "$@"
+          set -- --plugin-dir ${pstackPlugin} "$@"
         fi
       '';
       # PI_CONFIG_FILES layers above ~/.omp/agent/config.yml, so runtime

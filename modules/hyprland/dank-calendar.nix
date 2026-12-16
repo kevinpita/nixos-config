@@ -10,15 +10,14 @@
       dankCalendarAgendaSource = pkgs.fetchFromGitHub {
         owner = "arqueon";
         repo = "dms-dankcalendar";
-        rev = "a592b4954ded272303d76fe5c85663a0fad1cdaf";
-        hash = "sha256-Ud7I1+EIDCXep/02mCR8wwu1D66jy/F6VzjX0tvsvbo=";
+        rev = "287c09577471564400532e8eea4f081afe3d0ea7";
+        hash = "sha256-6TFzJjyj4QbBg3D/Q9LCADTJkfF/JNFyxzQPP4g96e4=";
       };
       dankCalendarAgenda = pkgs.applyPatches {
         name = "dms-dankcalendar";
         src = dankCalendarAgendaSource;
         patches = [ ../../hyprland/patches/dank-calendar-hide-tooltip-on-click.patch ];
       };
-      upstreamDankCalendar = inputs.dankcalendar.packages.${pkgs.stdenv.hostPlatform.system}.default;
     in
     {
       programs.nixos-hyprland.dmsPlugins.dankCalendarAgenda = dankCalendarAgenda;
@@ -28,7 +27,7 @@
       home-manager.users.${username} = {
         programs.dank-calendar = {
           enable = true;
-          package = upstreamDankCalendar;
+          package = pkgs.dux-calendar;
           systemd = {
             enable = true;
             target = "graphical-session.target";

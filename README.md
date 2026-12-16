@@ -62,11 +62,13 @@ Hosts can also import individual features, such as `development` on `minidesk`.
 just switch                  # build and activate the current host
 just boot                    # build and select the configuration for the next boot
 just check                   # evaluate every host and run the flake checks
-just pins                    # compare hand-made version pins with upstream
+just pins                    # compare manual pins with locked nixpkgs and upstream
 nix fmt                      # format the repository
 nix build .#installer-iso    # build the installation ISO
 sandbox-vm up                # start an isolated VM for the repository in this directory
 ```
+
+`just pins` reads `flake.lock` without local overlays. `drop` means nixpkgs has caught up. Check that the package provides the features you need before removing the pin. `review` flags local integration work. `update` means the upstream version or revision differs. `unknown` means a lookup failed and the command exits with an error.
 
 Servers deploy `main` automatically with [Comin](modules/services/comin.nix). The cache host updates the flake inputs daily and pushes the lock only when every workstation builds. See [Applying changes](modules/README.md#applying-changes).
 

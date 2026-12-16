@@ -13,20 +13,17 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "rea";
-  version = "6.8.0";
+  version = "7.1.0";
 
   # The npm tarball has no lockfile, so build the tagged source.
   src = fetchFromGitHub {
     owner = "morluto";
     repo = "rea";
     tag = "rea-agents-${finalAttrs.version}";
-    hash = "sha256-2ADn3U3lvUoB4tCEpzO0rMfYE4sis+5uBiEazcp0gpI=";
+    hash = "sha256-z2vRwBQ5mYwGiCGNWqPXWOKd2KtoQuRBqfk5CVEopaU=";
   };
 
-  npmDepsHash = "sha256-3WPXD+qm5WVfrTEvepKwX5RZBfbLBcPB0uDmKIx4MR8=";
-
-  # nixpkgs Node 24 is older than REA's ^24.22.1 minimum, and REA's
-  # TypeScript loader fails on Node 26.
+  npmDepsHash = "sha256-j/9FPLiyrpq2ztrVIsyx3rjGds2c/hygSYfLvmSiyoY=";
   nodejs = nodejs_22;
 
   nativeBuildInputs = [
@@ -43,7 +40,7 @@ buildNpmPackage (finalAttrs: {
   npmFlags = [ "--ignore-scripts" ];
 
   # npm pack in installPhase runs prepare and prepack even with
-  # --ignore-scripts. prepack only repeats the build below.
+  # --ignore-scripts. prepack reruns the build and checks plugin metadata.
   preInstall = ''
     npm pkg delete scripts.prepare scripts.prepack
   '';
@@ -54,7 +51,7 @@ buildNpmPackage (finalAttrs: {
     # The build runs the prebuilt tsrs TypeScript compiler before fixupPhase patches it.
     autoPatchelf node_modules/@tsrs
     npm run compile
-    node scripts/generate-skill-metadata.mjs
+    npm run artifacts:skills
     runHook postBuild
   '';
 

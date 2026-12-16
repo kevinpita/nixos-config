@@ -6,10 +6,15 @@ const [archive, asarModule] = process.argv.slice(2)
 const { extractFile, getRawHeader } = require(asarModule)
 const pickle = createRequire(require.resolve(asarModule))('chromium-pickle-js')
 const { header, headerSize } = getRawHeader(archive)
-const entry = header.files.out.files.main.files['main-runtime.js']
-const source = extractFile(archive, 'out/main/main-runtime.js').toString('utf8')
+const chunks = header.files.out.files.main.files.chunks.files
+const boot = Object.keys(chunks).filter(name => /^main-lazy-boot-[\w-]+\.js$/.test(name))
+if (boot.length !== 1 || chunks[boot[0]].unpacked) {
+  throw new Error('Expected one packed Orca desktop boot chunk')
+}
+const entry = chunks[boot[0]]
+const source = extractFile(archive, `out/main/chunks/${boot[0]}`).toString('utf8')
 const anchor = /(\.profileStateStartup=\{[^{}]*\};(?:let|const) ([\w$]+)=[\w$]+\.store;)([\w$.]+)\.store=\2;/g
-if (entry.unpacked || [...source.matchAll(anchor)].length !== 1) {
+if ([...source.matchAll(anchor)].length !== 1) {
   throw new Error('Orca desktop profile startup changed; update the settings hook')
 }
 const replacement = Buffer.from(source.replace(anchor, (_, loadStore, store, state) =>

@@ -11,7 +11,6 @@ This folder owns the oh-my-pi (omp) harness configuration. `modules/omp.nix` sel
 | `extensions/` | omp extensions installed into `~/.omp/agent/extensions`. See [Extensions](#extensions). |
 | `commands/` | File-based slash commands installed into `~/.omp/agent/commands`. See [Commands](#commands). |
 | `patches/` | Source patches that `modules/omp.nix` applies to the omp package. See [Configuration or package?](#configuration-or-package). |
-| `plannotator/` | The npm dependency pins of the [Plannotator](#plannotator) extension. |
 | `WATCHDOG.yml` | The advisor roster: each advisor's name, model, effort, and default on/off state. `~/.omp/agent/WATCHDOG.yml` links to this file, so `/advisor configure` at user scope edits it in place. |
 | `natives.json` | The version and hash of upstream's prebuilt native addon. `omp-pin-release` writes it. Do not edit it by hand. |
 
@@ -111,10 +110,6 @@ Keep providers available for manual selection when only their default routes cha
 `modules/omp.nix` generates a `bash.patterns` overlay. omp asks before a `kubectl` or `helm` command that changes a cluster and before `git push`, also when a flag comes before the verb (`git -C dir push`) or the command runs inside `bash -c`. A headless subagent cannot answer, so it gets a refusal. Change the rules there, not in `config.yml`, so a settings edit cannot remove them.
 
 The rules are an approval policy, not containment. They do not cover `eval` or a verb that is not listed. A command that only contains the text of a listed command also asks, and so does `git -C dir stash push`.
-
-## Plannotator
-
-OMP loads the pinned Plannotator extension unless you pass `--no-tools` or run an eval worker. Use `/plannotator-plan-mode` to review plans in a browser. The extension also provides code review and document annotation commands. Its npm dependencies are pinned in `plannotator/package-lock.json`.
 
 ## Logins
 

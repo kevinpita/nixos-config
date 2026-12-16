@@ -87,10 +87,6 @@
       flake = false;
     };
 
-    kevinpita-nixpkgs.url = "github:kevinpita/nixpkgs/helm-tui-init";
-
-    nixpkgs-pgbot.url = "github:kevinpita/nixpkgs/pgbot-init";
-
     herdr-nix = {
       url = "github:kevinpita/herdr-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -179,28 +175,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    dux-greeter = {
-      url = "github:duxlabs-dev/dux-greeter";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    ku-nix = {
-      url = "github:kevinpita/ku-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    lazyrsync-nix = {
-      url = "github:kevinpita/lazyrsync-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     ink-nix = {
       url = "github:kevinpita/ink-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    whisp-nix = {
-      url = "github:kevinpita/whisp-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

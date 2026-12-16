@@ -27,7 +27,6 @@
 
       environment.systemPackages = with pkgs; [
         # Networking
-        bridge-utils
         dnsmasq
         netcat-openbsd
         vde2
