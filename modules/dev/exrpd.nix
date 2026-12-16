@@ -48,7 +48,7 @@
           node = "https://cosmos-rpc.testnet.xrplevm.org:443";
         })
         (profile {
-          name = "dxrpd";
+          name = "dexrpd";
           network = "devnet";
           chainId = "xrplevm_1449900-1";
           node = "https://cosmos-rpc.devnet.xrplevm.org:443";
