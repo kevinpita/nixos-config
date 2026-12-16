@@ -8,10 +8,11 @@
       ...
     }:
     let
-      # Bulk folders that do not need the speed of the NVMe.
       datosDirs = {
+        documents = "/storage/datos/Documents";
         download = "/storage/datos/Downloads";
         music = "/storage/datos/Music";
+        pictures = "/storage/datos/Pictures";
         videos = "/storage/datos/Videos";
       };
     in
@@ -58,17 +59,9 @@
         };
       };
 
-      home-manager.users.${username} = {
-        xdg.userDirs = datosDirs // {
-          # Home Manager cannot create folders on the disk, and must not fail when it is absent.
-          createDirectories = lib.mkForce false;
-        };
-
-        # Some applications use paths under $HOME instead of the XDG user directories.
-        systemd.user.tmpfiles.rules = [
-          "L %h/Downloads - - - - ${datosDirs.download}"
-          "L %h/Music - - - - ${datosDirs.music}"
-        ];
+      home-manager.users.${username}.xdg.userDirs = datosDirs // {
+        # Only datos-user-dirs may create folders on the optional disk.
+        createDirectories = lib.mkForce false;
       };
 
       hardware.bluetooth.enable = true;
