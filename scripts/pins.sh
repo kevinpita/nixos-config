@@ -34,6 +34,11 @@ newest_npm() {
   curl -fsSL "https://registry.npmjs.org/$1/latest" | jq -r .version
 }
 
+# Match the deployed node, including release candidates on devnet.
+exrpd_version() {
+  curl -fsSL "https://cosmos-rpc$1.xrplevm.org/abci_info" | jq -er .result.response.version
+}
+
 # pin NAME FILE SED_PROGRAM LOOKUP...
 # The sed program prints the pinned value of FILE. The lookup command prints
 # the newest upstream value.
@@ -61,7 +66,9 @@ pin() {
   rows+="$name"$'\t'"$pinned"$'\t'"$newest"$'\t'"$state"$'\n'
 }
 
-pin exrpd packages/exrpd/package.nix "$version" newest_tag xrplevm/node v
+pin mexrpd packages/exrpd/package.nix "$version" exrpd_version ""
+pin texrpd packages/exrpd/package.nix "$version" exrpd_version .testnet
+pin dxrpd modules/dev/exrpd.nix "$version" exrpd_version .devnet
 pin open-code-review packages/open-code-review/package.nix "$version" newest_tag alibaba/open-code-review v
 pin prometheus-podman-exporter packages/prometheus-podman-exporter/package.nix "$version" \
   newest_tag containers/prometheus-podman-exporter v

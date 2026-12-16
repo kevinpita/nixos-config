@@ -4,16 +4,19 @@
   fetchurl,
   autoPatchelfHook,
   installShellFiles,
+  release ? {
+    version = "11.5.0";
+    hash = "sha256-Kfmg5+Pi5y5oCoSWXA4lCihljoVuxAny3MhNSWz1Cns=";
+  },
 }:
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "exrpd";
-  version = "11.2.0";
+  inherit (release) version;
 
-  # Prebuilt upstream release; bump version and hash manually.
   src = fetchurl {
     url = "https://github.com/xrplevm/node/releases/download/v${finalAttrs.version}/node_${finalAttrs.version}_Linux_amd64.tar.gz";
-    hash = "sha256-MApleb0PvaVtmDe7OXbggGjLbSkonyc7GaBGUoacOsU=";
+    inherit (release) hash;
   };
 
   sourceRoot = ".";
