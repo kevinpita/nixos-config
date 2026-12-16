@@ -239,7 +239,8 @@ in
       # `omp --<name>` adds the plugin directory that omp.optInPluginDirs.<name>
       # names for that run. The wrapper removes the flag before omp parses it.
       # Arguments after `--` are message text and stay unchanged.
-      ompOptInPlugins = ''
+      ompPlugins = ''
+        extensions=(--extension ${plannotatorPlugin}/node_modules/@plannotator/pi-extension/index.ts)
         n=$#
         literal=
         for ((i = 0; i < n; i++)); do
@@ -251,6 +252,7 @@ in
           fi
           case $arg in
           --) literal=1; set -- "$@" "$arg" ;;
+          --no-tools) extensions=(); set -- "$@" "$arg" ;;
           ${lib.concatLines (
             lib.mapAttrsToList (
               name: dir: "--${name}) set -- \"$@\" --plugin-dir ${dir} ;;"
@@ -259,6 +261,9 @@ in
           *) set -- "$@" "$arg" ;;
           esac
         done
+        if [ "''${OMP_EVAL_WORKER-}" != 1 ]; then
+          set -- --plugin-dir ${pstackPlugin} "''${extensions[@]}" "$@"
+        fi
       '';
       # PI_CONFIG_FILES layers above ~/.omp/agent/config.yml, so runtime
       # settings edits cannot re-enable the providers or the update check, or
@@ -285,10 +290,7 @@ in
             --set-default OTEL_EXPORTER_OTLP_TRACES_ENDPOINT http://127.0.0.1:${toString ompEffortPort}/v1/traces \
             --set-default OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT false \
             --run 'if [ "''${TERM_PROGRAM-}" = herdr ]; then export PI_FORCE_IMAGE_PROTOCOL="''${PI_FORCE_IMAGE_PROTOCOL-kitty}" PI_KITTY_PLACEHOLDERS="''${PI_KITTY_PLACEHOLDERS-0}"; fi' \
-            ${
-              lib.optionalString (config.omp.optInPluginDirs != { }) "--run ${lib.escapeShellArg ompOptInPlugins}"
-            } \
-            --run 'if [ "''${OMP_EVAL_WORKER-}" != 1 ]; then set -- --plugin-dir ${pstackPlugin} --extension ${plannotatorPlugin}/node_modules/@plannotator/pi-extension/index.ts "$@"; fi'
+            --run ${lib.escapeShellArg ompPlugins}
         '';
       };
       # forklab ships its skill in its package.

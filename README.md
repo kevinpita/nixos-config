@@ -76,7 +76,7 @@ Workstations run Orca Desktop and keep local workspaces as the default. Servers 
 
 Nix installs Orca's bundled agent skills on both roles. On workstations, Nix also registers the CLI in `~/.local/bin`, so Orca does not ask to install the CLI and skills. Use `orca-ide` for the CLI and the application menu to open Orca Desktop.
 
-[`orca/settings.json`](orca/settings.json) holds the Orca Desktop `settings` and `ui` preferences shared by workstations. Orca Desktop keeps the file and its stored preferences in sync while it runs. A file edit or `git pull` takes effect without a NixOS switch. The export filter excludes known account IDs, caches, and migration flags. Orca does not write to the file while it contains invalid JSON.
+[`orca/settings.json`](orca/settings.json) holds the Orca Desktop `settings` and `ui` preferences shared by workstations. Orca Desktop keeps the file and its stored preferences in sync while it runs. A file edit or `git pull` takes effect without a NixOS switch. Account IDs, caches, migration flags, and temporary UI state such as panel widths and the selected host stay local. Orca does not write to the file while it contains invalid JSON.
 
 [`orca/server-settings.json`](orca/server-settings.json) holds portable Orca server preferences, such as agent defaults and workspace rules. Each server applies the file at the next start of `orca-server.service` after deployment. A failed import appears in the service journal and leaves Orca running. Each server keeps its own credentials, pairings, projects, and sessions.
 

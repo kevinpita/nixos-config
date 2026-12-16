@@ -114,7 +114,7 @@ The rules are an approval policy, not containment. They do not cover `eval` or a
 
 ## Plannotator
 
-OMP loads the pinned Plannotator extension in every session. Use `/plannotator-plan-mode` to review plans in a browser. The extension also provides code review and document annotation commands. Its npm dependencies are pinned in `plannotator/package-lock.json`.
+OMP loads the pinned Plannotator extension unless you pass `--no-tools` or run an eval worker. Use `/plannotator-plan-mode` to review plans in a browser. The extension also provides code review and document annotation commands. Its npm dependencies are pinned in `plannotator/package-lock.json`.
 
 ## Logins
 
