@@ -13,6 +13,7 @@ import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import { getModelPreset, getModelPresetNames } from "@oh-my-pi/pi-coding-agent/config/model-presets";
 import { resolveModelRoleValue } from "@oh-my-pi/pi-coding-agent/config/model-resolver";
 import { cfgModelRoles, type ModelPreset } from "@oh-my-pi/pi-coding-agent/config/model-settings";
+import { lookup as lookupSetting } from "@oh-my-pi/pi-coding-agent/config/registry";
 import { settings } from "@oh-my-pi/pi-coding-agent/config/settings";
 import { cfgDefaultThinkingLevel } from "@oh-my-pi/pi-coding-agent/session/settings";
 
@@ -57,7 +58,32 @@ export default function modelPreset(pi: ExtensionAPI) {
 		cfgDefaultThinkingLevel.override(settings, undefined);
 		active = undefined;
 	};
-	pi.on("session_start", (_event, ctx) => restore(undefined, ctx));
+
+	// An unset advisor role alone falls back to @slow. Watch both /preset and native preset switches.
+	const advisor = lookupSetting("advisor.enabled");
+	if (!advisor) throw new Error("Missing omp setting: advisor.enabled");
+	const withoutAdvisors = cfgModelRoles.map(roles => roles.advisor === null && roles.advisor2 === null);
+	let unsubscribe: (() => void) | undefined;
+	let restoreAdvisor: (() => void) | undefined;
+	const syncAdvisor = (disabled: boolean) => {
+		if (disabled) {
+			const previous = settings.ownOverrideValue(advisor);
+			restoreAdvisor = () => advisor.override(settings, previous);
+			advisor.override(settings, false);
+		} else {
+			restoreAdvisor?.();
+			restoreAdvisor = undefined;
+		}
+	};
+	pi.on("session_start", (_event, ctx) => {
+		restore(undefined, ctx);
+		syncAdvisor(withoutAdvisors.get(settings));
+		unsubscribe = withoutAdvisors.listen(settings, syncAdvisor);
+	});
+	pi.on("session_shutdown", () => {
+		unsubscribe?.();
+		restoreAdvisor?.();
+	});
 	pi.on("session_switch", (event, ctx) => restore(event.reason, ctx));
 
 	pi.registerCommand("preset", {

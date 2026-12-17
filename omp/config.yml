@@ -145,6 +145,38 @@ modelPresets:
       memory: openai-codex/gpt-6.1-terra:low
       judge: "@smol"
       image: openai-codex/gpt-image-2
+  deepseek-flash:
+    defaultThinkingLevel: high
+    modelRoles:
+      default: opencode-go/deepseek-v4.1-flash:high
+      smol: opencode-go/deepseek-v4.1-flash:low
+      slow: opencode-go/deepseek-v4.1-flash:max
+      vision: opencode-go/deepseek-v4.1-flash:high
+      plan: opencode-go/deepseek-v4.1-flash:max
+      task: opencode-go/deepseek-v4.1-flash:high
+      advisor: null
+      advisor2: null
+      commit: opencode-go/deepseek-v4.1-flash:low
+      tiny: opencode-go/deepseek-v4.1-flash:low
+      memory: opencode-go/deepseek-v4.1-flash:low
+      judge: "@smol"
+      image: openai-codex/gpt-image-2
+  deepseek-flash-fast:
+    defaultThinkingLevel: high
+    modelRoles:
+      default: opencode-go/deepseek-v4.1-flash-fast:high
+      smol: opencode-go/deepseek-v4.1-flash-fast:low
+      slow: opencode-go/deepseek-v4.1-flash-fast:max
+      vision: opencode-go/deepseek-v4.1-flash-fast:high
+      plan: opencode-go/deepseek-v4.1-flash-fast:max
+      task: opencode-go/deepseek-v4.1-flash-fast:high
+      advisor: null
+      advisor2: null
+      commit: opencode-go/deepseek-v4.1-flash-fast:low
+      tiny: opencode-go/deepseek-v4.1-flash-fast:low
+      memory: opencode-go/deepseek-v4.1-flash-fast:low
+      judge: "@smol"
+      image: openai-codex/gpt-image-2
   orchestrator (neon):
     defaultThinkingLevel: high
     modelRoles:
