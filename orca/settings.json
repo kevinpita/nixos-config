@@ -1,5 +1,6 @@
 {
   "settings": {
+    "agentBrowserUseEnabled": true,
     "agentCmdOverrides": {},
     "agentDefaultArgs": {
       "aider": "",
@@ -19,6 +20,7 @@
       "cursor": "",
       "devin": "",
       "droid": "",
+      "gemini": "",
       "grok": "",
       "hermes": "",
       "kimi": "--yolo",
@@ -35,6 +37,7 @@
       "zcode": ""
     },
     "agentDefaultEnv": {
+      "dsh": {},
       "goose": {}
     },
     "agentDefaultSurface": "chat",
@@ -72,9 +75,9 @@
     "alwaysForceDeleteWorktrees": false,
     "androidSdkPath": null,
     "antigravityServerAutoUpdateEnabled": true,
-    "antigravityUsageEnabled": false,
     "appFontFamily": "OpenMono Nerd",
     "appIcon": "classic",
+    "appRailAutoHide": false,
     "artifactSharingEnabled": false,
     "artifactsEnabled": true,
     "autoRenameBranchFromWork": true,
@@ -110,12 +113,15 @@
     "defaultTaskSource": "github",
     "defaultTaskViewPreset": "all",
     "defaultTuiAgent": null,
+    "defaultWorktreeHostId": null,
     "deleteAgentTranscriptsWithWorkspace": false,
     "deleteChatHistoryWithWorkspace": false,
     "deleteOrcaChatsWithWorkspace": true,
     "devPluginPaths": [],
     "diffCollapseUnchangedRegions": false,
     "diffDefaultView": "inline",
+    "diffFileEncoding": "utf8",
+    "diffGuessFileEncoding": true,
     "diffShowWhitespace": false,
     "diffWordWrap": false,
     "disabledPlugins": [],
@@ -171,21 +177,24 @@
     "editorInsertFinalNewline": false,
     "editorMinimapEnabled": false,
     "editorPreviewTabsEnabled": true,
+    "editorRemoteJsonSchemas": true,
     "editorThemeDark": null,
     "editorThemeLight": null,
     "editorWordWrap": true,
     "electronHttp1CompatibilityMode": false,
     "experimentalActivity": false,
-    "experimentalActivityCenter": false,
+    "experimentalActivityCenter": true,
+    "experimentalAgentDashboardEverEnabled": false,
     "experimentalAgentHibernation": false,
-    "experimentalAppRail": false,
+    "experimentalAppRail": true,
+    "experimentalBunAotRuntime": false,
     "experimentalEphemeralVms": false,
     "experimentalMobile": false,
     "experimentalNewWorktreeCardStyle": true,
     "experimentalOrchestrationPanel": false,
     "experimentalPet": false,
     "experimentalSharedCodexServers": false,
-    "experimentalTerminalAttention": false,
+    "experimentalWorktreeCardV2": false,
     "experimentalWslHosts": false,
     "floatingTerminalCwd": "~",
     "floatingTerminalCwdMigratedToAppWorkspace": true,
@@ -193,6 +202,8 @@
     "floatingTerminalTriggerLocation": "floating-button",
     "floatingWorkspaceInSettings": true,
     "followSymlinkedDirectories": false,
+    "geminiCliOAuthEnabled": false,
+    "giteaApiBaseUrl": null,
     "httpProxyBypassRules": "",
     "httpProxyUrl": "",
     "jiraIssueKeyCasing": "lowercase",
@@ -214,6 +225,7 @@
     "minimaxUsageModels": "general",
     "minimizeToTrayOnClose": false,
     "mobileAutoRestoreFitMs": null,
+    "mobileEmulatorAndroidClipboardSync": true,
     "mobileEmulatorEnabled": false,
     "mobilePairingConnectionMode": "local-only",
     "mobilePairingCustomAddress": null,
@@ -223,7 +235,10 @@
       "fontSize": 16
     },
     "nativeChatAutoContinueAfterUsageLimit": true,
+    "nativeChatClaudeArtifactTool": false,
     "nativeChatComposerDetails": true,
+    "nativeChatContinueInTerminalButton": true,
+    "nativeChatIdleCompaction": true,
     "nativeChatIdleStopMinutes": 30,
     "nativeChatInheritShellEnvironment": true,
     "nativeChatInlineVisuals": true,
@@ -277,8 +292,11 @@
     "openLinksInApp": false,
     "openLinksInAppInBackground": false,
     "openLinksInAppModifierInverts": false,
+    "openLinksInAppPlacement": "split",
+    "orcaChatHistoryNoticeEligible": true,
     "orchestrationCoordinatorApprovalsEnabled": true,
     "orchestrationWorkerAutoReleaseEnabled": true,
+    "pausedAccounts": {},
     "pluginAppTheme": null,
     "pluginAppThemeDark": "plugin:stablyai.orca-tokyo-night-theme/tokyo-night",
     "pluginAppThemeLight": "plugin:stablyai.orca-tokyo-night-theme/tokyo-night-light",
@@ -296,6 +314,7 @@
     "primarySelectionMiddleClickPaste": true,
     "promptCacheTimerEnabled": false,
     "promptCacheTtlMs": 300000,
+    "providerAccountOrder": {},
     "reduceVisualEffects": false,
     "refreshLocalBaseRefOnWorktreeCreate": false,
     "richMarkdownSpellcheckEnabled": true,
@@ -310,12 +329,14 @@
     "showSkillsButton": false,
     "showTasksButton": true,
     "showTitlebarAppName": true,
+    "skipClaudeRateLimitResetConfirm": false,
     "skipCloseTerminalWithRunningProcessConfirm": false,
     "skipCodexRateLimitResetConfirm": false,
     "skipDeleteArtifactConfirm": false,
     "skipDeleteAutomationConfirm": false,
     "skipDeleteChatConfirm": false,
     "skipDeleteWorktreeConfirm": true,
+    "skipForcePushConfirm": false,
     "sourceControlAi": {
       "actions": {
         "branchName": {
@@ -437,6 +458,7 @@
     "terminalFontWeightBold": 700,
     "terminalGpuAcceleration": "auto",
     "terminalHiddenDeliveryGate": true,
+    "terminalHiddenOutputTailReplay": true,
     "terminalHiddenViewParking": true,
     "terminalHiddenWorktreeRetentionBudget": true,
     "terminalInactivePaneOpacity": 0.9,
@@ -543,12 +565,16 @@
       "userModels": []
     },
     "windowBackgroundBlur": false,
+    "workspaceBoardAvailable": true,
     "workspaceCleanupPolicy": {
       "automationRuns": {
         "enabled": false
       },
+      "botWorkspaces": {
+        "enabled": true
+      },
       "inactive": {
-        "action": "archive",
+        "action": "delete",
         "afterDays": 30,
         "enabled": false
       },
@@ -565,13 +591,22 @@
       }
     },
     "workspaceDir": "/home/kevin/orca/workspaces",
+    "worktreeCardStyleInSettings": true,
     "worktreeVisibilityDefaults": {
       "external": "hide"
     },
+    "wslDriveLegacyGitRepoIds": [],
     "zcodePlanSite": "zai"
   },
   "ui": {
     "activityBarPosition": "top",
+    "activityInboxStatusFilter": "all",
+    "activityMarkSeeds": [
+      "bot:runtime:d9355d2a-04b1-44de-9783-8d793534380a\u00007a0a4765-5967-48b8-8a23-c74f33da7b3d",
+      "bot:runtime:d9355d2a-04b1-44de-9783-8d793534380a\u00001483f015-b8e0-48a6-8a7f-0ba7a423aef0",
+      "host:d9355d2a-04b1-44de-9783-8d793534380a",
+      "host:507b5224-861e-440c-b569-b56cb1386fa9"
+    ],
     "agentActivityDisplayMode": "compact",
     "agentsCompactMode": true,
     "agentsGroupBy": "status",
@@ -582,40 +617,28 @@
     "agentsShowChildAgents": false,
     "agentsShowSearch": true,
     "alwaysShowDefaultBranchWorkspace": true,
-    "automationHostFilter": {
-      "kind": "all"
-    },
-    "botChatFolds": {
-      "runtime:d9355d2a-04b1-44de-9783-8d793534380a\u00007a0a4765-5967-48b8-8a23-c74f33da7b3d\u0000314ced4d-a3b7-4cd4-a56d-154e316bb495": "open",
-      "runtime:e5222659-014f-43ec-bc3d-028bb1211d3d\u00001483f015-b8e0-48a6-8a7f-0ba7a423aef0\u0000b88ef73f-0267-4563-8dce-bd360ae9b39f": "open"
-    },
+    "appRailIntroSeen": true,
     "botSidebarView": {
       "hidePausedBots": false,
       "hideSleepingWorkers": false,
       "sortBy": "manual"
     },
     "browserDefaultZoomLevel": 0,
-    "combinedDiffFileTreeWidth": 256,
-    "editorFontZoomLevel": -1,
+    "editorFontZoomLevel": -6,
     "groupBy": "repo",
     "hideAutomationGeneratedWorkspaces": false,
     "hideBotCreatedWorkspaces": true,
     "hideCliCreatedWorkspaces": false,
     "hideDefaultBranchWorkspace": false,
     "hideDetachedHeadWorkspaces": false,
+    "hidePoppedOutWorkspaces": false,
     "hideSleepingWorkspaces": false,
     "hideWorkspacesFromOtherDevices": false,
-    "markdownTocPanelWidth": 240,
     "projectOrderBy": "manual",
-    "rightSidebarExplorerView": "files",
-    "rightSidebarTab": "checks",
-    "rightSidebarWidth": 539,
     "showActiveOnly": false,
     "showAgentModels": true,
     "showSleepingWorkspaces": true,
-    "sidebarOpen": true,
     "sidebarProjectsFirst": false,
-    "sidebarWidth": 446,
     "sortBy": "manual",
     "statusBarItems": [
       "claude",
@@ -638,10 +661,9 @@
     "statusBarVisible": true,
     "syncTaskStatusFromWorkspaceBoard": false,
     "uiZoomLevel": 0.5,
+    "usageMachine": null,
     "usagePercentageDisplay": "used",
-    "workspaceBoardColumnWidth": 308,
     "workspaceBoardOpacity": 1,
-    "workspaceHostScope": "all",
     "workspaceStatuses": [
       {
         "color": "neutral",
@@ -671,16 +693,16 @@
     "worktreeCardProperties": [
       "status",
       "unread",
+      "branch",
       "issue",
       "linear-issue",
       "jira-issue",
       "pr",
       "automation",
       "cli",
-      "comment",
-      "ports",
       "inline-agents",
       "host"
-    ]
+    ],
+    "worktreeCardsMinimalDisplayIntroSeen": true
   }
 }
