@@ -32,7 +32,7 @@ A new file is discovered automatically, but a new aspect must still be selected 
 
 The folder name does not decide which machines receive settings. The aspect name and its callers do. A file can define a feature or contribute directly to an existing role.
 
-The `gaming` aspect in `ui/gaming.nix` enables Steam for the `workstation` role.
+The `gaming` aspect in `ui/gaming.nix` enables Steam and installs PCSX2 for PlayStation 2 games on workstations.
 
 ## Shared wiring
 
