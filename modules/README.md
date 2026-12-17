@@ -32,7 +32,9 @@ A new file is discovered automatically, but a new aspect must still be selected 
 
 The folder name does not decide which machines receive settings. The aspect name and its callers do. A file can define a feature or contribute directly to an existing role.
 
-The `gaming` aspect in `ui/gaming.nix` enables Steam and installs PCSX2 for PlayStation 2 games on workstations.
+The `gaming` aspect in `ui/gaming.nix` enables Steam and installs PCSX2 on workstations. Open `Juegos PS2` for the full-screen controller interface or `PCSX2` for desktop mode. Both use the same local game library and settings.
+
+Home Manager links the [PCSX2 patches](../pcsx2/patches/) for Juiced and Ratchet: Gladiator. It copies each [game profile](../pcsx2/gamesettings/) only if the profile is missing. You can change the settings in PCSX2 without losing them on the next switch.
 
 ## Shared wiring
 

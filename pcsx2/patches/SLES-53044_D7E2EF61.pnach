@@ -1,0 +1,150 @@
+gametitle=Juiced (PAL) (SLES-53044)
+
+[Widescreen 16:9]
+gsaspectratio=16:9
+// Use the game's widescreen camera regardless of the console's screen setting.
+patch=0,EE,002862E4,word,00000000
+// Match horizontal and vertical scale at the racing camera's 480p field of view.
+patch=0,EE,0043E9E0,word,3F8ED6F9
+// Adjust hud_race elements at creation, before the track camera is built.
+patch=0,EE,00360A24,word,AE04002C
+patch=0,EE,00360A28,word,AE000008
+patch=0,EE,00360A2C,word,0C0D8652
+patch=0,EE,00360A30,word,0200202D
+patch=0,EE,00360A34,word,8E02002C
+patch=0,EE,00360A38,word,10400007
+patch=0,EE,00360A3C,word,3C013F40
+patch=0,EE,00360A40,word,0C0FE253
+patch=0,EE,00360A44,word,44812000
+patch=0,EE,00360A48,word,11200003
+patch=0,EE,00360A4C,word,8E020034
+patch=0,EE,00360A50,word,0810C5CC
+patch=0,EE,00360A54,word,00021200
+// Center each map layer. Anchor the other elements to the left panel, center or dial.
+patch=0,EE,00431730,word,3C035041
+patch=0,EE,00431734,word,34634D00
+patch=0,EE,00431738,word,14430008
+patch=0,EE,0043173C,word,3C013E00
+patch=0,EE,00431740,word,44810000
+patch=0,EE,00431744,word,4600B002
+patch=0,EE,00431748,word,3C013F40
+patch=0,EE,0043174C,word,44810800
+patch=0,EE,00431750,word,4600A500
+patch=0,EE,00431754,word,080D8296
+patch=0,EE,00431758,word,4601B582
+patch=0,EE,0043175C,word,3C013F00
+patch=0,EE,00431760,word,44810000
+patch=0,EE,00431764,word,4600B042
+patch=0,EE,00431768,word,4601A040
+patch=0,EE,0043176C,word,44020800
+patch=0,EE,00431770,word,3C033E90
+patch=0,EE,00431774,word,0043182A
+patch=0,EE,00431778,word,080DC6AE
+patch=0,EE,0043177C,word,3C013D34
+patch=0,EE,00371AB8,word,14600005
+patch=0,EE,00371ABC,word,3C033F30
+patch=0,EE,00371AC0,word,0043102A
+patch=0,EE,00371AC4,word,3C013E52
+patch=0,EE,00371AC8,word,54400001
+patch=0,EE,00371ACC,word,3C013E00
+patch=0,EE,00371AD0,word,44810800
+patch=0,EE,00371AD4,word,4604A502
+patch=0,EE,00371AD8,word,4604B582
+patch=0,EE,00371ADC,word,080D8296
+patch=0,EE,00371AE0,word,4601A500
+// Grow countdown sprites around their center. Keep the original height and fade timing.
+patch=0,EE,00147430,word,00000000
+patch=0,EE,00147444,word,2403FFFF
+patch=0,EE,00147464,word,4602A540
+patch=0,EE,00147468,word,3C013F40
+patch=0,EE,0014746C,word,44812000
+patch=0,EE,00147474,word,E455009C
+patch=0,EE,00147478,word,4604A882
+patch=0,EE,00147480,word,E4420098
+patch=0,EE,00147484,word,C44200AC
+patch=0,EE,00147488,word,46040102
+patch=0,EE,0014748C,word,46001081
+patch=0,EE,00147490,word,46040841
+patch=0,EE,00147494,word,E44200AC
+patch=0,EE,00147498,word,E44100A8
+patch=0,EE,0014749C,word,00000000
+patch=0,EE,001474A4,word,AFA30100
+// Keep the circuit and car markers in 4:3 inside the narrower race viewport.
+patch=0,EE,0035E0B4,word,8E02002C
+patch=0,EE,0035E0B8,word,3C036563
+patch=0,EE,0035E0BC,word,8C420004
+patch=0,EE,0035E0C0,word,34636172
+patch=0,EE,0035E0C4,word,10430004
+patch=0,EE,0035E0C8,word,3C013F10
+patch=0,EE,0035E0CC,word,10000003
+patch=0,EE,0035E0D0,word,00000000
+// Scale the four needle vertices horizontally after rotation, before adding the pivot.
+patch=0,EE,003620C0,word,3C013F40
+patch=0,EE,003620C4,word,44815000
+patch=0,EE,003620C8,word,C7A30030
+patch=0,EE,003620CC,word,C7AB0040
+patch=0,EE,003620DC,word,C7A20060
+patch=0,EE,003620E4,word,C7A10064
+patch=0,EE,003620F8,word,460A18C2
+patch=0,EE,00362108,word,460A5942
+patch=0,EE,00362124,word,460A3182
+patch=0,EE,00362134,word,460A1082
+// Match the exact hud_race screen for both placement and text. Leave menus and results alone.
+patch=0,EE,003F894C,word,8C430000
+patch=0,EE,003F8950,word,3C015F64
+patch=0,EE,003F8954,word,34217568
+patch=0,EE,003F8958,word,00614826
+patch=0,EE,003F895C,word,8C430004
+patch=0,EE,003F8960,word,3C016563
+patch=0,EE,003F8964,word,34216172
+patch=0,EE,003F8968,word,00611826
+patch=0,EE,003F896C,word,01234825
+patch=0,EE,003F8970,word,90430008
+patch=0,EE,003F8974,word,01234825
+patch=0,EE,003F8978,word,03E00008
+patch=0,EE,003F897C,word,2D290001
+// Use the new glyph width for both centered and right-aligned labels.
+patch=0,EE,00371AB0,word,10000033
+patch=0,EE,00371AB4,word,240A0001
+patch=0,EE,00371B7C,word,0000502D
+patch=0,EE,00371B80,word,44820800
+patch=0,EE,00371B84,word,0C0FE253
+patch=0,EE,00371B88,word,8E62002C
+patch=0,EE,00371B90,word,11200003
+patch=0,EE,00371B94,word,3C013F40
+patch=0,EE,00371B98,word,44811800
+patch=0,EE,00371B9C,word,46030842
+patch=0,EE,00371BA0,word,1540FFD0
+patch=0,EE,00371BA4,word,46000886
+patch=0,EE,00371BA8,word,10000002
+patch=0,EE,00371BAC,word,C6000000
+patch=0,EE,00371EC0,word,8E62002C
+patch=0,EE,00371ED4,word,0C0FE253
+patch=0,EE,00371ED8,word,0280282D
+patch=0,EE,00371EE0,word,0200382D
+// Scale race HUD glyph bearings, widths and advances together.
+patch=0,EE,00100258,word,2662FFFF
+patch=0,EE,0010025C,word,14400003
+patch=0,EE,00100260,word,3C034180
+patch=0,EE,00100264,word,0000982D
+patch=0,EE,00100268,word,3C013F40
+patch=0,EE,0010026C,word,AFA30068
+patch=0,EE,00100270,word,0809FE5F
+patch=0,EE,00100274,word,4481F000
+patch=0,EE,0027F974,word,08040096
+patch=0,EE,0027F978,word,3C013F80
+patch=0,EE,0027FDA8,word,461E0002
+patch=0,EE,0027FDAC,word,4600B800
+patch=0,EE,0027FDB0,word,C7A40068
+patch=0,EE,0027FDB8,word,461E1082
+patch=0,EE,0027FDC0,word,46020000
+patch=0,EE,0027FDC8,word,46030000
+
+[Progressive Scan]
+// Request progressive scan at the disclaimer only while the game is interlaced.
+patch=0,EE,0022C978,word,8C43CD74
+patch=0,EE,0022C97C,word,1460000D
+patch=0,EE,0022C99C,word,00000000
+// Use the game's 480p switch and resume the intro without the confirmation timer.
+patch=0,EE,0022BFD8,word,50000056
+patch=0,EE,0022C14C,word,1000005B
