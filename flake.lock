@@ -47,11 +47,11 @@
     "awesome-copilot": {
       "flake": false,
       "locked": {
-        "lastModified": 1797552322,
-        "narHash": "sha256-i28U+OO+YG9RhHsLRCkDBBpemxMjugTN8Y08jbSx2Us=",
+        "lastModified": 1797633677,
+        "narHash": "sha256-uW5C3HyTqQOEwmzfFmbjSnO4W3FCbM1gGT2EvA9gvhw=",
         "owner": "github",
         "repo": "awesome-copilot",
-        "rev": "b90a917abab5938d6769ccc57ac4d4ef5dfc1172",
+        "rev": "ccf3a00b8ff9e1f885aa0b6d6599d04ec11d226b",
         "type": "github"
       },
       "original": {
@@ -223,11 +223,11 @@
     "cursor-plugins": {
       "flake": false,
       "locked": {
-        "lastModified": 1797575526,
-        "narHash": "sha256-8AVr0ZDoXTqlDlF6L3sZq2XqU4Z7tNCksKqmeBhYA0Q=",
+        "lastModified": 1797629259,
+        "narHash": "sha256-YXPZpZL3pCYsK7XQs/j0KpxpxLapEui6f1TdtlldYxE=",
         "owner": "cursor",
         "repo": "plugins",
-        "rev": "6ddd43568b1b1629fa4a51a7e834324e8fae88eb",
+        "rev": "2fe20ae5594afb9531310e2757d2b9b07d931124",
         "type": "github"
       },
       "original": {
@@ -239,11 +239,11 @@
     "dank-qml-common": {
       "flake": false,
       "locked": {
-        "lastModified": 1797534662,
-        "narHash": "sha256-eGI8BrI4tBsJOOmROGzqqVVxJhLNziJRt9VrYjU3R3A=",
+        "lastModified": 1797621214,
+        "narHash": "sha256-83b/9FNZjseoJp8Ova+v8dOrYs/T1B1F62QPe3VaFnE=",
         "owner": "duxlabs-dev",
         "repo": "dux-qml-common",
-        "rev": "9a497ba214d56861258cb2655d0353bd95982bc2",
+        "rev": "e34fbea8972dfa64049ffc4cfd009d94cde0ee9e",
         "type": "github"
       },
       "original": {
@@ -261,11 +261,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797553979,
-        "narHash": "sha256-KyH4oJZuwicn0OuYQeED9jXH4GZuaTz76UZoF74vDww=",
+        "lastModified": 1797625096,
+        "narHash": "sha256-Z3ENkaN+Dcu0LVrnu02YYhv+ZZA9iKkl30jd+u+RUAU=",
         "owner": "AvengeMedia",
         "repo": "dankcalendar",
-        "rev": "6d03f6672af85e182ddac662fbdae0da41b94135",
+        "rev": "62ec7023de1cbff32599b766366b00d318737f57",
         "type": "github"
       },
       "original": {
@@ -302,11 +302,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797434119,
-        "narHash": "sha256-fHwnDwmzOcoJzdgyF0fsvgGGWPLiRzQ/WTj1zxbHyTk=",
+        "lastModified": 1797589723,
+        "narHash": "sha256-pjECff/oQSuhbByjQHxT9VvT091URSfTWYqQvKvHoWM=",
         "owner": "kevinpita",
         "repo": "dnie-nix",
-        "rev": "141c65e5e7c43304736dafeede4797a76a4e8967",
+        "rev": "b78ce26ddc4731da7a3059751ec31a69d503dc82",
         "type": "github"
       },
       "original": {
@@ -323,11 +323,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797544003,
-        "narHash": "sha256-w2xhmaGgSvensKfn1RTLUoeaVEB30nbIJywbBdGs9JI=",
+        "lastModified": 1797619750,
+        "narHash": "sha256-w+eztNcsSCuPS1Zor888fNmAzJFiDrggnbywvWqXKis=",
         "owner": "duxlabs-dev",
         "repo": "dux-qt-runtime",
-        "rev": "113cb718646bd6d13b48f8089b5111649a58b37c",
+        "rev": "9883f70c5fd83c87b28cca1fe8d2cac20cf876e6",
         "type": "github"
       },
       "original": {
@@ -621,11 +621,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797414674,
-        "narHash": "sha256-thQ5ByiHf5zinfMJowaRq2KdJ9BIi/bqYUQ6l2/ZwkY=",
+        "lastModified": 1797631142,
+        "narHash": "sha256-c9rrvbLgGgexQwot/5DPVymKy+qTZk0YuGo+g38OV9I=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "e101d9a9c6366e12006d2e540d8491b6396fe568",
+        "rev": "6249d08823f93dc35cb6fdfaeab58acce9de216a",
         "type": "github"
       },
       "original": {
@@ -741,11 +741,11 @@
     "mattpocock-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1797499423,
-        "narHash": "sha256-DyMKTrOgl2y2Zzw8jMeSJmXpaeDROrUUjrPlN+H3fsM=",
+        "lastModified": 1797602469,
+        "narHash": "sha256-AdSZJFKVA7LC1TxjZKWIi0aZ9W40ix2ASPqNGZmC5XM=",
         "owner": "mattpocock",
         "repo": "skills",
-        "rev": "61703f8f71d668e40369940cc95e0d758d02e67b",
+        "rev": "349eb107553f051004ac8fb48323ba4e0e804193",
         "type": "github"
       },
       "original": {
