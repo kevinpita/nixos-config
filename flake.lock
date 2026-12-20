@@ -657,11 +657,11 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1797669654,
-        "narHash": "sha256-aufFYwd54O/VUG3zHnJk5uCR5YuPcij7rtWRdbZQY2c=",
+        "lastModified": 1797738752,
+        "narHash": "sha256-UWKeB5fmX9qcZUl98EhBowWBQC2VvOIxFDMpQf3gDfA=",
         "owner": "pbakaus",
         "repo": "impeccable",
-        "rev": "46fe6de8d5e75961bf8c950f2b6126ca9044c7a6",
+        "rev": "0c75515e949244d9e1f6b5e4f0ef8cf8b3a8e19d",
         "type": "github"
       },
       "original": {
@@ -1019,16 +1019,16 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797662926,
-        "narHash": "sha256-kYc7liDsRAD+3CS7oL3Ex2VZU4CWUW/1uCKYKiW4Yys=",
+        "lastModified": 1797737058,
+        "narHash": "sha256-LSFSjjCAGFvbE5GFoGZnyAzxrn87Fl44VJLsbjfKHLM=",
         "owner": "can1357",
         "repo": "oh-my-pi",
-        "rev": "8894f6f8e14a056e48b35d0c8d3dd7067f8b2cb2",
+        "rev": "d2bc257862d32a378efb5d776714949235aa3153",
         "type": "github"
       },
       "original": {
         "owner": "can1357",
-        "ref": "v19.8.4",
+        "ref": "v19.8.6",
         "repo": "oh-my-pi",
         "type": "github"
       }
