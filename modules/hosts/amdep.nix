@@ -27,6 +27,8 @@
         config.flake.modules.nixos.reverse-engineering
       ];
 
+      environment.systemPackages = [ pkgs.prismlauncher ];
+
       environment.etc."crypttab".text = ''
         datos /dev/disk/by-id/ata-ST2000DM008-2FR102_WFL3CGKJ-part1 none luks,nofail,x-systemd.device-timeout=15s
       '';
