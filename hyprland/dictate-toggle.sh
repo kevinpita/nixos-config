@@ -66,9 +66,7 @@ owner_file="$runtime_dir/record.owner"
 started_file="$runtime_dir/started-at"
 phase_file="$runtime_dir/phase"
 lock_file="$runtime_dir/operation.lock"
-audio_file="$runtime_dir/recording.wav"
-output_base="$runtime_dir/transcript"
-raw_text="$output_base.txt"
+raw_text="$runtime_dir/transcript.txt"
 last_text="$cache_dir/last.txt"
 log_file="$cache_dir/dictate.log"
 
@@ -83,7 +81,7 @@ cleanup_runtime_on_exit() {
     rm -f "$phase_file"
   fi
   if [ "$cleanup_recording_on_exit" -eq 1 ]; then
-    rm -f "$pid_file" "$pid_identity_file" "$owner_file" "$started_file" "$phase_file" "$audio_file"
+    rm -f "$pid_file" "$pid_identity_file" "$owner_file" "$started_file" "$phase_file" "$raw_text"
   fi
 }
 trap cleanup_runtime_on_exit EXIT
@@ -179,23 +177,12 @@ stop_recorder() {
     return
   fi
 
-  kill -INT "$pid" >/dev/null 2>&1 || true
-
-  for _ in $(seq 1 50); do
+  kill -s "$3" "$pid" || fail "Could not signal the recorder."
+  if ! waitpid --exited --timeout 60 "$pid"; then
     if is_recording_pid "$pid" "$expected_start_time"; then
-      sleep 0.1
-    else
-      break
+      kill -KILL "$pid" 2>/dev/null || true
     fi
-  done
-
-  if is_recording_pid "$pid" "$expected_start_time"; then
-    kill -TERM "$pid" >/dev/null 2>&1 || true
-    sleep 0.5
-  fi
-
-  if is_recording_pid "$pid" "$expected_start_time"; then
-    kill -KILL "$pid" >/dev/null 2>&1 || true
+    fail "Timed out waiting for dictation."
   fi
 }
 
@@ -206,15 +193,12 @@ start_recording() {
     fail "A recording is already active (PID $pid)."
   fi
 
-  rm -f "$pid_file" "$pid_identity_file" "$owner_file" "$started_file" "$phase_file"
-  rm -f "$audio_file" "$raw_text" "$output_base.json" "$output_base.vtt" "$output_base.srt" "$output_base.lrc" "$output_base.csv"
-  log_msg "Starting recording: source=$audio_source file=$audio_file"
+  rm -f "$pid_file" "$pid_identity_file" "$owner_file" "$started_file" "$phase_file" "$raw_text"
+  log_msg "Starting recording: source=$audio_source model=$model language=$language threads=$threads"
   cleanup_recording_on_exit=1
 
-  setsid ffmpeg -nostdin -hide_banner -loglevel error -y \
-    -f pulse -i "$audio_source" \
-    -ac 1 -ar 16000 -sample_fmt s16 "$audio_file" \
-    9>&- >> "$log_file" 2>&1 &
+  setsid dictate-stream "$model" "$language" "$threads" "$audio_source" \
+    9>&- > "$raw_text" 2>> "$log_file" &
 
   pid=$!
   active_child_pid="$pid"
@@ -242,7 +226,7 @@ start_recording() {
   sleep 0.4
 
   if ! is_recording_pid "$pid" "$expected_start_time"; then
-    fail "Could not start recording. Check microphone and PipeWire/PulseAudio."
+    fail "Could not start dictation. See $log_file."
   fi
 
   active_child_pid=""
@@ -256,16 +240,12 @@ stop_recording() {
   fi
 
   expected_start_time="$(cat "$pid_identity_file")"
-  notify_user "Transcribing..." "Dictation stopped."
-  log_msg "Stopping recording pid=$pid"
-  stop_recorder "$pid" "$expected_start_time"
-
-  rm -f "$pid_file" "$pid_identity_file" "$owner_file" "$started_file"
   printf 'transcribing\n' > "$phase_file"
   clear_phase_on_exit=1
-  [ -s "$audio_file" ] || fail "Recording did not produce audio."
-
-  transcribe_recording
+  log_msg "Stopping recording pid=$pid"
+  stop_recorder "$pid" "$expected_start_time" USR1
+  rm -f "$pid_file" "$pid_identity_file" "$owner_file" "$started_file"
+  deliver_transcript
 }
 
 cancel_recording() {
@@ -277,10 +257,10 @@ cancel_recording() {
   if pid="$(current_pid)"; then
     expected_start_time="$(cat "$pid_identity_file")"
     log_msg "Cancelling recording pid=$pid"
-    stop_recorder "$pid" "$expected_start_time"
+    stop_recorder "$pid" "$expected_start_time" TERM
   fi
 
-  rm -f "$pid_file" "$pid_identity_file" "$owner_file" "$started_file" "$phase_file" "$audio_file" "$raw_text"
+  rm -f "$pid_file" "$pid_identity_file" "$owner_file" "$started_file" "$phase_file" "$raw_text"
 }
 
 recording_started_at() {
@@ -318,42 +298,17 @@ print_busy_status() {
   esac
 }
 
-transcribe_recording() {
-  rm -f "$raw_text"
-  log_msg "Transcribing: model=$model language=$language threads=$threads"
+deliver_transcript() {
+  [ -s "$raw_text" ] || fail "Transcription produced no text. See $log_file."
 
-  whisper-cli \
-    -m "$model" \
-    -f "$audio_file" \
-    -l "$language" \
-    -t "$threads" \
-    -otxt \
-    -of "$output_base" \
-    -nt \
-    -np \
-    >> "$log_file" 2>&1 &
-  active_child_pid=$!
-  whisper_status=0
-  if wait "$active_child_pid"; then
-    :
-  else
-    whisper_status=$?
-  fi
-  active_child_pid=""
-
-  if [ "$whisper_status" -ne 0 ]; then
-    fail "Transcription failed. See $log_file."
-  fi
-
-  [ -s "$raw_text" ] || fail "Transcription produced no text."
-
-  text="$(awk 'NF { gsub(/^[ \t]+/, ""); gsub(/[ \t]+$/, ""); printf "%s%s", (seen ? " " : ""), $0; seen=1 }' "$raw_text")"
-
-  case "$text" in
-    "" | "[BLANK_AUDIO]" | "[SILENCE]" | "[ Silence ]")
-      fail "Transcription was empty."
-      ;;
-  esac
+  text="$(awk '{
+    gsub(/^[ \t]+|[ \t]+$/, "")
+    if (NF && $0 != "[BLANK_AUDIO]" && $0 != "[SILENCE]" && $0 != "[ Silence ]") {
+      printf "%s%s", (seen ? " " : ""), $0
+      seen=1
+    }
+  }' "$raw_text")"
+  [ -n "$text" ] || fail "Transcription was empty."
 
   printf '%s\n' "$text" > "$last_text"
 

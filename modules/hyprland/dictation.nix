@@ -12,18 +12,28 @@
         hash = "sha256-OUIhcJzVrR9AxG5gMcphvOiJMebgiMGIKUxtWlX/p+I=";
       };
 
+      dictateStream =
+        pkgs.runCommandCC "dictate-stream"
+          {
+            buildInputs = [
+              pkgs.libpulseaudio
+              (pkgs.whisper-cpp.override { vulkanSupport = true; })
+            ];
+          }
+          ''
+            mkdir -p "$out/bin"
+            $CXX -std=c++17 -O2 -Wall -Wextra -pthread ${../../hyprland/dictate-stream.cpp} \
+              -o "$out/bin/dictate-stream" -lwhisper -lggml -lpulse-simple -lpulse
+          '';
+
       dictateToggle = pkgs.writeShellApplication {
         name = "dictate-toggle";
         runtimeInputs = with pkgs; [
           coreutils
-          ffmpeg
+          dictateStream
           gawk
-          gnugrep
-          gnused
           libnotify
-          procps
           util-linux
-          whisper-cpp
           wl-clipboard
           xclip
           xsel
