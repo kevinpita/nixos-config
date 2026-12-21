@@ -46,7 +46,7 @@
       "omp": {
         "model": "openai-codex/gpt-6.3-astra",
         "options": {
-          "effort": "high"
+          "effort": "medium"
         }
       }
     },
@@ -112,7 +112,7 @@
     "ctrlTabOrderMode": "mru",
     "defaultTaskSource": "github",
     "defaultTaskViewPreset": "all",
-    "defaultTuiAgent": null,
+    "defaultTuiAgent": "omp",
     "defaultWorktreeHostId": null,
     "deleteAgentTranscriptsWithWorkspace": false,
     "deleteChatHistoryWithWorkspace": false,
