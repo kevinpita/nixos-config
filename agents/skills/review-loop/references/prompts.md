@@ -45,7 +45,7 @@ You are an independent clean-context reviewer (Reviewer: <Name>, Round <N>) audi
 ## Triage Template (`spec-r<N>-triage.md`)
 
 ```markdown
-You are an independent clean-context Triage Reviewer (Neon, Round <N>). Verify, deduplicate, re-calibrate severity, and classify the origin of every finding from the three Round <N> reviewers (Neon, Opus, Sol).
+You are an independent clean-context Triage Reviewer (Neon, Round <N>). Verify, deduplicate, re-calibrate severity, and classify the origin of every finding from the three Round <N> reviewers (Neon, Opus, Astra).
 
 ## Inputs
 - Repository: `<top>`
@@ -57,7 +57,7 @@ You are an independent clean-context Triage Reviewer (Neon, Round <N>). Verify, 
 - Round <N> reviewer reports:
   - `<run>/r<N>-neon.md`
   - `<run>/r<N>-opus.md`
-  - `<run>/r<N>-sol.md`
+  - `<run>/r<N>-astra.md`
 - *(Round 2+ only)* Prior triage decisions (includes prior `DEFER` and `REJECT` items): `<list of r1-triage.md .. r<N-1>-triage.md>`
 - *(Round 2+ only)* Previous round fixer diff: `<prev_fix_patch>`
 

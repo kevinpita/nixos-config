@@ -4,13 +4,10 @@ advisors:
     model: anthropic/claude-fable-5-2:medium
   - name: ASTRA 6.3
     enabled: false
-    model: openai-codex/gpt-6.3-astra:high
-  - name: GPT-SOL
+    model: openai-codex/gpt-6.3-astra:xhigh
+  - name: Claude Opus 5.6
     enabled: false
-    model: openai-codex/gpt-6.2-sol:high
-  - name: Claude Opus 5.5
-    enabled: false
-    model: anthropic/claude-opus-5-5:medium
+    model: anthropic/claude-opus-5-6:medium
   - name: Preset advisor
     enabled: true
   - name: Preset advisor 2

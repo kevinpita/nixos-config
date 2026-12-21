@@ -1,5 +1,5 @@
 ---
-description: Run an automated multi-model Orca review-fix loop (Neon on AGY, Opus and Sol on OMP) until High and Medium findings clear.
+description: Run an automated multi-model Orca review-fix loop (Neon on AGY, Opus and Astra on OMP) until High and Medium findings clear.
 argument-hint: '[base-ref or focus]'
 ---
 

@@ -1,9 +1,9 @@
-defaultThinkingLevel: high
+defaultThinkingLevel: medium
 modelProviderOrder:
   - anthropic
   - openai-codex
 modelRoles:
-  default: openai-codex/gpt-6.3-astra:high
+  default: openai-codex/gpt-6.3-astra:medium
   smol: openai-codex/gpt-6.3-astra:medium
   slow: openai-codex/gpt-6.3-astra:xhigh
   vision: openai-codex/gpt-6.3-astra:medium
@@ -12,7 +12,7 @@ modelRoles:
   tiny: openai-codex/gpt-6.1-terra:low
   memory: openai-codex/gpt-6.1-terra:low
   task: openai-codex/gpt-6.3-astra:medium
-  advisor: anthropic/claude-opus-5-5:high
+  advisor: anthropic/claude-opus-5-6:high
   advisor2: google-ai-ultra/gemini-4-neon:high
   image: openai-codex/gpt-image-2
   judge: "@smol"
@@ -23,10 +23,10 @@ modelPresets:
       default: openai-codex/gpt-6.1-terra:high
       smol: openai-codex/gpt-6.1-terra:low
       slow: openai-codex/gpt-6.1-terra:xhigh
-      vision: anthropic/claude-opus-5-5:medium
+      vision: anthropic/claude-opus-5-6:medium
       plan: openai-codex/gpt-6.1-terra:high
       task: openai-codex/gpt-6.1-terra:high
-      advisor: anthropic/claude-sonnet-5-5:medium
+      advisor: anthropic/claude-sonnet-5-6:medium
       advisor2: google-ai-ultra/gemini-4-neon:low
       commit: openai-codex/gpt-6.1-terra:medium
       tiny: openai-codex/gpt-6.1-terra:low
@@ -36,12 +36,12 @@ modelPresets:
   quick (sonnet):
     defaultThinkingLevel: medium
     modelRoles:
-      default: anthropic/claude-sonnet-5-5:medium
-      smol: anthropic/claude-sonnet-5-5:low
-      slow: anthropic/claude-sonnet-5-5:xhigh
-      vision: anthropic/claude-opus-5-5:medium
-      plan: anthropic/claude-sonnet-5-5:medium
-      task: anthropic/claude-sonnet-5-5:medium
+      default: anthropic/claude-sonnet-5-6:medium
+      smol: anthropic/claude-sonnet-5-6:low
+      slow: anthropic/claude-sonnet-5-6:xhigh
+      vision: anthropic/claude-opus-5-6:medium
+      plan: anthropic/claude-sonnet-5-6:medium
+      task: anthropic/claude-sonnet-5-6:medium
       advisor: openai-codex/gpt-6.1-terra:high
       advisor2: google-ai-ultra/gemini-4-neon:low
       commit: openai-codex/gpt-6.1-terra:medium
@@ -53,12 +53,12 @@ modelPresets:
     defaultThinkingLevel: medium
     modelRoles:
       default: anthropic/claude-fable-5-2:medium
-      smol: anthropic/claude-opus-5-5:medium
+      smol: anthropic/claude-opus-5-6:medium
       slow: anthropic/claude-fable-5-2:medium
-      vision: anthropic/claude-opus-5-5:medium
+      vision: anthropic/claude-opus-5-6:medium
       plan: anthropic/claude-fable-5-2:medium
       task: anthropic/claude-fable-5-2:medium
-      advisor: openai-codex/gpt-6.2-sol:high
+      advisor: openai-codex/gpt-6.3-astra:xhigh
       advisor2: google-ai-ultra/gemini-4-neon:high
       commit: openai-codex/gpt-6.1-terra:medium
       tiny: openai-codex/gpt-6.1-terra:low
@@ -68,29 +68,13 @@ modelPresets:
   code (opus):
     defaultThinkingLevel: medium
     modelRoles:
-      default: anthropic/claude-opus-5-5:medium
-      smol: anthropic/claude-opus-5-5:medium
-      slow: anthropic/claude-opus-5-5:high
-      vision: anthropic/claude-opus-5-5:medium
-      plan: anthropic/claude-opus-5-5:high
-      task: anthropic/claude-opus-5-5:medium
-      advisor: openai-codex/gpt-6.2-sol:high
-      advisor2: google-ai-ultra/gemini-4-neon:high
-      commit: openai-codex/gpt-6.1-terra:medium
-      tiny: openai-codex/gpt-6.1-terra:low
-      memory: openai-codex/gpt-6.1-terra:low
-      judge: "@smol"
-      image: openai-codex/gpt-image-2
-  code (sol):
-    defaultThinkingLevel: high
-    modelRoles:
-      default: openai-codex/gpt-6.2-sol:high
-      smol: openai-codex/gpt-6.2-sol:medium
-      slow: openai-codex/gpt-6.2-sol:xhigh
-      vision: openai-codex/gpt-6.2-sol:medium
-      plan: openai-codex/gpt-6.2-sol:xhigh
-      task: openai-codex/gpt-6.2-sol:high
-      advisor: anthropic/claude-opus-5-5:medium
+      default: anthropic/claude-opus-5-6:medium
+      smol: anthropic/claude-opus-5-6:medium
+      slow: anthropic/claude-opus-5-6:high
+      vision: anthropic/claude-opus-5-6:medium
+      plan: anthropic/claude-opus-5-6:high
+      task: anthropic/claude-opus-5-6:medium
+      advisor: openai-codex/gpt-6.3-astra:xhigh
       advisor2: google-ai-ultra/gemini-4-neon:high
       commit: openai-codex/gpt-6.1-terra:medium
       tiny: openai-codex/gpt-6.1-terra:low
@@ -98,15 +82,15 @@ modelPresets:
       judge: "@smol"
       image: openai-codex/gpt-image-2
   code (astra):
-    defaultThinkingLevel: high
+    defaultThinkingLevel: medium
     modelRoles:
-      default: openai-codex/gpt-6.3-astra:high
+      default: openai-codex/gpt-6.3-astra:medium
       smol: openai-codex/gpt-6.3-astra:medium
       slow: openai-codex/gpt-6.3-astra:xhigh
       vision: openai-codex/gpt-6.3-astra:medium
       plan: openai-codex/gpt-6.3-astra:xhigh
       task: openai-codex/gpt-6.3-astra:medium
-      advisor: anthropic/claude-opus-5-5:high
+      advisor: anthropic/claude-opus-5-6:high
       advisor2: google-ai-ultra/gemini-4-neon:high
       commit: openai-codex/gpt-6.1-terra:medium
       tiny: openai-codex/gpt-6.1-terra:low
@@ -123,7 +107,7 @@ modelPresets:
       plan: google-ai-ultra/gemini-4-neon:medium
       task: google-ai-ultra/gemini-4-neon:medium
       advisor: openai-codex/gpt-6.1-terra:high
-      advisor2: anthropic/claude-sonnet-5-5:medium
+      advisor2: anthropic/claude-sonnet-5-6:medium
       commit: openai-codex/gpt-6.1-terra:medium
       tiny: openai-codex/gpt-6.1-terra:low
       memory: openai-codex/gpt-6.1-terra:low
@@ -138,8 +122,8 @@ modelPresets:
       vision: google-ai-ultra/gemini-4-neon:medium
       plan: google-ai-ultra/gemini-4-neon:high
       task: google-ai-ultra/gemini-4-neon:high
-      advisor: anthropic/claude-opus-5-5:high
-      advisor2: openai-codex/gpt-6.2-sol:high
+      advisor: anthropic/claude-opus-5-6:high
+      advisor2: openai-codex/gpt-6.3-astra:xhigh
       commit: openai-codex/gpt-6.1-terra:medium
       tiny: openai-codex/gpt-6.1-terra:low
       memory: openai-codex/gpt-6.1-terra:low
@@ -186,8 +170,8 @@ modelPresets:
       vision: google-ai-ultra/gemini-4-neon:medium
       plan: google-ai-ultra/gemini-4-neon:high
       task: openai-codex/gpt-6.1-terra:xhigh
-      advisor: anthropic/claude-opus-5-5:high
-      advisor2: openai-codex/gpt-6.2-sol:high
+      advisor: anthropic/claude-opus-5-6:high
+      advisor2: openai-codex/gpt-6.3-astra:xhigh
       commit: openai-codex/gpt-6.1-terra:medium
       tiny: openai-codex/gpt-6.1-terra:low
       memory: openai-codex/gpt-6.1-terra:low
@@ -199,15 +183,15 @@ retry:
     task:
       - google-ai-ultra/gemini-4-neon:high
       - anthropic/claude-fable-5-2:medium
-      - anthropic/claude-opus-5-5:medium
-      - openai-codex/gpt-6.2-sol:high
+      - anthropic/claude-opus-5-6:medium
+      - openai-codex/gpt-6.3-astra:medium
     smol:
       - google-ai-ultra/gemini-4-neon:low
-      - anthropic/claude-sonnet-5-5:low
+      - anthropic/claude-sonnet-5-6:low
       - openai-codex/gpt-6.1-terra:medium
     commit:
       - google-ai-ultra/gemini-4-neon:low
-      - anthropic/claude-sonnet-5-5:low
+      - anthropic/claude-sonnet-5-6:low
       - openai-codex/gpt-6.1-terra:medium
     advisor: []
 task:

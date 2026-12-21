@@ -42,7 +42,7 @@ omp loads only the `*.md` files in `commands/` as commands.
 ## Model and skill evals
 
 1. Run `/eval create` in the project where you want to keep the cases. Describe a task and what counts as success. OMP drafts the inputs and checks. Approve them to save `.omp/evals/<name>/evals.json`.
-1. Run `/eval <name>` and select one or more models. To skip the picker, use explicit selectors, for example `/eval review ^openai-codex/gpt-6.3-astra:high --trials 2`.
+1. Run `/eval <name>` and select one or more models. To skip the picker, use explicit selectors, for example `/eval review ^openai-codex/gpt-6.3-astra:xhigh --trials 2`.
 1. Check the models, versions, and number of trials before you approve the run. Each model receives the same cases in a fresh working directory. Use only trusted tasks and fixtures. The working directory is not a sandbox.
 1. Open the `report.md` path in the reply. Compare results for the same task and check the cited evidence. Trial files, transcripts, and the approved suite snapshot stay under `$XDG_STATE_HOME/omp/evals/` (default `~/.local/state/omp/evals/`).
 
@@ -86,7 +86,7 @@ See its [package documentation](extensions/emphasis/README.md) for controls, own
 
 `config.yml` owns the default model assignments and reasoning effort. The `task` role selects the model for generic task workers. `task.agentModelOverrides` assigns models to bundled specialists without copying their prompts.
 
-There are no custom worker agents. To run a worker on a model, tag the model with `^provider/model` in the prompt. Add `:level` to pin its initial reasoning level, for example `^anthropic/claude-opus-5-5:high`. A tag without a level keeps the level that omp uses without one. Upstream omp supports the suffix and its completion: type `^opus:` before accepting a model completion to list matching models and their supported levels.
+There are no custom worker agents. To run a worker on a model, tag the model with `^provider/model` in the prompt. Add `:level` to pin its initial reasoning level, for example `^anthropic/claude-opus-5-6:high`. A tag without a level keeps the level that omp uses without one. Upstream omp supports the suffix and its completion: type `^opus:` before accepting a model completion to list matching models and their supported levels.
 
 A tagged worker has no fallback model for provider errors, such as capacity or rate limits. It retries its own model and then fails with an error that names that model. The main session has no fallback either. `modules/omp.nix` fixes this with an empty `retry.fallbackChains.default`, which a runtime settings edit cannot change. The chains of the named roles, such as `task` and `advisor`, stay in `config.yml`. One path stays open: when the tagged model has no usable login at spawn time, omp starts the worker on the main session's model and reports no error.
 
