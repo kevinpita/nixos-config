@@ -405,6 +405,15 @@ hl.window_rule({
     center = true,
 })
 
+-- Android lab: keep the emulator's phone window floating instead of tiling it.
+hl.window_rule({
+    name = "android-lab-emulator",
+    match = { class = "^(Emulator)$" },
+    float = true,
+    size = "470 900",
+    center = true,
+})
+
 -- Auto HDR switches the monitor to HDR for fullscreen HDR video, which looks
 -- washed out here. Browsers keep Hyprland's SDR tone mapping instead.
 hl.window_rule({
