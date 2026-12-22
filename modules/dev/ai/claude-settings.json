@@ -1,5 +1,5 @@
 {
-  "model": "fable",
+  "model": "opus",
   "hooks": {
     "SessionStart": [
       {
@@ -14,12 +14,12 @@
       }
     ]
   },
-  "tui": "fullscreen",
-  "theme": "custom:orca",
-  "preferredNotifChannel": "terminal_bell",
   "modelSettings": {
     "claude-fable-5-2": {
       "effortLevel": "high"
     }
-  }
+  },
+  "tui": "fullscreen",
+  "theme": "custom:orca",
+  "preferredNotifChannel": "terminal_bell"
 }
