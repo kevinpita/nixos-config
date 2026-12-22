@@ -222,3 +222,5 @@ tui:
   vimMode: true
 startup:
   changelogMode: hidden
+security:
+  enabled: true
