@@ -178,7 +178,7 @@ in
       ompBasePackage =
         assert lib.assertMsg (inputs.oh-my-pi.packages.${system}.default.version == ompNatives.version)
           "omp/natives.json pins omp ${ompNatives.version}, but the oh-my-pi input is another release. Run `update`.";
-        inputs.oh-my-pi.packages.${system}.default.override {
+        (inputs.oh-my-pi.packages.${system}.default.override {
           craneLib.buildPackage =
             { passthru, ... }:
             pkgs.runCommand "omp-native-prebuilt-${ompNatives.version}"
@@ -194,7 +194,21 @@ in
                 tar -xzOf "$src" "package/${passthru.platform.addon}" \
                   > "$out/lib/${passthru.platform.nativeLibrary}"
               '';
-        };
+        }).overrideAttrs
+          (old: {
+            # OpenCode Go uses an API key. The security auth gate accepts a
+            # provider key only when the provider declares the APIs its transport
+            # resolves, so add them to the auth rule and recompile the catalog.
+            patches = (old.patches or [ ]) ++ [ ../omp/patches/security-opencode-go.patch ];
+            # gen:compat loads pi_natives, which upstream prepares after preBuild.
+            buildPhase =
+              let
+                compile = "BUN_COMPILE_EXECUTABLE_PATH=";
+              in
+              assert lib.assertMsg (lib.hasInfix compile old.buildPhase)
+                "OMP build changed. Check where to regenerate the catalog before compilation.";
+              lib.replaceString compile "(cd packages/catalog && bun run gen:compat)\n${compile}" old.buildPhase;
+          });
       # pstack is a Claude Code plugin; omp loads that format through
       # --plugin-dir. Its poteto-mode scripts install commander into their own
       # directory on first run, which a store path cannot allow, so the

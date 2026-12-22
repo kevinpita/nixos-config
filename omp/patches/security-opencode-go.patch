@@ -1,0 +1,12 @@
+--- a/packages/catalog/src/compat/rules/auth/opencode-go.kdl
++++ b/packages/catalog/src/compat/rules/auth/opencode-go.kdl
+@@ -1,6 +1,9 @@
+ auth "opencode-go" {
+ 	name "OpenCode Go"
+ 	logo "opencode"
++	// OpenCode Go keys are subscription API keys; let security scans use the
++	// provider's own request auth for every API the Go gateway serves.
++	native-auth-api "openai-completions" "openai-responses" "anthropic-messages" "google-generative-ai"
+ 	login "api-key" {
+ 		// Go keys are minted from the same OpenCode Console after subscribing to Go,
+ 		// so the URL is identical for both OpenCode subscription providers.
