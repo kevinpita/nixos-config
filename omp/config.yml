@@ -13,7 +13,7 @@ modelRoles:
   memory: openai-codex/gpt-6.1-terra:low
   task: openai-codex/gpt-6.3-astra:medium
   advisor: anthropic/claude-opus-5-6:high
-  advisor2: google-ai-ultra/gemini-4-neon:high
+  advisor2: null
   image: openai-codex/gpt-image-2
   judge: "@smol"
 modelPresets:
@@ -27,7 +27,7 @@ modelPresets:
       plan: openai-codex/gpt-6.1-terra:high
       task: openai-codex/gpt-6.1-terra:high
       advisor: anthropic/claude-sonnet-5-6:medium
-      advisor2: google-ai-ultra/gemini-4-neon:low
+      advisor2: null
       commit: openai-codex/gpt-6.1-terra:medium
       tiny: openai-codex/gpt-6.1-terra:low
       memory: openai-codex/gpt-6.1-terra:low
@@ -43,7 +43,7 @@ modelPresets:
       plan: anthropic/claude-sonnet-5-6:medium
       task: anthropic/claude-sonnet-5-6:medium
       advisor: openai-codex/gpt-6.1-terra:high
-      advisor2: google-ai-ultra/gemini-4-neon:low
+      advisor2: null
       commit: openai-codex/gpt-6.1-terra:medium
       tiny: openai-codex/gpt-6.1-terra:low
       memory: openai-codex/gpt-6.1-terra:low
@@ -59,7 +59,7 @@ modelPresets:
       plan: anthropic/claude-fable-5-2:medium
       task: anthropic/claude-fable-5-2:medium
       advisor: openai-codex/gpt-6.3-astra:xhigh
-      advisor2: google-ai-ultra/gemini-4-neon:high
+      advisor2: null
       commit: openai-codex/gpt-6.1-terra:medium
       tiny: openai-codex/gpt-6.1-terra:low
       memory: openai-codex/gpt-6.1-terra:low
@@ -75,7 +75,7 @@ modelPresets:
       plan: anthropic/claude-opus-5-6:high
       task: anthropic/claude-opus-5-6:medium
       advisor: openai-codex/gpt-6.3-astra:xhigh
-      advisor2: google-ai-ultra/gemini-4-neon:high
+      advisor2: null
       commit: openai-codex/gpt-6.1-terra:medium
       tiny: openai-codex/gpt-6.1-terra:low
       memory: openai-codex/gpt-6.1-terra:low
@@ -91,7 +91,7 @@ modelPresets:
       plan: openai-codex/gpt-6.3-astra:xhigh
       task: openai-codex/gpt-6.3-astra:medium
       advisor: anthropic/claude-opus-5-6:high
-      advisor2: google-ai-ultra/gemini-4-neon:high
+      advisor2: null
       commit: openai-codex/gpt-6.1-terra:medium
       tiny: openai-codex/gpt-6.1-terra:low
       memory: openai-codex/gpt-6.1-terra:low
