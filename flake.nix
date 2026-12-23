@@ -116,7 +116,7 @@
     # A release tag, because the prebuilt native addon in omp/natives.json
     # matches only the tagged source. omp-pin-release moves both together.
     oh-my-pi = {
-      url = "github:can1357/oh-my-pi/v19.8.11";
+      url = "github:can1357/oh-my-pi/v19.8.12";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
