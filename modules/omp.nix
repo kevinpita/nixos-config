@@ -346,6 +346,17 @@ in
               --set-default IMPECCABLE_NO_TELEMETRY 1 \
               --set-default IMPECCABLE_LIVE_COPY_AGENT chat
           '';
+      # In nixpkgs, `obsidian` starts the desktop app and `obsidian-cli` is the CLI.
+      obsidianCliSkill = pkgs.runCommand "obsidian-cli-skill" { } ''
+        mkdir "$out"
+        skill="$out/obsidian-cli"
+        cp -r ${inputs.obsidian-skills}/plugins/obsidian/skills/obsidian-cli "$skill"
+        chmod -R u+w "$skill"
+        sed -i 's/\bobsidian\([ `]\)/obsidian-cli\1/g' "$skill/SKILL.md"
+        substituteInPlace "$skill/SKILL.md" \
+          --replace-fail 'Requires Obsidian to be open.' \
+            'Requires Obsidian to be open. Never run `obsidian`: on this system it opens the desktop app.'
+      '';
       withExternalSkills =
         skills:
         pkgs.runCommand "external-skills" { } ''
@@ -362,7 +373,7 @@ in
             ${inputs.awesome-copilot}/skills/create-readme \
             ${inputs.awesome-copilot}/skills/github-actions-hardening \
             ${inputs.cursor-plugins}/thermos/skills/thermo-nuclear-code-quality-review \
-            ${inputs.obsidian-skills}/plugins/obsidian/skills/obsidian-cli \
+            ${obsidianCliSkill}/obsidian-cli \
             ${inputs.obsidian-skills}/plugins/obsidian/skills/obsidian-markdown \
             ${inputs.grafana-skills}/skills/grafana-core/grafana-oss \
             ${inputs.gh-stack-skills}/skills/gh-stack \
