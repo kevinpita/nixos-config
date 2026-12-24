@@ -170,11 +170,11 @@
     "codex-cli-nix": {
       "flake": false,
       "locked": {
-        "lastModified": 1797991962,
-        "narHash": "sha256-/oRb2qJNXByruxBARsA52yjVPEgsF9bvZPv6WQAbBwE=",
+        "lastModified": 1798133119,
+        "narHash": "sha256-ftoQ8Hga///080/uDdj8IYuLx0vCXaBXkVYwpVJSYFc=",
         "owner": "sadjow",
         "repo": "codex-cli-nix",
-        "rev": "356bfab7ba86abe4628985963bdd8f5fa28b7271",
+        "rev": "6f8c597fd81e3cc2a53e15e8376b8ecc6f41b367",
         "type": "github"
       },
       "original": {
@@ -223,11 +223,11 @@
     "cursor-plugins": {
       "flake": false,
       "locked": {
-        "lastModified": 1798085359,
-        "narHash": "sha256-MbdtWja97U6IV2Xr91OLgkw0PAx6dDo3vtPusQF4qgc=",
+        "lastModified": 1798099893,
+        "narHash": "sha256-+RaJW4cvR+7SvZq0uh+faBudr1VOwdbv0gTsxJz2e3o=",
         "owner": "cursor",
         "repo": "plugins",
-        "rev": "b4dd22336193349fc85f21956cda8abb8e7ae0cb",
+        "rev": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
         "type": "github"
       },
       "original": {
@@ -529,11 +529,11 @@
     "grafana-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1793134833,
-        "narHash": "sha256-PAeYV+ZJWO6eoz+w2v0TsD3TYbkfWnvVrx3yHXmtkNU=",
+        "lastModified": 1798121492,
+        "narHash": "sha256-lcPR3J2Fjetp/s+i1nCnDxeDNt+J+fmSCiOjGQZf9q4=",
         "owner": "grafana",
         "repo": "skills",
-        "rev": "8fb72a527961f05e708f53d2a0500709e12d7970",
+        "rev": "dabe5c7b560e7db1067efd0e9a62be3204cd18e8",
         "type": "github"
       },
       "original": {
@@ -657,11 +657,11 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1798077389,
-        "narHash": "sha256-HzpY/kxVC9ibpN01D1XIcLcpTbLNIZ8JG9Go00nyDyw=",
+        "lastModified": 1798148380,
+        "narHash": "sha256-MUDteOJWvdve7Si9mp6aPs4BVapZ4a9aTD1ZBB72Au8=",
         "owner": "pbakaus",
         "repo": "impeccable",
-        "rev": "a6ee310ec2cd7dd51334d47a111dd25fc38ecdef",
+        "rev": "dfc1d237aa85aace4f0a0b5d3dfd14a41626803a",
         "type": "github"
       },
       "original": {
@@ -1068,11 +1068,11 @@
     "pstack": {
       "flake": false,
       "locked": {
-        "lastModified": 1798080738,
-        "narHash": "sha256-OJUKGxqIjvXa9K4muEJjH6353uKlfCoaMEuI5JYPfaw=",
+        "lastModified": 1798128584,
+        "narHash": "sha256-PRD6XLseiWjj5IHMmxhRkXVZY8tIcDAXj824rfstlKc=",
         "owner": "michael-denyer",
         "repo": "pstack-claude",
-        "rev": "8c884415949b760d67671f030ee275be78cf7dbd",
+        "rev": "6c45794659d458f30857cb78880a4f926cda7a75",
         "type": "github"
       },
       "original": {
