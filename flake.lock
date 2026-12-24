@@ -223,11 +223,11 @@
     "cursor-plugins": {
       "flake": false,
       "locked": {
-        "lastModified": 1798042641,
-        "narHash": "sha256-P0EWG2PCICSTnRClhlsKOX9J6obduY3hp7d402oF2Gw=",
+        "lastModified": 1798085359,
+        "narHash": "sha256-MbdtWja97U6IV2Xr91OLgkw0PAx6dDo3vtPusQF4qgc=",
         "owner": "cursor",
         "repo": "plugins",
-        "rev": "200f83121db39557df1aaed3bd11738d6b4f2eff",
+        "rev": "b4dd22336193349fc85f21956cda8abb8e7ae0cb",
         "type": "github"
       },
       "original": {
@@ -621,11 +621,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798047849,
-        "narHash": "sha256-2i31FPtlkkKcV4AMkHLDzn9FttfS43mB614vQ1CWMcY=",
+        "lastModified": 1798081427,
+        "narHash": "sha256-jG8yArUAT/y+3AZhlIkb5jQvKiLwk5zS7Osvq5U5FvY=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "ed41c13dd52700787c21d860c1a916e142d2bd44",
+        "rev": "46141248e1f027240150fe3c140c25ec66523efa",
         "type": "github"
       },
       "original": {
@@ -657,11 +657,11 @@
     "impeccable": {
       "flake": false,
       "locked": {
-        "lastModified": 1798034458,
-        "narHash": "sha256-YVq8Ma3xrifD1Y4DmY/Md8pmypl5YZCselkEZjf0OBg=",
+        "lastModified": 1798077389,
+        "narHash": "sha256-HzpY/kxVC9ibpN01D1XIcLcpTbLNIZ8JG9Go00nyDyw=",
         "owner": "pbakaus",
         "repo": "impeccable",
-        "rev": "3c761b60f7ef4c27c8254692b7138b63ff9a90df",
+        "rev": "a6ee310ec2cd7dd51334d47a111dd25fc38ecdef",
         "type": "github"
       },
       "original": {
@@ -1019,16 +1019,16 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1798043088,
-        "narHash": "sha256-xGklXs4aYwpBAMhraWDKwbQznk4sRxkvUX0Q42isz9k=",
+        "lastModified": 1798085599,
+        "narHash": "sha256-LC04SwJXVaCCrEC/1Mr9U0Ta1R7xuPJKGK71JzT0qTo=",
         "owner": "can1357",
         "repo": "oh-my-pi",
-        "rev": "a3ee8733b028615be70b7cad9983c6acb47d6570",
+        "rev": "93dc247fba5eb370a3cc9c4b089cb36c52d3c799",
         "type": "github"
       },
       "original": {
         "owner": "can1357",
-        "ref": "v19.8.12",
+        "ref": "v19.8.13",
         "repo": "oh-my-pi",
         "type": "github"
       }
@@ -1068,11 +1068,11 @@
     "pstack": {
       "flake": false,
       "locked": {
-        "lastModified": 1798044402,
-        "narHash": "sha256-XjT1Ult9cEYnrW7kfzb6uUfoLgCBxNg9tMfXmZrZhjQ=",
+        "lastModified": 1798080738,
+        "narHash": "sha256-OJUKGxqIjvXa9K4muEJjH6353uKlfCoaMEuI5JYPfaw=",
         "owner": "michael-denyer",
         "repo": "pstack-claude",
-        "rev": "bc412c4a49144202abf69a9c51abc3b85829abca",
+        "rev": "8c884415949b760d67671f030ee275be78cf7dbd",
         "type": "github"
       },
       "original": {
