@@ -1,8 +1,8 @@
 /**
  * /preset [name]: switch this session to a model preset.
  *
- * The built-in `/modelpreset switch` writes the roles of the preset into the
- * global config.yml, which this repo tracks. `/preset` puts the same roles in
+ * The built-in `/modelpreset switch` records the preset as `modelPreset` in the
+ * global config.yml, which this repo tracks. `/preset` puts the preset roles in
  * the runtime override layer, the one that `--model` and `--smol` use, so
  * config.yml does not change. It records the preset name in the session and
  * applies the roles again when the session is resumed. omp restores the main

@@ -66,9 +66,9 @@ modelPresets:
       judge: "@smol"
       image: openai-codex/gpt-image-2
   code (opus):
-    defaultThinkingLevel: medium
+    defaultThinkingLevel: high
     modelRoles:
-      default: anthropic/claude-opus-5-6:medium
+      default: anthropic/claude-opus-5-6:high
       smol: anthropic/claude-opus-5-6:medium
       slow: anthropic/claude-opus-5-6:high
       vision: anthropic/claude-opus-5-6:medium
@@ -224,3 +224,4 @@ startup:
   changelogMode: hidden
 security:
   enabled: true
+modelPreset: code (opus)

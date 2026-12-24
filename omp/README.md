@@ -101,7 +101,7 @@ Keep providers available for manual selection when only their default routes cha
 `config.yml` also holds the named presets under `modelPresets`. There are two ways to switch:
 
 - `/preset [name]` switches the current session only, and `config.yml` does not change. Without a name, it shows a list. The session records the preset, so a resumed session gets its roles back. A new session or a fork in the same omp process stays on the preset.
-- `/modelpreset switch <name>` is the built-in command. It writes the roles into `config.yml`, so use it to change the default for all sessions, and commit the result.
+- `/modelpreset switch <name>` is the built-in command. It also records the preset name as `modelPreset` in `config.yml`, so use it to change the default for new sessions, and commit the result.
 
 `/preset deepseek-flash` and `/preset deepseek-flash-fast` use the selected DeepSeek V4.1 variant for the session and its workers. The extension turns off the advisor when a preset sets both `advisor` and `advisor2` to `null`. Without the extension, omp can fall back to `slow` for reviews.
 
