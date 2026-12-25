@@ -2,22 +2,31 @@
   flake.modules.nixos.thinkpad-laptop =
     { lib, pkgs, ... }:
     let
+      keyboardBacklightLevel = "/sys/class/leds/tpacpi::kbd_backlight/brightness_hw_changed";
       keyboardBacklightOsd = pkgs.writeTextFile {
         name = "keyboard-backlight-osd";
         destination = "/bin/keyboard-backlight-osd";
         executable = true;
         text = ''
           #!${lib.getExe pkgs.python3}
-          from pathlib import Path
+          import errno
+          import os
+          import select
           from subprocess import DEVNULL, run
-          from time import sleep
 
-          brightness_file = Path("/sys/class/leds/tpacpi::kbd_backlight/brightness")
           dms = "${lib.getExe pkgs.dux-shell}"
           percentages = {0: "0", 1: "51", 2: "100"}
 
+          # The kernel notifies this file when the keyboard changes the level. It
+          # has no data before the first change. Each read arms the next poll.
+          level_file = os.open("${keyboardBacklightLevel}", os.O_RDONLY)
+
           def read_level():
-              return int(brightness_file.read_text().strip())
+              try:
+                  return int(os.pread(level_file, 16, 0))
+              except OSError as error:
+                  if error.errno != errno.ENODATA:
+                      raise
 
           def show_osd(level):
               percentage = percentages.get(level)
@@ -30,14 +39,12 @@
                   check=False,
               )
 
-          previous = read_level()
+          read_level()
+          poller = select.poll()
+          poller.register(level_file, select.POLLPRI)
           while True:
-              sleep(0.1)
-              current = read_level()
-              if current == previous:
-                  continue
-              previous = current
-              show_osd(current)
+              poller.poll()
+              show_osd(read_level())
         '';
       };
       micMuteLed = pkgs.writeShellApplication {
@@ -101,7 +108,7 @@
         ];
         partOf = [ "graphical-session.target" ];
         wantedBy = [ "graphical-session.target" ];
-        unitConfig.ConditionPathExists = "/sys/class/leds/tpacpi::kbd_backlight/brightness";
+        unitConfig.ConditionPathExists = keyboardBacklightLevel;
         serviceConfig = {
           ExecStart = "${keyboardBacklightOsd}/bin/keyboard-backlight-osd";
           Restart = "on-failure";
