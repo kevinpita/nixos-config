@@ -3,6 +3,20 @@
   flake.modules.nixos.base = {
     hardware.enableAllFirmware = true;
     system.stateVersion = "24.05";
+
+    # When memory runs out, prefer a build as the victim over a service or the
+    # desktop session.
+    systemd.services.nix-daemon.serviceConfig.OOMScoreAdjust = 250;
+  };
+
+  flake.modules.nixos.workstation = {
+    # Builds yield to the desktop session. CPU weights apply between sibling
+    # slices, so the daemon needs a slice next to user.slice.
+    systemd.slices.nixbuild.sliceConfig.CPUWeight = 20;
+    systemd.services.nix-daemon.serviceConfig.Slice = "nixbuild.slice";
+
+    # Keep an overdue weekly run out of the first minutes after boot.
+    systemd.timers.nh-clean.timerConfig.RandomizedDelaySec = "1h";
   };
 
   flake.modules.nixos.cli = { pkgs, username, ... }: {

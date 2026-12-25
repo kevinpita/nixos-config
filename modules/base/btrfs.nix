@@ -7,4 +7,10 @@
       interval = "weekly";
     };
   };
+
+  # Keep an overdue weekly run out of the first minutes after boot. The key is
+  # the template: a "btrfs-scrub@-" timer would replace it, not extend it.
+  flake.modules.nixos.workstation = {
+    systemd.timers."btrfs-scrub@".timerConfig.RandomizedDelaySec = "1h";
+  };
 }

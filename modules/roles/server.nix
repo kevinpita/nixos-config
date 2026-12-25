@@ -34,8 +34,5 @@
         daemonCPUSchedPolicy = "batch";
         daemonIOSchedClass = "idle";
       };
-
-      # When memory runs out, prefer a build as the victim over a service.
-      systemd.services.nix-daemon.serviceConfig.OOMScoreAdjust = 250;
     };
 }
