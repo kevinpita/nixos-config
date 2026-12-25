@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Share test</title>
+<style>
+  :root { color-scheme: light dark; font: 15px/1.5 Inter, system-ui, sans-serif; }
+  body { max-width: 1100px; margin: 24px auto; padding: 0 24px; }
+  h1 { font-size: 20px; margin: 0 0 16px; }
+  button { font: inherit; padding: 8px 16px; margin-right: 8px; }
+  video { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 16px 0; background: #777; object-fit: contain; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0 0 16px; }
+  dt { opacity: .7; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  #problem { color: #d33; font-weight: 600; }
+  ol { padding-left: 20px; font-variant-numeric: tabular-nums; }
+</style>
+<h1>What this app captures and sends to the call</h1>
+<button id="share">Share screen</button><button id="stop" disabled>Stop</button>
+<video id="view" autoplay muted playsinline></video>
+<dl>
+  <dt>App</dt><dd id="app"></dd>
+  <dt>Source, as the app reports it</dt><dd id="source">None</dd>
+  <dt>Received size</dt><dd id="size">-</dd>
+  <dt>New images per second</dt><dd id="fps">-</dd>
+  <dt>Last new image</dt><dd id="age">-</dd>
+  <dt>Problem</dt><dd id="problem"></dd>
+</dl>
+<ol id="log"></ol>
+<script>
+  const $ = id => document.getElementById(id);
+  const view = $("view");
+  const probe = new OffscreenCanvas(64, 36).getContext("2d", { willReadFrequently: true });
+  const agent = navigator.userAgent.match(/(Electron|Chrome|Firefox)\/[\d.]+/g) ?? [navigator.userAgent];
+  let stream, frames = [], lastSize = "", startedAt = 0;
+
+  $("app").textContent = agent.at(-1).startsWith("Electron") ? `${agent.at(-1)} (like Slack)` : `${agent[0]} (like Meet)`;
+
+  function log(text) {
+    const item = document.createElement("li");
+    item.textContent = `${new Date().toLocaleTimeString()}  ${text}`;
+    $("log").prepend(item);
+  }
+
+  function stop(reason) {
+    if (!stream) return;
+    stream.getTracks().forEach(track => track.stop());
+    stream = view.srcObject = null;
+    $("source").textContent = "None";
+    $("size").textContent = $("fps").textContent = $("age").textContent = "-";
+    $("problem").textContent = "";
+    $("stop").disabled = true;
+    log(reason);
+  }
+
+  $("share").onclick = async () => {
+    log("Asked for a source");
+    let next;
+    try {
+      next = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false });
+    } catch (error) {
+      $("problem").textContent = `No source: ${error.name}: ${error.message}`;
+      return log($("problem").textContent);
+    }
+    stop("Replaced by a new source");
+    stream = next;
+    frames = [];
+    lastSize = "";
+    startedAt = performance.now();
+    const track = stream.getVideoTracks()[0];
+    track.onended = () => stop("The source ended");
+    $("source").textContent = `${track.getSettings().displaySurface ?? "unknown"}: ${track.label}`;
+    $("problem").textContent = "";
+    $("stop").disabled = false;
+    log(`Sharing ${$("source").textContent}`);
+    view.srcObject = stream;
+  };
+  $("stop").onclick = () => stop("Stopped");
+
+  view.requestVideoFrameCallback(function onFrame(now, frame) {
+    frames.push(now);
+    const size = `${frame.width} x ${frame.height}`;
+    if (size !== lastSize) log(`Received size: ${lastSize = size}`);
+    view.requestVideoFrameCallback(onFrame);
+  });
+
+  function isBlack() {
+    probe.drawImage(view, 0, 0, 64, 36);
+    return probe.getImageData(0, 0, 64, 36).data.every((value, index) => index % 4 === 3 || value < 8);
+  }
+
+  setInterval(() => {
+    if (!stream) return;
+    const now = performance.now();
+    const last = frames.at(-1);
+    frames = frames.filter(time => time > now - 1000);
+    $("fps").textContent = frames.length;
+    $("size").textContent = lastSize || "-";
+    if (last === undefined) {
+      if (now - startedAt > 5000) $("problem").textContent = "No image received";
+      return;
+    }
+    if (!frames.length) frames = [last];
+    $("age").textContent = `${((now - last) / 1000).toFixed(1)} s ago (a still source sends few images)`;
+    $("problem").textContent = isBlack() ? "The image is black" : "";
+  }, 500);
+</script>
+</html>

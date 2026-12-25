@@ -31,9 +31,17 @@ Local plugin source, helper commands, and upstream patches are installed through
 
 Use `plugins/` for a local DMS feature. Its matching module under `modules/hyprland/` registers the plugin in `programs.nixos-hyprland.dmsPlugins` and supplies helper executables or service integration. The option links the plugin and restarts DMS when it changes. A directory here alone does not install a plugin. Keep external command dependencies in Nix rather than relying on whatever happens to be in the shell's PATH.
 
-Use `patches/` only for changes to upstream packaged behavior. The module that applies a patch owns its build integration. Recheck patches when updating DMS, because upstream source changes can make them fail to apply.
+Use `patches/` only for changes to upstream packaged behavior. The module that applies a patch owns its build integration. Recheck a patch when updating the source it changes, because upstream changes can make it fail to apply.
 
 Keep shared preferences in Git. Store per-user history and frequently changing runtime state outside the checkout.
+
+## Screen sharing
+
+Apps open the share menu through the Hyprland portal. `modules/hyprland/desktop.nix` configures the menu and adds a **Workspaces** page to it with a patch. The portal does not tell the menu whether the app asked for a window or a screen, so the menu always opens on **Windows**.
+
+**Allow a restore token** lets the app reuse the choice. Chrome needs it, or the menu opens a second time. If the chosen window closes before the app reuses the choice, the portal shares another window of the same app without asking. Clear the checkbox when that would matter.
+
+Run `share-test` to check what a call would receive without joining one. `share-test meet` opens the test page in the browser. `share-test slack` opens it in Electron and requests the screen the way Slack does. The page reports the received size, the image rate, and a black or missing image. It does not reproduce the servers or the video compression of Meet and Slack.
 
 ## AI usage
 

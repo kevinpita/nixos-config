@@ -66,6 +66,17 @@
           platforms = lib.platforms.linux;
         };
       });
+      # The release cannot share workspaces and opens no menu for some outputs.
+      sharePicker = pkgs.hyprland-preview-share-picker.overrideAttrs {
+        src = pkgs.fetchFromGitHub {
+          owner = "WhySoBad";
+          repo = "hyprland-preview-share-picker";
+          rev = "b7afe5932d752030c5a36e309bd768b8360fca90";
+          fetchSubmodules = true;
+          hash = "sha256-1bxbuz5Vudru5hiCd64KndJMV6yL/ILx/J9JRm6BdQ0=";
+        };
+        patches = [ ../../hyprland/patches/share-picker-workspaces.patch ];
+      };
       superDoubleTap = pkgs.writeShellApplication {
         name = "super-double-tap";
         runtimeInputs = with pkgs; [
@@ -170,6 +181,7 @@
               nixos-artwork.wallpapers.catppuccin-mocha
               omasnap
               playerctl
+              share-test
               superDoubleTap
             ];
 
@@ -217,13 +229,15 @@
               "hypr/xdph.conf".text = ''
                 screencopy {
                   cursor_mode = 2
-                  custom_picker_binary = ${lib.getExe pkgs.hyprland-preview-share-picker}
+                  # Chrome opens a second session after the choice. Without a token the menu opens twice.
+                  allow_token_by_default = true
+                  custom_picker_binary = ${lib.getExe sharePicker}
                 }
               '';
               "hyprland-preview-share-picker/config.yaml".text = ''
                 stylesheets: [style.css]
-                default_page: outputs
-                hide_token_restore: true
+                default_page: windows
+                hide_token_restore: false
                 window:
                   width: 1000
                   height: 560
@@ -239,7 +253,7 @@
                   spacing: 12
                   show_label: true
                 region:
-                  command: ${lib.getExe pkgs.slurp} -f '%o@%x,%y,%w,%h'
+                  command: ${lib.getExe pkgs.slurp} -f '%o@%X,%Y,%w,%h'
               '';
               "hyprland-preview-share-picker/style.css".text = ''
                 * {
@@ -309,6 +323,13 @@
                 }
                 .region-button:hover {
                   background: #45475a;
+                }
+                .restore-button {
+                  margin: 0 24px 16px;
+                }
+                .restore-button check {
+                  background: #313244;
+                  border: 1px solid #6c7086;
                 }
               '';
             };

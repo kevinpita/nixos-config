@@ -19,6 +19,7 @@
       grubTheme = inputs.nixos-grub-themes.packages.${final.stdenv.hostPlatform.system}.nixos;
     };
     rea = final.callPackage ../packages/rea/package.nix { };
+    share-test = final.callPackage ../packages/share-test/package.nix { };
   };
 
   perSystem =

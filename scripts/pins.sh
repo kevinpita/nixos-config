@@ -76,6 +76,7 @@ pin orca packages/orca/package.nix "$version" newest_release stablyai/orca
 pin rea packages/rea/package.nix "$version" newest_tag morluto/rea rea-agents-
 pin helm modules/cloud/kubernetes-client.nix "$version" newest_tag helm/helm v '3\.'
 pin omasnap modules/hyprland/desktop.nix "$version" newest_tag omacom/omasnap v
+pin hyprland-preview-share-picker modules/hyprland/desktop.nix "$revision" newest_commit WhySoBad/hyprland-preview-share-picker
 pin dank-calculator modules/hyprland/calculator.nix "$revision" newest_tag rochacbruno/DankCalculator ""
 pin dms-dankcalendar modules/hyprland/dank-calendar.nix "$revision" newest_commit arqueon/dms-dankcalendar
 pin dms-emoji-launcher modules/hyprland/dms-emoji-launcher.nix "$revision" newest_commit devnullvoid/dms-emoji-launcher

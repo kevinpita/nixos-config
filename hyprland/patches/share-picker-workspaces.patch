@@ -1,0 +1,272 @@
+diff --git a/src/app.rs b/src/app.rs
+index a073f07..e38517b 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -23,6 +23,7 @@ use crate::views::View;
+ use crate::views::outputs::OutputsView;
+ use crate::views::region::RegionView;
+ use crate::views::windows::WindowsView;
++use crate::views::workspaces::{Workspace, WorkspacesView};
+ 
+ const APP_ID: &str = "ch.wysbd.hyprland-preview-share-picker";
+ 
+@@ -31,7 +32,13 @@ pub struct App {
+ }
+ 
+ impl App {
+-    pub fn build(interactive_debug: bool, config: Config, toplevels: Vec<Toplevel>, restore_token: bool) -> Self {
++    pub fn build(
++        interactive_debug: bool,
++        config: Config,
++        toplevels: Vec<Toplevel>,
++        workspaces: Vec<Workspace>,
++        restore_token: bool,
++    ) -> Self {
+         let gtk_app = Application::builder().application_id(APP_ID).build();
+ 
+         let app = Self { gtk_app };
+@@ -54,7 +61,7 @@ impl App {
+ 
+         app.gtk_app.connect_activate(move |app| {
+             log::debug!("gtk app is activated");
+-            build_ui(app, &config, &toplevels, restore_token);
++            build_ui(app, &config, &toplevels, &workspaces, restore_token);
+         });
+ 
+         app
+@@ -66,7 +73,13 @@ impl App {
+     }
+ }
+ 
+-fn build_ui(app: &Application, config: &Config, toplevels: &[Toplevel], default_restore_token: bool) {
++fn build_ui(
++    app: &Application,
++    config: &Config,
++    toplevels: &[Toplevel],
++    workspaces: &[Workspace],
++    default_restore_token: bool,
++) {
+     let window = build_window(app, config);
+     log::debug!("built application window");
+     let window_container = Box::new(gtk4::Orientation::Vertical, 0);
+@@ -111,6 +124,12 @@ fn build_ui(app: &Application, config: &Config, toplevels: &[Toplevel], default_
+         Err(err) => log::error!("unable to build windows view: {err}"),
+     };
+ 
++    // the portal sends no workspaces when the compositor cannot share them
++    if !workspaces.is_empty() {
++        let view = WorkspacesView::new(workspaces, config);
++        notebook.append_page(&view.build(), Some(&view.label()));
++    }
++
+     match OutputsView::new(&con, config) {
+         Ok(view) => {
+             let page_num = notebook.append_page(&view.build(), Some(&view.label()));
+diff --git a/src/main.rs b/src/main.rs
+index 7127ebc..8b1e5c8 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -14,6 +14,8 @@ mod config;
+ mod image;
+ mod views;
+ 
++use views::workspaces::Workspace;
++
+ #[tokio::main]
+ async fn main() -> Result<(), Box<dyn std::error::Error>> {
+     let cli = Cli::parse();
+@@ -44,7 +46,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
+             log::debug!("using config: {config:#?}");
+             log::debug!("got toplevels {toplevels:#?}");
+ 
+-            let app = App::build(cli.inspect, config, toplevels, cli.allow_token_by_default);
++            let workspaces = Workspace::parse_list(&std::env::var("XDPH_WORKSPACE_SHARING_LIST_V3").unwrap_or_default());
++            log::debug!("got workspaces {workspaces:#?}");
++
++            let app = App::build(cli.inspect, config, toplevels, workspaces, cli.allow_token_by_default);
+             app.run();
+         }
+         Some(cli::Command::Schema) => {
+diff --git a/src/views/mod.rs b/src/views/mod.rs
+index 8d6686e..f2f2fd0 100644
+--- a/src/views/mod.rs
++++ b/src/views/mod.rs
+@@ -3,6 +3,7 @@ use gtk4::{Label, ScrolledWindow};
+ pub mod outputs;
+ pub mod region;
+ pub mod windows;
++pub mod workspaces;
+ 
+ pub trait View {
+     fn build(&self) -> ScrolledWindow;
+diff --git a/src/views/workspaces.rs b/src/views/workspaces.rs
+new file mode 100644
+index 0000000..735f8c0
+--- /dev/null
++++ b/src/views/workspaces.rs
+@@ -0,0 +1,165 @@
++use std::collections::HashMap;
++use std::io::{Read, Write};
++use std::os::unix::net::UnixStream;
++
++use glib::variant::ToVariant;
++use gtk4::prelude::{BoxExt, FlowBoxChildExt, WidgetExt};
++use gtk4::{Box, FlowBox, Label, ScrolledWindow};
++
++use super::View;
++use crate::config::Config;
++
++/// Workspace as listed by the portal in `XDPH_WORKSPACE_SHARING_LIST_V3`
++#[derive(Debug, PartialEq)]
++pub struct Workspace {
++    id: u64,
++    name: String,
++    outputs: Vec<String>,
++}
++
++impl Workspace {
++    /// Every entry is `<id>[HN>]<len>:<name>[HM>]<count>:` followed by `<len>:<output>` per output and `[HE>]`.
++    /// Lengths are in bytes, because names may contain the separators.
++    pub fn parse_list(mut list: &str) -> Vec<Workspace> {
++        let mut workspaces = Vec::new();
++        while !list.is_empty() {
++            let Some(workspace) = Self::parse_entry(&mut list) else {
++                log::warn!("invalid workspace list at '{list}'");
++                break;
++            };
++            workspaces.push(workspace);
++        }
++        workspaces
++    }
++
++    fn parse_entry(list: &mut &str) -> Option<Workspace> {
++        let id = take_until(list, "[HN>]")?.parse().ok()?;
++        let name = take_sized(list)?;
++        *list = list.strip_prefix("[HM>]")?;
++        let count: usize = take_until(list, ":")?.parse().ok()?;
++        let outputs = (0..count).map(|_| take_sized(list)).collect::<Option<_>>()?;
++        *list = list.strip_prefix("[HE>]")?;
++        Some(Workspace { id, name, outputs })
++    }
++}
++
++fn take_until<'a>(list: &mut &'a str, separator: &str) -> Option<&'a str> {
++    let (value, rest) = list.split_once(separator)?;
++    *list = rest;
++    Some(value)
++}
++
++fn take_sized(list: &mut &str) -> Option<String> {
++    let size: usize = take_until(list, ":")?.parse().ok()?;
++    let (value, rest) = list.split_at_checked(size)?;
++    *list = rest;
++    Some(value.to_string())
++}
++
++pub struct WorkspacesView<'a> {
++    workspaces: &'a [Workspace],
++    config: &'a Config,
++}
++
++impl<'a> WorkspacesView<'a> {
++    pub fn new(workspaces: &'a [Workspace], config: &'a Config) -> Self {
++        Self { workspaces, config }
++    }
++
++    fn build_card(&self, workspace: &Workspace, windows: &[String]) -> Box {
++        let card = Box::builder()
++            .orientation(gtk4::Orientation::Vertical)
++            .css_classes([self.config.classes.image_card.as_str()])
++            .build();
++        let title = format!("{} ({})", workspace.name, workspace.outputs.join(", "));
++        card.append(&Label::builder().label(title).css_classes([self.config.classes.tab_label.as_str()]).build());
++        let empty = [String::from("Empty")];
++        for window in if windows.is_empty() { &empty } else { windows } {
++            card.append(
++                &Label::builder()
++                    .label(window.as_str())
++                    .max_width_chars(1)
++                    .hexpand(true)
++                    .ellipsize(gtk4::pango::EllipsizeMode::End)
++                    .css_classes([self.config.classes.image_label.as_str()])
++                    .build(),
++            );
++        }
++
++        card
++    }
++}
++
++impl View for WorkspacesView<'_> {
++    fn build(&self) -> ScrolledWindow {
++        let container = FlowBox::builder()
++            .valign(gtk4::Align::Start)
++            .row_spacing(self.config.windows.spacing)
++            .column_spacing(self.config.windows.spacing)
++            .homogeneous(true)
++            .activate_on_single_click(self.config.windows.clicks == 1)
++            .min_children_per_line(self.config.windows.min_per_row)
++            .max_children_per_line(self.config.windows.max_per_row)
++            .build();
++        let mut titles = window_titles().unwrap_or_else(|err| {
++            log::error!("unable to list the windows of each workspace: {err}");
++            HashMap::new()
++        });
++        let mut cards: Vec<_> =
++            self.workspaces.iter().map(|workspace| (workspace, titles.remove(&workspace.name).unwrap_or_default())).collect();
++        cards.sort_by_key(|(_, windows)| windows.is_empty());
++        for (workspace, windows) in &cards {
++            container.insert(&self.build_card(workspace, windows), -1);
++        }
++        let ids: Vec<_> = cards.iter().map(|(workspace, _)| workspace.id).collect();
++        container.connect_child_activated(move |container, card| {
++            container
++                .activate_action("win.select", Some(&format!("workspace-id:{}", ids[card.index() as usize]).to_variant()))
++                .expect("select action should be registered on the window")
++        });
++        ScrolledWindow::builder().child(&container).css_classes([self.config.classes.notebook_page.as_str()]).build()
++    }
++
++    fn label(&self) -> Label {
++        Label::builder().css_classes([self.config.classes.tab_label.as_str()]).label("Workspaces").build()
++    }
++}
++
++/// Window titles by workspace name, from the Hyprland socket
++fn window_titles() -> Result<HashMap<String, Vec<String>>, std::boxed::Box<dyn std::error::Error>> {
++    let path = format!(
++        "{}/hypr/{}/.socket.sock",
++        std::env::var("XDG_RUNTIME_DIR")?,
++        std::env::var("HYPRLAND_INSTANCE_SIGNATURE")?
++    );
++    let mut stream = UnixStream::connect(path)?;
++    stream.write_all(b"j/clients")?;
++    let mut response = String::new();
++    stream.read_to_string(&mut response)?;
++
++    let clients: Vec<serde_json::Value> = serde_json::from_str(&response)?;
++    let mut titles = HashMap::<String, Vec<String>>::new();
++    for client in clients {
++        if let (Some(workspace), Some(title)) = (client["workspace"]["name"].as_str(), client["title"].as_str()) {
++            titles.entry(workspace.to_string()).or_default().push(title.to_string());
++        }
++    }
++    Ok(titles)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::Workspace;
++
++    #[test]
++    fn parses_workspace_list() {
++        let list = "7[HN>]1:2[HM>]1:4:DP-1[HE>]9[HN>]9:a[HE>]:\u{e9}[HM>]0:[HE>]";
++        let expected = vec![
++            Workspace { id: 7, name: "2".into(), outputs: vec!["DP-1".into()] },
++            Workspace { id: 9, name: "a[HE>]:\u{e9}".into(), outputs: vec![] },
++        ];
++        assert_eq!(Workspace::parse_list(list), expected);
++        assert_eq!(Workspace::parse_list(""), vec![]);
++        assert_eq!(Workspace::parse_list("7[HN>]99:2[HM>]"), vec![]);
++    }
++}
