@@ -89,7 +89,6 @@
             # Editors and integrated development environments
             arduino-ide
             goland
-            intellij-idea
             sublime4
           ];
 
