@@ -19,6 +19,16 @@ let
     inputs.forklab.overlays.default
 
     config.flake.overlays.default
+
+    # The default installs the OCR data of every language, about 1 GiB.
+    (_final: prev: {
+      tesseract = prev.tesseract.override {
+        enableLanguages = [
+          "eng"
+          "spa"
+        ];
+      };
+    })
   ];
 
   pkgs = import inputs.nixpkgs {
