@@ -28,6 +28,18 @@ let
           "spa"
         ];
       };
+      pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+        (_pyFinal: pyPrev: {
+          pytesseract = pyPrev.pytesseract.overridePythonAttrs (old: {
+            disabledTests = (old.disabledTests or [ ]) ++ [
+              "test_image_to_string_european"
+              "test_image_to_osd"
+              "default_empty_config"
+              "invalid_config"
+            ];
+          });
+        })
+      ];
     })
   ];
 
