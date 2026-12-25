@@ -23,10 +23,7 @@
           settings.StartupWMClass = "md.obsidian.Obsidian";
         };
 
-        xdg.mimeApps.defaultApplications = {
-          "application/pdf" = "sioyek.desktop";
-          "x-scheme-handler/notion" = "notion-app-enhanced.desktop";
-        };
+        xdg.mimeApps.defaultApplications."application/pdf" = "sioyek.desktop";
       };
     };
 }
