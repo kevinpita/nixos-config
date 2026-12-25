@@ -12,7 +12,7 @@
         loader = {
           # Keep the menu up long enough to pick another OS on dual-boot hosts.
           # Single-boot hosts only need it for rollbacks.
-          timeout = if config.boot.loader.grub.useOSProber then 5 else 1;
+          timeout = lib.mkDefault (if config.boot.loader.grub.useOSProber then 5 else 1);
           efi.canTouchEfiVariables = config.boot.loader.grub.efiSupport;
           grub = {
             configurationLimit = 5;
@@ -20,7 +20,7 @@
             # BIOS hosts get their disk from disko's EF02 partition.
             devices = lib.mkIf config.boot.loader.grub.efiSupport [ "nodev" ];
             efiSupport = lib.mkDefault true;
-            enable = true;
+            enable = lib.mkDefault true;
             theme = lib.mkDefault inputs.nixos-grub-themes.packages.${pkgs.stdenv.hostPlatform.system}.nixos;
           };
         };
@@ -30,16 +30,30 @@
 
     };
 
-  # Graphical splash that also asks for the LUKS passphrase. It continues the
-  # GRUB theme layout so leaving the boot menu looks like one screen.
+  # Graphical splash that also asks for the LUKS passphrase. On dual-boot hosts
+  # it continues the GRUB theme layout so leaving the boot menu looks like one
+  # screen.
   flake.modules.nixos.workstation =
     {
       config,
+      lib,
       pkgs,
       ...
     }:
     {
       boot = {
+        # Single-boot UEFI workstations use systemd-boot with timeout 0 for
+        # fast boots (hold Space for the menu). Dual-boot hosts keep GRUB for
+        # os-prober.
+        loader = lib.mkIf (!config.boot.loader.grub.useOSProber) {
+          timeout = 0;
+          grub.enable = false;
+          systemd-boot = {
+            enable = true;
+            configurationLimit = 5;
+          };
+        };
+
         plymouth = {
           enable = true;
           theme = "nixos-grub";
@@ -68,5 +82,9 @@
         ""
         "-${config.boot.plymouth.package}/bin/plymouth quit --retain-splash"
       ];
+
+      # Cap shutdown waits so hung desktop apps or services do not stall poweroff.
+      systemd.settings.Manager.DefaultTimeoutStopSec = "5s";
+      systemd.user.settings.Manager.DefaultTimeoutStopSec = "5s";
     };
 }

@@ -14,13 +14,31 @@
     };
 
   flake.modules.nixos.cli =
-    { username, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      username,
+      ...
+    }:
+    let
+      hmHome = config.home-manager.users.${username}.home;
+      checkHmGeneration = pkgs.writeShellScript "check-hm-generation" ''
+        current=$(${lib.getExe' pkgs.coreutils "readlink"} -e -- ${lib.escapeShellArg "${hmHome.homeDirectory}/.local/state/home-manager/gcroots/current-home"} 2>/dev/null || true)
+        [ "$current" != ${lib.escapeShellArg (toString hmHome.activationPackage)} ]
+      '';
+    in
     {
       users.users.${username} = {
         useDefaultShell = true;
         isNormalUser = true;
         extraGroups = [ "wheel" ];
       };
+
+      # Skip re-running Home Manager on boot when the current generation is
+      # already active so it does not block login. Switches and rollbacks change
+      # activationPackage and still run normally.
+      systemd.services."home-manager-${username}".serviceConfig.ExecCondition = "${checkHmGeneration}";
 
       home-manager = {
         useGlobalPkgs = true;

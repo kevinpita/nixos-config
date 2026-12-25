@@ -34,6 +34,7 @@
         serviceConfig = {
           ExecStart = lib.escapeShellArgs [
             "${tailscale}/bin/tailscaled"
+            "--no-logs-no-support"
             "--tun=userspace-networking"
             "--statedir=/var/lib/tailscale-work"
             "--socket=${socket}"

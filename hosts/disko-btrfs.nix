@@ -94,4 +94,27 @@ in
         );
     };
   };
+
+  fileSystems = {
+    # Mount alongside / and /nix in the initrd so stage 2 does not wait for udev
+    # to re-probe the block device before reaching local-fs.target.
+    "/home".neededForBoot = true;
+    "/.swapvol".neededForBoot = true;
+  }
+  // (
+    if efi then
+      {
+        # Automount the ESP on demand and skip boot-time fsck.
+        "/boot" = {
+          noCheck = true;
+          options = [
+            "noauto"
+            "x-systemd.automount"
+            "x-systemd.idle-timeout=60"
+          ];
+        };
+      }
+    else
+      { }
+  );
 }

@@ -8,6 +8,8 @@
       services.tailscale = {
         enable = true;
         openFirewall = true;
+        # Avoid uploading telemetry logs during shutdown, which stalls poweroff.
+        extraDaemonFlags = [ "--no-logs-no-support" ];
         extraSetFlags = [
           "--operator=${username}"
           "--ssh"
