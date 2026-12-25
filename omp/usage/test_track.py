@@ -159,6 +159,7 @@ class Tracking(unittest.TestCase):
         metrics = self.collect(self.quota(CLAUDE, .30, minutes=16), self.quota(CODEX, 0))
         self.assertNotIn('provider="anthropic"', metrics)
         self.assertIn("openai-codex #1 · Codex Weekly: 100% left", self.run_cli("report"))
+        self.assertIn("collection is stale", self.run_cli("report", status=1, now=self.now + 15 * MINUTE))
 
 
 if __name__ == "__main__":

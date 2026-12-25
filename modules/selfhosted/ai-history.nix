@@ -116,8 +116,8 @@ in
           description = "Sync local AI usage with the private history service";
           after = [
             "tailscaled.service"
-            "omp-usage-tracking.service"
           ]
+          ++ lib.optional config.omp.authBroker.enable "omp-usage-tracking.service"
           ++ lib.optional config.aiHistory.server "ai-history.service";
           environment.HOME = config.users.users.${username}.home;
           serviceConfig = {

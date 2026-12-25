@@ -45,17 +45,6 @@ def read_usage(db, hostname):
         ).fetchall()
 
 
-def read_effort(db):
-    if not db.exists():
-        return []
-    with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)) as connection:
-        return connection.execute(
-            """SELECT provider, model, effort, requests, unknown_reasoning, input,
-                      cache_read, cache_write, output, reasoning_output
-                 FROM effort_usage ORDER BY provider, model, effort"""
-        ).fetchall()
-
-
 def read_reports(omp):
     result = subprocess.run(
         [omp, "usage", "--json", "--redact", "--no-extensions"],
@@ -252,24 +241,6 @@ def metrics(state, rows):
                 yield sample("omp_quota_observed_points_per_million_tokens", change["observed_ratio"], **labels)
 
 
-def effort_metrics(rows):
-    yield "# HELP omp_effort_collection_timestamp_seconds Unix timestamp of the last local trace export."
-    yield sample("omp_effort_collection_timestamp_seconds", time.time_ns() / 1_000_000_000)
-    yield "# HELP omp_effort_requests_total Requests in local OMP traces, split by reasoning reporting status."
-    yield "# TYPE omp_effort_requests_total counter"
-    for provider, model, effort, requests, unknown, *_ in rows:
-        labels = {"provider": provider, "model": model, "effort": effort}
-        yield sample("omp_effort_requests_total", requests - unknown, **labels, reasoning="reported")
-        yield sample("omp_effort_requests_total", unknown, **labels, reasoning="unknown")
-    yield "# HELP omp_effort_tokens_total Tokens in local OMP traces by model, requested thinking level and kind."
-    yield "# TYPE omp_effort_tokens_total counter"
-    for provider, model, effort, _, _, *tokens in rows:
-        labels = {"provider": provider, "model": model, "effort": effort}
-        for kind, count in zip((*TOKEN_KINDS, "reasoning_output"), tokens):
-            if count is not None:
-                yield sample("omp_effort_tokens_total", count, **labels, kind=kind)
-
-
 def atomic_write(path, text):
     with NamedTemporaryFile(mode="w", dir=path.parent, encoding="utf-8", delete=False) as stream:
         temporary = Path(stream.name)
@@ -306,50 +277,28 @@ def print_quota_report(state, now):
     return bool(quotas)
 
 
-def print_effort_report(rows):
-    print("This machine, since trace collection began:")
-    for provider, model, effort, requests, unknown, input_tokens, cache_read, cache_write, output, reasoning in rows:
-        reasoning_text = "unknown" if reasoning is None else f"{reasoning:,} reported"
-        print(f"  {provider}/{model} [{effort}]: {requests:,} calls. "
-              f"Tokens: {input_tokens:,} input, {cache_read:,} cache read, {cache_write:,} cache write, {output:,} output.")
-        print(f"    Reasoning within output: {reasoning_text}. Unknown on {unknown:,}/{requests:,} calls.")
-
-
 def main():
-    parser = argparse.ArgumentParser(description="Report local OMP thinking-level usage and broker subscription quotas.")
+    parser = argparse.ArgumentParser(description="Collect and report OMP subscription quotas from the auth broker.")
     parser.add_argument("--state-dir", type=Path, default=Path("/var/lib/omp-usage-tracking"))
     modes = parser.add_subparsers(dest="mode", required=True)
     scan = modes.add_parser("collect")
     scan.add_argument("--omp", required=True)
     scan.add_argument("--db", type=Path, required=True)
     scan.add_argument("--hostname", required=True)
-    modes.add_parser("collect-effort")
     modes.add_parser("report")
     args = parser.parse_args()
     state_file = args.state_dir / "usage.json"
-    effort_db = args.state_dir / "effort.db"
     try:
-        if args.mode == "collect-effort":
-            # Replaces the old combined file on the broker to avoid duplicate samples.
-            atomic_write(args.state_dir / "usage.prom", "\n".join(effort_metrics(read_effort(effort_db))) + "\n")
-            return 0
         previous = json.loads(state_file.read_text()) if state_file.exists() else {}
         if args.mode == "report":
-            rows = read_effort(effort_db)
+            if not previous:
+                print("No OMP subscription quota collected yet.")
+                return 1
             now = time.time_ns() // 1_000_000
-            has_quotas = False
-            if previous:
-                if now - previous["collected"] < FRESH_MS:
-                    has_quotas = print_quota_report(previous, now)
-                else:
-                    print("OMP subscription quota collection is stale.")
-            if rows:
-                if previous:
-                    print()
-                print_effort_report(rows)
-            elif not previous:
-                print("No local OMP trace usage collected yet.")
-            return 0 if has_quotas or rows else 1
+            if now - previous["collected"] >= FRESH_MS:
+                print("OMP subscription quota collection is stale.")
+                return 1
+            return 0 if print_quota_report(previous, now) else 1
         payload = read_reports(args.omp)
         rows = read_usage(args.db, args.hostname)
         state = collect(payload, rows, previous, time.time_ns() // 1_000_000)
