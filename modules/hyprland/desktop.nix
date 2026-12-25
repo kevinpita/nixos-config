@@ -96,23 +96,6 @@
           printf '%s\n' "$now" > "$state_file"
         '';
       };
-      microphoneMute = pkgs.writeShellApplication {
-        name = "microphone-mute";
-        text = ''
-          result="$(${lib.getExe config.programs.dux-shell.package} ipc call audio micmute)"
-          case "$result" in
-            "Microphone muted") brightness=100 ;;
-            "Microphone unmuted") brightness=0 ;;
-            *) exit 0 ;;
-          esac
-
-          shopt -s nullglob
-          for led_path in /sys/class/leds/*::micmute; do
-            ${lib.getExe config.programs.dux-shell.package} brightness set \
-              "leds:''${led_path##*/}" "$brightness" >/dev/null
-          done
-        '';
-      };
     in
     {
       options.programs.nixos-hyprland = {
@@ -183,7 +166,6 @@
               inter
               libnotify
               loupe
-              microphoneMute
               nautilus
               nixos-artwork.wallpapers.catppuccin-mocha
               omasnap

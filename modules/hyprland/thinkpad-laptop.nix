@@ -40,8 +40,59 @@
               show_osd(current)
         '';
       };
+      micMuteLed = pkgs.writeShellApplication {
+        name = "mic-mute-led";
+        runtimeInputs = with pkgs; [
+          pulseaudio
+          systemd
+        ];
+        text = ''
+          export LC_ALL=C
+
+          set_led() {
+            busctl call org.freedesktop.login1 /org/freedesktop/login1/session/auto \
+              org.freedesktop.login1.Session SetBrightness ssu leds platform::micmute "$1"
+          }
+
+          sync_led() {
+            case "$(pactl get-source-mute @DEFAULT_SOURCE@)" in
+              "Mute: yes") set_led 1 ;;
+              "Mute: no") set_led 0 ;;
+            esac
+          }
+
+          pactl subscribe | {
+            # Writing 0 detaches the kernel's audio-micmute trigger, which follows
+            # the analog codec's capture switch instead of the digital microphone.
+            set_led 0
+            sync_led
+            while read -r event; do
+              case "$event" in
+                *" on source #"* | *" on server"*) sync_led ;;
+              esac
+            done
+          }
+        '';
+      };
     in
     {
+      systemd.user.services.mic-mute-led = {
+        description = "Sync the microphone mute LED with the default source";
+        after = [
+          "graphical-session.target"
+          "pipewire-pulse.service"
+          "wireplumber.service"
+        ];
+        partOf = [ "graphical-session.target" ];
+        wantedBy = [ "graphical-session.target" ];
+        unitConfig.ConditionPathExists = "/sys/class/leds/platform::micmute/brightness";
+        serviceConfig = {
+          ExecStart = lib.getExe micMuteLed;
+          Restart = "always";
+          RestartSec = 3;
+        };
+      };
+
       systemd.user.services.keyboard-backlight-osd = {
         description = "Show keyboard backlight changes in the DMS OSD";
         after = [
