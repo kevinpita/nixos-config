@@ -6,6 +6,9 @@
     "enabled": true,
     "trigger": "="
   },
+  "chargeLimit": {
+    "enabled": true
+  },
   "clipboardDiff": {
     "enabled": true
   },

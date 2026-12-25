@@ -80,6 +80,12 @@
       "h": 1
     },
     {
+      "id": "plugin_chargeLimit",
+      "enabled": true,
+      "w": 4,
+      "h": 1
+    },
+    {
       "id": "edit",
       "enabled": true,
       "w": 1,

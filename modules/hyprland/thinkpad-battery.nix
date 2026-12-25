@@ -9,49 +9,22 @@
     let
       chargeStartThreshold = 90;
       chargeStopThreshold = 95;
+      src = ../../hyprland/plugins/chargeLimit;
     in
     {
-      nixpkgs.overlays = [
-        (_: prev: {
-          dux-shell = prev.dux-shell.overrideAttrs (old: {
-            postPatch = (old.postPatch or "") + ''
-              battery_popout=../quickshell/Modules/DBar/Popouts/BatteryPopoutContent.qml
-              chmod u+w "$(dirname "$battery_popout")" "$battery_popout"
-              patch -d .. -p1 < ${../../hyprland/patches/battery-popout.patch}
-              substituteInPlace "$battery_popout" \
-                --replace-fail '@batteryChargeStatus@' '${
-                  lib.getExe (
-                    prev.writeShellApplication {
-                      name = "battery-charge-status";
-                      runtimeInputs = [ prev.coreutils ];
-                      text = ''
-                        battery=/sys/class/power_supply/BAT0
-                        start_file="$battery/charge_control_start_threshold"
-                        stop_file="$battery/charge_control_end_threshold"
-
-                        if [[ ! -r "$start_file" || ! -r "$stop_file" ]]; then
-                          printf '%s\n' '{"available":false,"start":0,"end":0,"configuredStart":${toString chargeStartThreshold},"configuredEnd":${toString chargeStopThreshold}}'
-                          exit 0
-                        fi
-
-                        start=$(cat "$start_file")
-                        stop=$(cat "$stop_file")
-
-                        if [[ ! $start =~ ^[0-9]+$ || ! $stop =~ ^[0-9]+$ ]]; then
-                          exit 1
-                        fi
-
-                        printf '{"available":true,"start":%d,"end":%d,"configuredStart":${toString chargeStartThreshold},"configuredEnd":${toString chargeStopThreshold}}\n' "$start" "$stop"
-                      '';
-                    }
-                  )
-                }' \
-                --replace-fail '@sudo@' '/run/wrappers/bin/sudo' \
-                --replace-fail '@tlp@' '${lib.getExe prev.tlp}'
+      programs.nixos-hyprland.dmsPlugins.chargeLimit = pkgs.runCommand "charge-limit-plugin" { } ''
+        mkdir -p $out
+        cp ${src}/plugin.json $out/
+        cp ${
+          pkgs.replaceVars "${src}/ChargeLimitWidget.qml" {
+            cat = lib.getExe' pkgs.coreutils "cat";
+            limit = toString chargeStopThreshold;
+            setLimit = pkgs.writeShellScript "charge-limit-set" ''
+              exec /run/wrappers/bin/sudo -n ${lib.getExe pkgs.tlp} "$1" BAT0 2>&1
             '';
-          });
-        })
-      ];
+          }
+        } $out/ChargeLimitWidget.qml
+      '';
 
       security.sudo.extraRules = [
         {

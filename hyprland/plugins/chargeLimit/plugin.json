@@ -1,0 +1,13 @@
+{
+  "id": "chargeLimit",
+  "name": "Full Charge",
+  "description": "Lift the TLP charge limit for one full battery charge and restore it",
+  "version": "1.0.0",
+  "author": "Kevin Pita",
+  "type": "widget",
+  "capabilities": ["control-center"],
+  "component": "./ChargeLimitWidget.qml",
+  "icon": "battery_charging_full",
+  "requires_dms": ">=2.2.0",
+  "permissions": []
+}
