@@ -57,7 +57,7 @@ in
               // {
                 job_name = job;
                 static_configs = lib.pipe hosts [
-                  (lib.filterAttrs (_: host: (settings.exporter host.config).enable))
+                  (lib.filterAttrs (_: host: host.config.host.monitored && (settings.exporter host.config).enable))
                   (lib.mapAttrsToList (
                     _: host: {
                       targets = [
@@ -82,6 +82,7 @@ in
           openFirewall = false;
           declarativePlugins = [ pkgs.grafanaPlugins.prometheus ];
           settings = {
+            log.filters = "plugin.prometheus:warn ngalert.sender.router:warn";
             security = {
               admin_password = "$__file{${grafana.dataDir}/admin-password}";
               secret_key = "$__file{${grafana.dataDir}/secret-key}";
@@ -111,15 +112,29 @@ in
           };
         };
 
-        systemd.services.grafana.preStart = ''
-          umask 077
-          for file in admin-password secret-key; do
-            if [ ! -s "$file" ]; then
-              ${lib.getExe pkgs.openssl} rand -hex 32 > "$file.tmp"
-              mv "$file.tmp" "$file"
-            fi
-          done
-        '';
+        systemd.services.prometheus = {
+          # Start after tailscaled creates the tailnet interface so
+          # RestrictNetworkInterfaces can bind to it.
+          after = [ "tailscaled.service" ];
+          wants = [ "tailscaled.service" ];
+          serviceConfig.RestrictNetworkInterfaces = [
+            "lo"
+            config.services.tailscale.interfaceName
+          ];
+        };
+
+        systemd.services.grafana = {
+          serviceConfig.RestrictNetworkInterfaces = [ "lo" ];
+          preStart = ''
+            umask 077
+            for file in admin-password secret-key; do
+              if [ ! -s "$file" ]; then
+                ${lib.getExe pkgs.openssl} rand -hex 32 > "$file.tmp"
+                mv "$file.tmp" "$file"
+              fi
+            done
+          '';
+        };
       };
     };
 }

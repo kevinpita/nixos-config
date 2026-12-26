@@ -1,3 +1,7 @@
+{ config, ... }:
+let
+  hosts = config.flake.nixosConfigurations;
+in
 {
   flake.modules.nixos.selfhosted =
     {
@@ -10,7 +14,9 @@
     }:
     let
       matrixEnabled = !ciMode;
-      servers = lib.concatStringsSep "|" (hostsWithRole "server");
+      servers = lib.concatStringsSep "|" (
+        lib.filter (name: hosts.${name}.config.host.monitored) (hostsWithRole "server")
+      );
       serverReporting = ''up{host=~"${servers}"} == 1'';
       # Report pod restarts, replaced pods, and image changes of the local cluster.
       podWatch = matrixEnabled && config.services.k3s.enable;
@@ -20,7 +26,7 @@
         node_filesystem_avail_bytes{job="node",fstype!~"tmpfs|devtmpfs|overlay|squashfs|ramfs|nsfs"}
         / node_filesystem_size_bytes
       '';
-      scrubFresh = ''time() - node_zfs_scrub_collection_timestamp_seconds{job="node",host="${storageHost}"} < 180'';
+      scrubFresh = ''time() - node_zfs_scrub_collection_timestamp_seconds{job="node",host="${storageHost}"} < 1800'';
       rules = [
         {
           alert = "FilesystemSpaceLow";
@@ -160,7 +166,7 @@
           labels.severity = "warning";
           annotations = {
             summary = "ZFS scrub metrics stale on {{ $labels.host }}";
-            description = "The scrub metadata collector has not reported fresh data for 5 minutes.";
+            description = "The scrub metadata collector has not reported fresh data for over 30 minutes.";
           };
         }
         {
@@ -419,7 +425,7 @@
               orgId = 1;
               name = "selfhosted";
               folder = "Selfhosted";
-              interval = "30s";
+              interval = "1m";
               rules = map grafanaRule rules;
             }
           ];

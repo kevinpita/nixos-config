@@ -15,6 +15,9 @@ in
         server
       ];
 
+      # Keep the host config intact while powered off, without scraping or alerting on it.
+      host.monitored = false;
+
       boot.loader.grub = {
         efiSupport = false;
         theme = null;

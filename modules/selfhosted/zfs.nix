@@ -47,7 +47,7 @@
         wantedBy = [ "timers.target" ];
         timerConfig = {
           OnBootSec = "1min";
-          OnUnitActiveSec = "1min";
+          OnUnitActiveSec = "15min";
           AccuracySec = "10s";
         };
       };

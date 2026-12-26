@@ -63,17 +63,24 @@ let
     );
 
   rolesModule = {
-    options.host.roles = lib.mkOption {
-      type = lib.types.listOf (
-        lib.types.enum [
-          "desktop"
-          "ephemeral"
-          "server"
-          "workstation"
-        ]
-      );
-      default = [ ];
-      description = "Roles this host imports. Other hosts read them through hostsWithRole.";
+    options.host = {
+      roles = lib.mkOption {
+        type = lib.types.listOf (
+          lib.types.enum [
+            "desktop"
+            "ephemeral"
+            "server"
+            "workstation"
+          ]
+        );
+        default = [ ];
+        description = "Roles this host imports. Other hosts read them through hostsWithRole.";
+      };
+      monitored = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Whether selfhosted Prometheus and alerting scrape and alert on this host.";
+      };
     };
   };
 in
