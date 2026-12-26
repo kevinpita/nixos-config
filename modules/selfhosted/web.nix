@@ -64,6 +64,7 @@
           enable = true;
           openFirewall = false;
           globalConfig = ''
+            admin unix//run/caddy/admin.sock
             default_bind ${cfg.tailscaleIPv4}
             auto_https disable_redirects
           '';
@@ -105,7 +106,11 @@
           after = [ "tailscaled.service" ];
           wants = [ "tailscaled.service" ];
           unitConfig.StartLimitIntervalSec = lib.mkForce 0;
-          serviceConfig.RestartPreventExitStatus = lib.mkForce [ ];
+          serviceConfig = {
+            RestartPreventExitStatus = lib.mkForce [ ];
+            RuntimeDirectory = "caddy";
+            RuntimeDirectoryMode = "0700";
+          };
         };
 
         services.grafana.settings = {

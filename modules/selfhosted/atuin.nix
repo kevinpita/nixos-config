@@ -21,9 +21,8 @@ in
       services.atuin = {
         enable = true;
         host = "0.0.0.0";
-        # The first host to log in registers the shared account. The unit
-        # below accepts traffic only from the tailnet.
-        openRegistration = true;
+        # The shared account is already registered. Keep registration closed.
+        openRegistration = false;
         database = {
           createLocally = false;
           uri = "sqlite:///var/lib/atuin/atuin.db";
