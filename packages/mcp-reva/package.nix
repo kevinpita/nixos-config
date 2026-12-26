@@ -15,6 +15,9 @@ python3Packages.buildPythonApplication {
   inherit (ghidra-extensions.reva) version src meta;
   pyproject = true;
 
+  # The Python project is called reverse-engineering-assistant.
+  dontCheckPythonMetadata = true;
+
   # Upstream stdio mode always uses a throwaway temp project.
   patches = [ ./persistent-project.patch ];
 
