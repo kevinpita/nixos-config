@@ -12,6 +12,9 @@
       min-free = 10 * 1024 * 1024 * 1024;
       max-free = 30 * 1024 * 1024 * 1024;
     };
+
+    # Spread weekly store cleanups away from boot and avoid fleet-wide spikes.
+    systemd.timers.nh-clean.timerConfig.RandomizedDelaySec = "1h";
   };
 
   flake.modules.nixos.workstation = {
@@ -19,9 +22,6 @@
     # slices, so the daemon needs a slice next to user.slice.
     systemd.slices.nixbuild.sliceConfig.CPUWeight = 20;
     systemd.services.nix-daemon.serviceConfig.Slice = "nixbuild.slice";
-
-    # Keep an overdue weekly run out of the first minutes after boot.
-    systemd.timers.nh-clean.timerConfig.RandomizedDelaySec = "1h";
   };
 
   flake.modules.nixos.cli = { pkgs, username, ... }: {

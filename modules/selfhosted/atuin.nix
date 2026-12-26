@@ -75,6 +75,12 @@ in
       };
     in
     {
+      # Disable Btrfs copy-on-write on the local Atuin SQLite directory so
+      # frequent history and thread writes do not amplify SSD wear.
+      systemd.tmpfiles.rules = [
+        "h /home/${username}/.local/share/atuin - - - - +C"
+      ];
+
       # The account password and the encryption key that every host shares.
       sops.secrets = lib.mkIf (!ciMode) {
         atuin-password = secret;

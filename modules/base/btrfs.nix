@@ -16,11 +16,9 @@
       IOSchedulingClass = "idle";
       Nice = 19;
     };
-  };
 
-  # Keep an overdue weekly run out of the first minutes after boot. The key is
-  # the template: a "btrfs-scrub@-" timer would replace it, not extend it.
-  flake.modules.nixos.workstation = {
+    # Spread weekly scrubs away from boot and avoid fleet-wide spikes. The key
+    # is the template: a "btrfs-scrub@-" timer would replace it, not extend it.
     systemd.timers."btrfs-scrub@".timerConfig.RandomizedDelaySec = "1h";
   };
 }

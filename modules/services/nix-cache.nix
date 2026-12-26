@@ -35,6 +35,9 @@ in
         serviceConfig = {
           Type = "oneshot";
           StateDirectory = "nix-cache-prebuild";
+          MemoryHigh = "12G";
+          MemoryMax = "16G";
+          Nice = 10;
         };
       };
       script =
