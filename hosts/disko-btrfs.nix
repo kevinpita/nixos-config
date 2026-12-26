@@ -1,10 +1,11 @@
 # Shared GPT layout with UEFI or BIOS boot and Btrfs subvolumes for
-# root/home/nix plus a swapfile subvolume, optionally wrapped in LUKS.
+# root/home/nix plus an optional swapfile subvolume, optionally wrapped in LUKS.
 {
   device,
-  swapSize,
+  swapSize ? null,
   luks ? true,
   efi ? true,
+  automountBoot ? true,
 }:
 let
   btrfs = {
@@ -32,12 +33,19 @@ let
           "noatime"
         ];
       };
-      "/swap" = {
-        mountpoint = "/.swapvol";
-        mountOptions = [ "noatime" ];
-        swap.swapfile.size = swapSize;
-      };
-    };
+    }
+    // (
+      if swapSize != null then
+        {
+          "/swap" = {
+            mountpoint = "/.swapvol";
+            mountOptions = [ "noatime" ];
+            swap.swapfile.size = swapSize;
+          };
+        }
+      else
+        { }
+    );
   };
 in
 {
@@ -100,20 +108,34 @@ in
     # Mount alongside / and /nix in the initrd so stage 2 does not wait for udev
     # to re-probe the block device before reaching local-fs.target.
     "/home".neededForBoot = true;
-    "/.swapvol".neededForBoot = true;
   }
+  // (
+    if swapSize != null then
+      {
+        "/.swapvol".neededForBoot = true;
+      }
+    else
+      { }
+  )
   // (
     if efi then
       {
-        # Automount the ESP on demand and skip boot-time fsck.
+        # Skip boot-time fsck on the ESP, and optionally automount it on demand.
         "/boot" = {
           noCheck = true;
-          options = [
-            "noauto"
-            "x-systemd.automount"
-            "x-systemd.idle-timeout=60"
-          ];
-        };
+        }
+        // (
+          if automountBoot then
+            {
+              options = [
+                "noauto"
+                "x-systemd.automount"
+                "x-systemd.idle-timeout=60"
+              ];
+            }
+          else
+            { }
+        );
       }
     else
       { }

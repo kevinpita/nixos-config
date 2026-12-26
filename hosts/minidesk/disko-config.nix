@@ -1,5 +1,6 @@
 import ../disko-btrfs.nix {
   device = "/dev/nvme0n1";
-  swapSize = "8G";
+  swapSize = null;
   luks = false;
+  automountBoot = false;
 }

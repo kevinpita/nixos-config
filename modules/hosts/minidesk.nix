@@ -69,6 +69,26 @@
 
       nixCache.publicKey = "minidesk-cache-1:Q0NVmlTFd/tgNBsgCvIbMDu0YbyTwljuAStnX5d005s=";
 
-      boot.kernelPackages = pkgs.linuxPackages_latest;
+      # Stay on the LTS kernel for 24/7 server stability and load the
+      # motherboard Super I/O sensor driver for fan/temperature telemetry.
+      boot = {
+        kernelPackages = pkgs.linuxPackages;
+        kernelModules = [ "nct6775" ];
+        # Tune virtual memory for zram-only swap: prefer compressing anonymous
+        # pages over evicting page cache, disable swap readahead, and keep
+        # background reclamation smooth.
+        kernel.sysctl = {
+          "vm.swappiness" = 150;
+          "vm.page-cluster" = 0;
+          "vm.watermark_boost_factor" = 0;
+          "vm.watermark_scale_factor" = 125;
+        };
+      };
+
+      zramSwap = {
+        enable = true;
+        memoryPercent = 50;
+        algorithm = "zstd";
+      };
     };
 }
