@@ -390,7 +390,7 @@
       "widgetFollowInterfaceStyle": true
     }
   ],
-  "configVersion": 42,
+  "configVersion": 52,
   "radiusStrength": 31,
   "dockConfigs": [
     {
@@ -417,10 +417,12 @@
       "smartAutoHide": false,
       "useOverlayLayer": false,
       "editOnRightClick": false,
+      "showEditWidgetsInContextMenu": true,
       "showOnFullscreen": false,
       "openOnOverview": false,
       "groupByApp": false,
       "separatePinnedAndRunningApps": false,
+      "showRunningApps": true,
       "restoreSpecialWorkspaceOnClick": false,
       "isolateDisplays": false,
       "indicatorStyle": "circle",
@@ -472,5 +474,7 @@
   "currentThemeCategory": "custom",
   "customThemeFile": "/etc/profiles/per-user/kevin/share/desktop-themes/duskfox/dms-theme.json",
   "iconThemeDark": "Yaru-purple",
-  "muxType": "herdr"
+  "muxType": "herdr",
+  "motionDuration": 0,
+  "controlCenterColumns": 8
 }
