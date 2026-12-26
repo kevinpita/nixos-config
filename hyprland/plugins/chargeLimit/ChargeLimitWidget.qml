@@ -9,14 +9,16 @@ PluginComponent {
     readonly property int configuredLimit: parseInt("@limit@")
     property int activeLimit: 0
     property bool applying: false
+    // TLP refuses fullcharge on battery power. Restoring the limit works without the charger.
+    readonly property bool needsCharger: !ccWidgetIsActive && !BatteryService.isPluggedIn
 
     ccWidgetIcon: ccWidgetIsActive ? "battery_charging_full" : "battery_saver"
     ccWidgetPrimaryText: "Full charge"
-    ccWidgetSecondaryText: applying ? "Applying..." : (activeLimit > 0 ? `Limit ${activeLimit}%` : "Limit unavailable")
+    ccWidgetSecondaryText: applying ? "Applying..." : needsCharger ? "Connect the charger" : (activeLimit > 0 ? `Limit ${activeLimit}%` : "Limit unavailable")
     ccWidgetIsActive: activeLimit > configuredLimit
 
     onCcWidgetToggled: {
-        if (applying)
+        if (applying || needsCharger)
             return;
         applying = true;
         Proc.runCommand("chargeLimit.set", ["@setLimit@", ccWidgetIsActive ? "setcharge" : "fullcharge"], (output, exitCode) => {
