@@ -140,6 +140,56 @@ in
           };
         }
         {
+          alert = "SmartNvmeMediaErrors";
+          expr = ''smartctl_device_media_errors{job="smartctl",host=~"${servers}"} > 0'';
+          for = "5m";
+          labels.severity = "critical";
+          annotations = {
+            summary = "NVMe media errors on {{ $labels.host }}";
+            description = "Drive {{ $labels.device }} reports unrecovered media errors. Check smartctl. The counter stays for the life of the drive.";
+          };
+        }
+        {
+          alert = "SmartNvmeCriticalWarning";
+          expr = ''smartctl_device_critical_warning{job="smartctl",host=~"${servers}"} > 0'';
+          for = "2m";
+          labels.severity = "critical";
+          annotations = {
+            summary = "NVMe critical warning on {{ $labels.host }}";
+            description = "Drive {{ $labels.device }} reports a nonzero NVMe critical warning bitmask. Check smartctl.";
+          };
+        }
+        {
+          alert = "SmartNvmeWearHigh";
+          expr = ''smartctl_device_percentage_used{job="smartctl",host=~"${servers}"} >= 80'';
+          for = "15m";
+          labels.severity = "warning";
+          annotations = {
+            summary = "NVMe endurance wear high on {{ $labels.host }}";
+            description = "Drive {{ $labels.device }} has used at least 80% of its rated endurance. Plan a replacement.";
+          };
+        }
+        {
+          alert = "SmartNvmeSpareLow";
+          expr = ''smartctl_device_available_spare{job="smartctl",host=~"${servers}"} <= smartctl_device_available_spare_threshold{job="smartctl",host=~"${servers}"}'';
+          for = "5m";
+          labels.severity = "critical";
+          annotations = {
+            summary = "NVMe spare capacity low on {{ $labels.host }}";
+            description = "Drive {{ $labels.device }} available spare is at or below its threshold. Check smartctl and replace the drive.";
+          };
+        }
+        {
+          alert = "SmartNvmeTempHigh";
+          expr = ''smartctl_device_temperature{job="smartctl",host=~"${servers}",temperature_type="current"} >= 75'';
+          for = "5m";
+          labels.severity = "warning";
+          annotations = {
+            summary = "High drive temperature on {{ $labels.host }}";
+            description = "Drive {{ $labels.device }} temperature is at or above 75 C for 5 minutes. Check cooling and airflow.";
+          };
+        }
+        {
           alert = "ZfsScrubMissing";
           expr = ''(node_zfs_pool_last_scrub_timestamp_seconds{job="node",host="${storageHost}"} == 0) and on(instance,host) (${scrubFresh})'';
           for = "10d";
@@ -262,7 +312,7 @@ in
         {
           alert = "MonitoringExporterDown";
           expr = ''
-            (up{job=~"node|smartctl",host=~"${servers}"} == 0 or up{job=~"zfs|ilofan",host="${storageHost}"} == 0)
+            (up{job=~"node|smartctl|podman|comin",host=~"${servers}"} == 0 or up{job=~"zfs|ilofan",host="${storageHost}"} == 0)
             and on(host) (${serverReporting})
           '';
           for = "5m";
@@ -345,6 +395,27 @@ in
           annotations = {
             summary = "Shell history sync server failed on {{ $labels.host }}";
             description = "atuin.service has failed. Hosts keep their local history and sync again when it runs. Check journalctl -u atuin.";
+          };
+        }
+        {
+          alert = "SystemdUnitFailed";
+          # Exclude units that have dedicated alerts above.
+          expr = ''node_systemd_unit_state{job="node",host=~"${servers}",state="failed",name!~"(btrfs-scrub@.+|nix-cache-update(-fast)?|nix-cache-prebuild|atuin)[.]service"} == 1'';
+          for = "5m";
+          labels.severity = "warning";
+          annotations = {
+            summary = "Systemd unit failed on {{ $labels.host }}";
+            description = "{{ $labels.name }} has failed for 5 minutes. Check journalctl -u {{ $labels.name }}.";
+          };
+        }
+        {
+          alert = "NixOSRebootRequired";
+          expr = ''nixos_reboot_required{job="node",host=~"${servers}"} == 1'';
+          for = "14d";
+          labels.severity = "warning";
+          annotations = {
+            summary = "Reboot pending on {{ $labels.host }}";
+            description = "{{ $labels.host }} has a newer kernel, initrd, or kernel modules than the booted system for 14 days. Reboot when convenient.";
           };
         }
       ];
