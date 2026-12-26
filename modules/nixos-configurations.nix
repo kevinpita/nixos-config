@@ -19,6 +19,7 @@ let
     inputs.forklab.overlays.default
 
     config.flake.overlays.default
+    config.flake.overlays.nixpkgs-fixes
 
     # The default installs the OCR data of every language, about 1 GiB.
     (_final: prev: {
