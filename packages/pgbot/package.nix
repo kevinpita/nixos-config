@@ -35,7 +35,8 @@ buildGoModule (finalAttrs: {
   checkPhase = ''
     runHook preCheck
     export GOFLAGS="''${GOFLAGS//-trimpath/}"
-    go test -p "$NIX_BUILD_CORES" ./...
+    # This test stores snapshots from 2026-09-22, which the 90-day retention now deletes.
+    go test -p "$NIX_BUILD_CORES" -skip '^TestWithStore_ConfigOverrideHistory$' ./...
     runHook postCheck
   '';
 
