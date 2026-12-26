@@ -475,6 +475,11 @@ in
       # It listens on loopback only. Tailscale Serve publishes the port to the
       # tailnet and sends the peer address in X-Forwarded-For. The bearer token
       # in the sops secret below protects every route except the health check.
+      systemd.tmpfiles.rules = lib.mkIf config.omp.authBroker.enable [
+        "d /home/${username}/.omp 0755 ${username} ${config.users.users.${username}.group} -"
+        "d /home/${username}/.omp/agent 0700 ${username} ${config.users.users.${username}.group} -"
+      ];
+
       systemd.services.omp-auth-broker = lib.mkIf config.omp.authBroker.enable {
         description = "omp auth broker";
         wantedBy = [ "multi-user.target" ];
@@ -484,6 +489,18 @@ in
           User = username;
           ExecStart = "${ompPackage}/bin/omp auth-broker serve --bind=127.0.0.1:${toString authBrokerPort} --trust-proxy-headers";
           Restart = "on-failure";
+          NoNewPrivileges = true;
+          PrivateTmp = true;
+          ProtectSystem = "strict";
+          ProtectKernelTunables = true;
+          ProtectKernelModules = true;
+          ProtectControlGroups = true;
+          CapabilityBoundingSet = "";
+          ReadWritePaths = [ "/home/${username}/.omp/agent" ];
+          ReadOnlyPaths = [
+            "-/home/${username}/.omp/auth-broker.token"
+            "-/run/secrets/omp-auth-broker-token"
+          ];
         };
       };
 

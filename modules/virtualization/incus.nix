@@ -5,10 +5,17 @@
       virtualisation.incus.enable = true;
 
       # Incus drives its managed bridge (incusbr0) via nftables; pair the host
-      # firewall with the nftables backend and trust the bridge so containers get
-      # DHCP/DNS and outbound (apt/dnf) connectivity.
+      # firewall with the nftables backend and allow only DNS and DHCP/DHCPv6
+      # on the bridge instead of trusting it for all host ports.
       networking.nftables.enable = true;
-      networking.firewall.trustedInterfaces = [ "incusbr0" ];
+      networking.firewall.interfaces.incusbr0 = {
+        allowedTCPPorts = [ 53 ];
+        allowedUDPPorts = [
+          53
+          67
+          547
+        ];
+      };
 
       users.users.${username}.extraGroups = [ "incus-admin" ];
     };
