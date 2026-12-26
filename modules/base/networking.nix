@@ -29,7 +29,7 @@
         networkmanager = {
           enable = lib.mkDefault true;
           settings.connectivity = {
-            enabled = true;
+            enabled = lib.mkDefault true;
             uri = "http://nmcheck.gnome.org/check_network_status.txt";
             interval = 300;
           };
@@ -38,6 +38,23 @@
           "1.1.1.1"
           "1.0.0.1"
         ];
+      };
+    };
+
+  flake.modules.nixos.server =
+    { lib, ... }:
+    {
+      networking = {
+        # Servers do not need NetworkManager's periodic GNOME connectivity probe.
+        networkmanager.settings.connectivity.enabled = false;
+        # Servers are wired-only; override NetworkManager's default wpa_supplicant.
+        wireless.enable = lib.mkForce false;
+      };
+
+      boot.kernel.sysctl = {
+        "net.ipv4.conf.all.secure_redirects" = 0;
+        "net.ipv4.conf.default.secure_redirects" = 0;
+        "net.ipv4.conf.all.log_martians" = 1;
       };
     };
 
