@@ -13,13 +13,16 @@
 
   flake.modules.nixos.base =
     {
+      config,
       hostname,
       lib,
       username,
       ...
     }:
     {
-      users.users.${username}.extraGroups = [ "networkmanager" ];
+      users.users.${username}.extraGroups = lib.mkIf config.networking.networkmanager.enable [
+        "networkmanager"
+      ];
 
       networking = {
         hostName = hostname;

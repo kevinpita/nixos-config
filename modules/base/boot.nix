@@ -16,7 +16,7 @@
           efi.canTouchEfiVariables = config.boot.loader.grub.efiSupport;
           grub = {
             configurationLimit = 5;
-            default = "saved";
+            default = if config.boot.loader.grub.useOSProber then "saved" else "0";
             # BIOS hosts get their disk from disko's EF02 partition.
             devices = lib.mkIf config.boot.loader.grub.efiSupport [ "nodev" ];
             efiSupport = lib.mkDefault true;

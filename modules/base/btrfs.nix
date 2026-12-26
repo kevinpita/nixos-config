@@ -4,7 +4,17 @@
     # Btrfs device in fileSystems once, so subvolume mounts add no extra scrub.
     services.btrfs.autoScrub = {
       enable = true;
-      interval = "weekly";
+      interval = "Sat *-*-* 03:00:00";
+    };
+
+    # Stagger weekly TRIM away from btrfs-scrub and nh-clean.
+    services.fstrim = {
+      enable = true;
+      interval = "Tue *-*-* 03:00:00";
+    };
+    systemd.services.fstrim.serviceConfig = {
+      IOSchedulingClass = "idle";
+      Nice = 19;
     };
   };
 

@@ -10,7 +10,7 @@ let
 in
 {
   flake.modules.nixos."hosts/fium" =
-    { ... }:
+    { lib, pkgs, ... }:
     {
       imports = [
         ../../hosts/fium/disko-config.nix
@@ -78,6 +78,50 @@ in
         interval = "Sun *-*-* 04:00:00";
         # An empty list includes every imported pool.
         pools = [ ];
+      };
+      services.zfs.trim.enable = false;
+
+      # Cap ZFS ARC at 4 GiB, enable compressed swap in RAM, and lower swappiness.
+      boot.extraModprobeConfig = "options zfs zfs_arc_max=4294967296";
+      boot.kernelParams = [
+        "zswap.enabled=1"
+        "zswap.compressor=zstd"
+        "zswap.max_pool_percent=20"
+        "zswap.shrinker_enabled=1"
+      ];
+      boot.kernel.sysctl."vm.swappiness" = 10;
+
+      # The root SSD runs on SATA IDE; disable inline discard and rely on weekly fstrim.
+      fileSystems = lib.genAttrs [ "/" "/home" "/nix" "/.swapvol" ] (_: {
+        options = [ "nodiscard" ];
+      });
+
+      # Keep hermes VM memory out of swap and cap interactive user sessions so
+      # systemd-oomd can reclaim runaway user processes before services starve.
+      systemd.services.incus.serviceConfig.MemoryLow = "8G";
+      systemd.slices.user.sliceConfig.MemoryHigh = "16G";
+
+      systemd.services.eno1-tuning = {
+        description = "Tune eno1 offload features and RX ring size";
+        after = [
+          "sys-subsystem-net-devices-eno1.device"
+          "network-addresses-eno1.service"
+        ];
+        wants = [ "sys-subsystem-net-devices-eno1.device" ];
+        wantedBy = [ "multi-user.target" ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+        };
+        script = ''
+          ${lib.getExe pkgs.ethtool} -K eno1 rx-udp-gro-forwarding on rx-gro-list off
+          rc=0
+          ${lib.getExe pkgs.ethtool} -G eno1 rx 1024 || rc=$?
+          # ethtool exits 80 when the ring size is already set to the requested value.
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 80 ]; then
+            exit "$rc"
+          fi
+        '';
       };
 
       # Add weekly extended tests to the shared daily short tests.

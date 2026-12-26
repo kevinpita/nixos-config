@@ -2,7 +2,9 @@
 {
   flake.modules.nixos.base = {
     imports = [ config.flake.modules.nixos.cli ];
+  };
 
+  flake.modules.nixos.workstation = {
     services.fwupd.enable = true;
   };
 

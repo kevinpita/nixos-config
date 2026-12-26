@@ -34,6 +34,7 @@ let
       };
       "/swap" = {
         mountpoint = "/.swapvol";
+        mountOptions = [ "noatime" ];
         swap.swapfile.size = swapSize;
       };
     };

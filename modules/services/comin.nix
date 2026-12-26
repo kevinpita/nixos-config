@@ -75,6 +75,11 @@
 
       systemd.services.comin = {
         after = [ "sops-nix.service" ];
+        serviceConfig = {
+          OOMScoreAdjust = 250;
+          CPUSchedulingPolicy = "batch";
+          IOSchedulingClass = "idle";
+        };
         # SOPS installs this key before Comin fetches the private inputs.
         # Keep activation as root, but reuse the user's GitHub identity.
         environment.GIT_SSH_COMMAND =

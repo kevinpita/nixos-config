@@ -7,6 +7,11 @@
     # When memory runs out, prefer a build as the victim over a service or the
     # desktop session.
     systemd.services.nix-daemon.serviceConfig.OOMScoreAdjust = 250;
+
+    nix.settings = {
+      min-free = 10 * 1024 * 1024 * 1024;
+      max-free = 30 * 1024 * 1024 * 1024;
+    };
   };
 
   flake.modules.nixos.workstation = {
@@ -36,11 +41,17 @@
       enable = true;
       clean = {
         enable = true;
+        dates = "Mon *-*-* 03:30:00";
         # GRUB lists 5 generations. Keep one root per direnv project, so its
         # environment is not rebuilt after each clean.
         extraArgs = "--keep 5 --keep-one";
       };
       flake = "/home/${username}/nixos-config";
+    };
+
+    systemd.services.nh-clean.serviceConfig = {
+      IOSchedulingClass = "idle";
+      Nice = 19;
     };
 
     nix = {
