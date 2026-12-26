@@ -43,8 +43,7 @@
         fonts.fontconfig = {
           enable = true;
           # Metric-compatible with Arial and Times New Roman, the Chromium
-          # defaults for sans-serif and serif. Apps that use the fontconfig
-          # defaults, such as Ladybird, then lay out pages as Brave does.
+          # defaults for sans-serif and serif.
           defaultFonts = {
             sansSerif = [ "Liberation Sans" ];
             serif = [ "Liberation Serif" ];
@@ -59,7 +58,6 @@
 
           # Fonts
           adwaita-fonts # the GTK interface font
-          corefonts # Arial, Times New Roman: Ladybird does not use the Liberation aliases
           openmono-nerd
           noto-fonts-color-emoji
         ];

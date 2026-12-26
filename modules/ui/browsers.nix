@@ -108,7 +108,6 @@
           brave
           chromium
           google-chrome
-          ladybird
         ];
 
         xdg.mimeApps = {
