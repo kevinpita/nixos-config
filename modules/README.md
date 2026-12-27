@@ -42,7 +42,7 @@ Home Manager links the [PCSX2 patches](../pcsx2/patches/) for Juiced and Ratchet
 
 `packages.nix` exposes local helpers as flake packages. Defining a package there does not install it on a host. The feature that uses it owns installation and service configuration.
 
-Private work modules and encrypted secrets come from flake inputs. Change those repositories for their contents, then update the relevant lock entry here. Do not put credentials in public modules.
+Private work modules and encrypted secrets come from flake inputs. Change those repositories for their contents, then update the relevant lock entry here. For `nixos-secrets`, edit the Proton Pass vault and run `update-secrets` on a workstation. Do not put credentials in public modules.
 
 ## Applying changes
 
@@ -51,10 +51,10 @@ Run `nix fmt` from the repository root. `just switch` builds and activates the c
 The cache host updates all flake inputs daily and when a new omp or herdr release appears:
 
 1. The cache host updates all flake inputs on top of `main` and builds every workstation with them. The update also moves omp to its newest release, which changes the tag in `flake.nix` and the addon pin in `omp/natives.json`.
-1. When every build passes, the cache host pushes a signed `chore: update flake.lock` commit to `main`.
+1. When every build passes, the cache host pushes a signed `chore: update flake.lock` commit to `main`. If `main` already ends with a `chore: update flake.lock` commit, it amends that commit instead of stacking consecutive update commits.
 1. Comin deploys that update to the servers.
 
-Every 10 minutes the cache host checks for new omp and herdr releases. If either input changed, it runs the full update and publishes the changes together. If neither changed, it skips the full update.
+Every 2 hours the cache host checks for new omp and herdr releases. If either input changed, it runs the full update and publishes the changes together. If neither changed, it skips the full update.
 
 On a workstation, run `git pull` and `just switch` to get the update. Every host downloads from the cache host, so a server also gets what the cache host built for the workstations, for example omp. Packages download from the cache only when their build inputs match what the cache host built, so local module changes that are not on `main` can still build locally, for example a change to the omp wrapper in `omp.nix`.
 

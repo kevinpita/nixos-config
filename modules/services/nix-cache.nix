@@ -158,7 +158,7 @@ in
         systemd.services.nix-cache-update = lib.recursiveUpdate serviceDefaults {
           description = "Prebuild workstation and server systems with updated flake inputs";
           serviceConfig.ExecStart = script "nix-cache-update" ''
-            # The daily and the 10-minute update share the checkout, so one
+            # The daily and the 2-hour update share the checkout, so one
             # waits for the other.
             exec 9>${stateDirectory}/update.lock
             flock 9
@@ -173,11 +173,40 @@ in
               git clean --quiet -fd
             }
             files=(flake.lock flake.nix omp/natives.json orca/release.json exrpd/releases.json)
+            is_update_commit() {
+              git rev-parse --verify --quiet HEAD^ >/dev/null || return 1
+              [[ "$(git log -1 --format=%s HEAD)" == "chore: update flake.lock" ]] || return 1
+              local changed f allowed
+              while IFS= read -r changed; do
+                [[ -n "$changed" ]] || continue
+                allowed=0
+                for f in "''${files[@]}"; do
+                  if [[ "$changed" == "$f" ]]; then
+                    allowed=1
+                    break
+                  fi
+                done
+                (( allowed )) || return 1
+              done < <(git diff-tree --no-commit-id --name-only -r HEAD)
+            }
             # Comin deploys only commits signed by an allowed key.
+            # Amend when HEAD is already an update commit so consecutive updates squash into one.
             commit_lock() {
+              if is_update_commit && git diff --quiet HEAD^ -- "''${files[@]}"; then
+                git reset --quiet --hard HEAD^
+                return 0
+              fi
+              local -a commit_args=(
+                --quiet
+                --gpg-sign
+                --message "chore: update flake.lock"
+              )
+              if is_update_commit; then
+                commit_args=(--amend --reset-author "''${commit_args[@]}")
+              fi
               git -c user.name="Kevin Pita" -c user.email=gitkevin@pm.me \
                 -c gpg.format=ssh -c user.signingkey=/home/${username}/.ssh/id_ed25519_sign \
-                commit --quiet --gpg-sign --message "chore: update flake.lock" -- "''${files[@]}"
+                commit "''${commit_args[@]}" -- "''${files[@]}"
             }
 
             sync_main
@@ -223,7 +252,7 @@ in
                 git checkout --quiet "$updated" -- "''${files[@]}"
                 commit_lock
               fi
-              if git push --quiet git@github.com:kevinpita/nixos-config.git HEAD:refs/heads/main; then
+              if git push --quiet --force-with-lease="refs/heads/main:$base" git@github.com:kevinpita/nixos-config.git HEAD:refs/heads/main; then
                 exit 0
               fi
             done
@@ -232,7 +261,7 @@ in
           '';
         };
 
-        # Check for new omp and herdr releases every 10 minutes.
+        # Check for new omp and herdr releases every 2 hours.
         systemd.services.nix-cache-update-fast = lib.recursiveUpdate serviceDefaults {
           description = "Prebuild workstation systems with new omp and herdr releases";
           serviceConfig.ExecStart = "${config.systemd.services.nix-cache-update.serviceConfig.ExecStart} oh-my-pi herdr-nix";
@@ -259,7 +288,7 @@ in
           wantedBy = [ "timers.target" ];
           timerConfig = {
             OnBootSec = "5min";
-            OnUnitInactiveSec = "10min";
+            OnUnitInactiveSec = "2h";
           };
         };
       };
