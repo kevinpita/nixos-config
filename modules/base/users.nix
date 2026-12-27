@@ -8,7 +8,8 @@
       ...
     }:
     {
-      users.mutableUsers = false;
+      # Keep users immutable on real hosts; ciMode omits the sops password file.
+      users.mutableUsers = ciMode;
 
       users.users.${username} = lib.optionalAttrs (!ciMode) {
         hashedPasswordFile = config.sops.secrets."user-password".path;
