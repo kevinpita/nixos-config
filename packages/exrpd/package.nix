@@ -4,10 +4,7 @@
   fetchurl,
   autoPatchelfHook,
   installShellFiles,
-  release ? {
-    version = "11.5.0";
-    hash = "sha256-Kfmg5+Pi5y5oCoSWXA4lCihljoVuxAny3MhNSWz1Cns=";
-  },
+  release ? (lib.importJSON ../../exrpd/releases.json).mainnet,
 }:
 
 stdenv.mkDerivation (finalAttrs: {

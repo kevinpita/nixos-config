@@ -7,13 +7,20 @@
       ...
     }:
     let
+      releases = lib.importJSON ../../exrpd/releases.json;
+      packageFor =
+        network:
+        if releases.${network} == releases.mainnet then
+          pkgs.exrpd
+        else
+          pkgs.exrpd.override { release = releases.${network}; };
       profile =
         {
           name,
           network,
           chainId,
           node,
-          package ? pkgs.exrpd,
+          package ? packageFor network,
         }:
         let
           home = ".exrpd/${network}";
@@ -52,12 +59,6 @@
           network = "devnet";
           chainId = "xrplevm_1449900-1";
           node = "https://cosmos-rpc.devnet.xrplevm.org:443";
-          package = pkgs.exrpd.override {
-            release = {
-              version = "12.0.0-rc.2";
-              hash = "sha256-bSqM33fVIRtLhrnOS8EQZ1Pt/7jT+onRKVXGKTW7rw0=";
-            };
-          };
         })
       ];
     };

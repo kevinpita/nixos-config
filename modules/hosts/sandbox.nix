@@ -69,7 +69,9 @@ in
           }
           address=$(setting address)
           gateway=$(setting gateway)
-          device=$(basename "$(dirname /sys/class/net/*/device)")
+          set -- /sys/class/net/*/device
+          [ -e "$1" ] || { echo "No network interface found" >&2; exit 1; }
+          device=$(basename "$(dirname "$1")")
           ip link set "$device" up
           ip address replace "$address" dev "$device"
           ip route replace default via "$gateway"

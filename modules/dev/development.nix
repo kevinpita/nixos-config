@@ -9,6 +9,7 @@
     {
       environment.systemPackages = with pkgs; [
         # Build tools and language runtimes
+        bun
         gnumake
         go
         gotest

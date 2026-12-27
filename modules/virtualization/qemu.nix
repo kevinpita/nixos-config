@@ -6,7 +6,7 @@
         enable = true;
         qemu = {
           package = pkgs.qemu_kvm;
-          runAsRoot = true;
+          runAsRoot = false;
           swtpm.enable = true;
           # virtiofs shared folders: libvirt needs the virtiofsd binary.
           vhostUserPackages = [ pkgs.virtiofsd ];
@@ -16,9 +16,16 @@
       };
 
       # With the nftables firewall backend (enabled alongside incus), libvirt's
-      # NAT bridge is untrusted by default, so guest DHCP/DNS and outbound
-      # traffic on virbr0 get dropped. Trust the bridge like we do for incusbr0.
-      networking.firewall.trustedInterfaces = [ "virbr0" ];
+      # NAT bridge is untrusted by default. Open only guest DNS and DHCP on
+      # virbr0 instead of trusting all host ports on the bridge.
+      networking.firewall.interfaces.virbr0 = {
+        allowedTCPPorts = [ 53 ];
+        allowedUDPPorts = [
+          53
+          67
+          547
+        ];
+      };
 
       users.users.${username}.extraGroups = [
         "libvirtd"

@@ -87,18 +87,18 @@
             gittime = ''git commit --amend --date="$(date -Iseconds)" --no-edit'';
             switch = "just --justfile ${config.programs.nh.flake}/justfile switch";
             # Reuses the gh login so GitHub API calls are authenticated without storing the token.
-            # omp-pin-release moves omp to its newest release before the lock update.
-            update = "cd ${config.programs.nh.flake} && ${lib.getExe pkgs.omp-pin-release} && NIX_CONFIG=\"$(gh auth token 2>/dev/null | sed 's/^/access-tokens = github.com=/')\" nix flake update";
+            # The pin updaters move omp, orca, and exrpd to their newest releases before the lock update.
+            update = "cd ${config.programs.nh.flake} && ${lib.getExe pkgs.omp-pin-release} && ${lib.getExe pkgs.orca-pin-release} && ${lib.getExe pkgs.exrpd-pin-release} && NIX_CONFIG=\"$(gh auth token 2>/dev/null | sed 's/^/access-tokens = github.com=/')\" nix flake update";
 
-            # The commit takes flake.nix and omp/natives.json whole, so it
-            # refuses to start when they have changes of yours.
+            # The commit takes the pin files whole, so it refuses to start when
+            # they have changes of yours.
             update-git = ''
-              git -C ${config.programs.nh.flake} diff --quiet HEAD -- flake.nix omp/natives.json || \
-                { echo "update-git: commit or stash your changes to flake.nix and omp/natives.json first" >&2; false; } && \
+              git -C ${config.programs.nh.flake} diff --quiet HEAD -- flake.nix omp/natives.json orca/release.json exrpd/releases.json || \
+                { echo "update-git: commit or stash your changes to flake.nix, omp/natives.json, orca/release.json, and exrpd/releases.json first" >&2; false; } && \
               update && \
-              if ! git diff --quiet flake.lock flake.nix omp/natives.json; then
-                git add flake.lock flake.nix omp/natives.json && \
-                git commit flake.lock flake.nix omp/natives.json -m "chore: update flake.lock"
+              if ! git diff --quiet flake.lock flake.nix omp/natives.json orca/release.json exrpd/releases.json; then
+                git add flake.lock flake.nix omp/natives.json orca/release.json exrpd/releases.json && \
+                git commit flake.lock flake.nix omp/natives.json orca/release.json exrpd/releases.json -m "chore: update flake.lock"
               fi
             '';
           };
@@ -170,7 +170,7 @@
                 printf "  \033[33mhotfix\033[0m  hotfix/revert commits from the last year\n"
               }
 
-              copy() { command cat "$1" | wl-copy; }
+              copy() { if (( $# == 0 )); then wl-copy; else command cat -- "$@" | wl-copy; fi; }
 
               zip() { command zip -r "$@" -x "*/node_modules/*" -x "*/.direnv/*"; }
 

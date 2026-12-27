@@ -44,6 +44,7 @@
             "--outbound-http-proxy-listen=127.0.0.1:1056"
           ];
           DynamicUser = true;
+          ProtectHome = true;
           StateDirectory = "tailscale-work";
           RuntimeDirectory = "tailscale-work";
           Restart = "on-failure";

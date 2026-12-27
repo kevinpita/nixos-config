@@ -105,7 +105,7 @@ in
       systemd.slices.user.sliceConfig.MemoryHigh = "16G";
 
       systemd.services.eno1-tuning = {
-        description = "Tune eno1 offload features and RX ring size";
+        description = "Tune eno1 RX ring size";
         after = [
           "sys-subsystem-net-devices-eno1.device"
           "network-addresses-eno1.service"
@@ -117,7 +117,6 @@ in
           RemainAfterExit = true;
         };
         script = ''
-          ${lib.getExe pkgs.ethtool} -K eno1 rx-udp-gro-forwarding on rx-gro-list off
           rc=0
           ${lib.getExe pkgs.ethtool} -G eno1 rx 1024 || rc=$?
           # ethtool exits 80 when the ring size is already set to the requested value.
@@ -126,10 +125,6 @@ in
           fi
         '';
       };
-
-      # Add weekly extended tests to the shared daily short tests.
-      # Keep extended tests away from the Sunday ZFS scrub.
-      services.smartd.defaults.monitored = "-a -s (S/../.././01|L/../../3/02)";
 
       boot.supportedFilesystems = [ "zfs" ];
       boot.zfs = {

@@ -19,9 +19,6 @@
       };
     in
     {
-      environment.systemPackages = [
-        pkgs.bun
-        openFile
-      ];
+      environment.systemPackages = [ openFile ];
     };
 }

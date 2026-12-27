@@ -22,7 +22,10 @@
 
     comin = {
       url = "github:nlewo/comin";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        treefmt-nix.follows = "treefmt-nix";
+      };
     };
 
     disko = {
@@ -42,7 +45,14 @@
 
     dnie-nix = {
       url = "github:kevinpita/dnie-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        autofirma-nix.inputs = {
+          flake-parts.follows = "flake-parts";
+          home-manager.follows = "home-manager";
+          nix-unit.inputs.treefmt-nix.follows = "treefmt-nix";
+        };
+      };
     };
 
     nixos-hardware = {
@@ -117,16 +127,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    codex-cli-nix = {
-      url = "github:sadjow/codex-cli-nix";
-      flake = false;
-    };
-
     # A release tag, because the prebuilt native addon in omp/natives.json
     # matches only the tagged source. omp-pin-release moves both together.
     oh-my-pi = {
       url = "github:can1357/oh-my-pi/v19.8.14";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        nixpkgs-darwin-x64.follows = "nixpkgs";
+      };
     };
 
     pstack = {
@@ -146,11 +154,6 @@
 
     marekkirejczyk-skills = {
       url = "github:marekkirejczyk/skills";
-      flake = false;
-    };
-
-    cursor-plugins = {
-      url = "github:cursor/plugins";
       flake = false;
     };
 

@@ -8,19 +8,9 @@
     }:
     let
       repo = config.programs.nh.flake;
-      # Remove the override when nixpkgs catches up to the pinned version.
-      claudeCode = pkgs.claude-code.override {
-        manifest = {
-          version = "2.1.354";
-          platforms.linux-x64 = {
-            binary = "claude.zst";
-            checksum = "0c55b4b22dc71e21a9083c3850a413c9659d820ef7fd56dd3faaacd463317b3b";
-          };
-        };
-      };
     in
     {
-      environment.systemPackages = [ claudeCode ];
+      environment.systemPackages = [ pkgs.claude-code ];
 
       home-manager.users.${username} =
         { config, lib, ... }:

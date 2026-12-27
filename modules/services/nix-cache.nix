@@ -7,6 +7,20 @@ let
   prebuildHosts = lib.attrNames (
     lib.filterAttrs (_: host: host.config.nixCache.prebuild or false) hosts
   );
+  updateHosts = lib.attrNames (
+    lib.filterAttrs (
+      _: host:
+      (host.config.nixCache.prebuild or false)
+      || (host.config.services.comin.enable or false)
+      || lib.elem "server" (host.config.host.roles or [ ])
+    ) hosts
+  );
+  selectHosts =
+    names:
+    let
+      attrs = lib.concatMapStringsSep " " (h: "${lib.strings.escapeNixIdentifier h} = null;") names;
+    in
+    "cfgs: builtins.mapAttrs (_: c: c.config.system.build.toplevel) (builtins.intersectAttrs { ${attrs} } cfgs)";
 in
 {
   flake.modules.nixos.nix-cache-server =
@@ -55,13 +69,8 @@ in
             ];
           }
         );
-      prebuildSelect =
-        let
-          attrs = lib.concatMapStringsSep " " (
-            h: "${lib.strings.escapeNixIdentifier h} = null;"
-          ) prebuildHosts;
-        in
-        "cfgs: builtins.mapAttrs (_: c: c.config.system.build.toplevel) (builtins.intersectAttrs { ${attrs} } cfgs)";
+      prebuildSelect = selectHosts prebuildHosts;
+      updateSelect = selectHosts updateHosts;
     in
     {
       options.nixCache.publicKey = lib.mkOption {
@@ -89,6 +98,13 @@ in
         sops.secrets = lib.mkIf (!ciMode) {
           nix-cache-signing-key.restartUnits = [ "harmonia.service" ];
         };
+
+        assertions = [
+          {
+            assertion = config.services.tailscale.enable && config.networking.firewall.enable;
+            message = "Harmonia Nix cache requires Tailscale and the host firewall.";
+          }
+        ];
 
         networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
           port
@@ -131,16 +147,16 @@ in
           '';
         };
 
-        # Update flake inputs on top of main, build every workstation with
-        # the result, and push the update to main only when all builds pass.
+        # Update flake inputs on top of main, build every workstation and server
+        # with the result, and push the update to main only when all builds pass.
         # With input arguments, check those inputs before updating them all.
         # Workstations then pull a lock whose closures are cached.
         # Comin also deploys this commit to the servers. The checkout always
-        # follows the remote main, including force pushes. The update also
-        # moves omp to its newest release, which changes flake.nix and
-        # omp/natives.json.
+        # follows the remote main, including force pushes. The update also moves
+        # omp, orca, and exrpd to their newest releases, which changes flake.nix,
+        # omp/natives.json, orca/release.json, and exrpd/releases.json.
         systemd.services.nix-cache-update = lib.recursiveUpdate serviceDefaults {
-          description = "Prebuild workstation systems with updated flake inputs";
+          description = "Prebuild workstation and server systems with updated flake inputs";
           serviceConfig.ExecStart = script "nix-cache-update" ''
             # The daily and the 10-minute update share the checkout, so one
             # waits for the other.
@@ -156,7 +172,7 @@ in
               git reset --quiet --hard origin/main
               git clean --quiet -fd
             }
-            files=(flake.lock flake.nix omp/natives.json)
+            files=(flake.lock flake.nix omp/natives.json orca/release.json exrpd/releases.json)
             # Comin deploys only commits signed by an allowed key.
             commit_lock() {
               git -c user.name="Kevin Pita" -c user.email=gitkevin@pm.me \
@@ -174,6 +190,8 @@ in
                 exit 0
               fi
             fi
+            ${lib.getExe pkgs.orca-pin-release}
+            ${lib.getExe pkgs.exrpd-pin-release}
             nix flake update --flake "git+file://$checkout"
             if git diff --quiet -- "''${files[@]}"; then
               echo "Inputs are already current"
@@ -182,12 +200,12 @@ in
             commit_lock
             updated=$(git rev-parse HEAD)
 
-            echo "Building prebuild hosts with updated inputs"
+            echo "Building workstation and server hosts with updated inputs"
             nix-fast-build --no-nom \
               --eval-workers 2 --eval-max-memory-size 4096 \
               --out-link "${stateDirectory}/update" \
               --flake "git+file://$checkout#nixosConfigurations" \
-              --select ${lib.escapeShellArg prebuildSelect}
+              --select ${lib.escapeShellArg updateSelect}
 
             # If main moved during the builds, put the built update on the new
             # main. If the new main changed one of the updated files, keep

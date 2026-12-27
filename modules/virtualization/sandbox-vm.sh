@@ -32,6 +32,16 @@ fail() {
   exit 64
 }
 
+wait_for() {
+  local timeout=$1 description=$2 deadline
+  shift 2
+  deadline=$((SECONDS + timeout))
+  until "$@" 2>/dev/null; do
+    ((SECONDS < deadline)) || fail "timed out waiting for $description after ${timeout}s"
+    sleep 1
+  done
+}
+
 key="$state/id_ed25519"
 known_hosts="$state/known_hosts"
 image=sandbox-vm
@@ -210,20 +220,23 @@ EOF
 # remote commands.
 # shellcheck disable=SC2029
 push_snapshot() {
-  local dir=$1 target=$2 tmp index branch tree snapshot head="" parents=()
+  local dir=$1 target=$2 index branch tree snapshot head="" parents=()
   shift 2
   if ssh "$vm" "git -C $target rev-parse --quiet --verify HEAD" >/dev/null 2>&1; then
     return
   fi
-  tmp=$(mktemp --directory)
-  index="$tmp/index"
+  snapshot_tmp=$(mktemp --directory)
+  trap 'rm -rf -- "${snapshot_tmp:-}"' EXIT
+  index="$snapshot_tmp/index"
   cp "$(git -C "$dir" rev-parse --path-format=absolute --git-path index)" "$index" 2>/dev/null || true
   GIT_INDEX_FILE="$index" git -C "$dir" add --update
   if (($#)); then
     GIT_INDEX_FILE="$index" git -C "$dir" add --force -- "$@"
   fi
   tree=$(GIT_INDEX_FILE="$index" git -C "$dir" write-tree)
-  rm -r "$tmp"
+  rm -rf -- "$snapshot_tmp"
+  snapshot_tmp=""
+  trap - EXIT
   if head=$(git -C "$dir" rev-parse --quiet --verify HEAD); then
     parents=(-p "$head")
   fi
@@ -292,7 +305,7 @@ cmd_up() {
     ((available > need)) || fail "the host has less free memory than $vm reserves"
     incus start "$vm"
   fi
-  until in_vm -- test -e /etc/ssh/ssh_host_ed25519_key.pub 2>/dev/null; do sleep 1; done
+  wait_for 120 "$vm guest agent and SSH host key" in_vm -- test -e /etc/ssh/ssh_host_ed25519_key.pub
 
   mkdir -p "$state"
   chmod 700 "$state"
@@ -300,7 +313,7 @@ cmd_up() {
   systemctl --user start sandbox-vm-gateway.service
   write_guest_access
   systemctl --user start "sandbox-vm-tunnel@$vm.service"
-  until ssh -o ConnectTimeout=2 "$vm" true 2>/dev/null; do sleep 1; done
+  wait_for 60 "SSH on $vm" ssh -o ConnectTimeout=2 "$vm" true
   push_snapshot "$dir" "$copy" "${extra[@]}"
   systemctl start sandbox-vm-cpus.service
 

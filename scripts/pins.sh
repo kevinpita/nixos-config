@@ -11,6 +11,7 @@ stable='^[0-9]+(\.[0-9]+)*$'
 declare -a pins=()
 declare -A attrs=()
 failed=0
+gh_token=$(gh auth token 2>/dev/null || true)
 
 # Newest stable version tag of GitHub repository $1. $2 is the tag prefix.
 # $3 limits the versions, for example to one major release.
@@ -21,7 +22,11 @@ newest_tag() {
 
 # Some repositories have old or floating tags above their latest release.
 newest_release() {
-  curl -fsSL "https://api.github.com/repos/$1/releases/latest" | jq -er '.tag_name | ltrimstr("v")'
+  local -a auth=()
+  if [[ -n "$gh_token" ]]; then
+    auth=(-H "Authorization: Bearer $gh_token")
+  fi
+  curl -fsSL "${auth[@]}" "https://api.github.com/repos/$1/releases/latest" | jq -er '.tag_name | ltrimstr("v")'
 }
 
 # Head of the default branch of GitHub repository $1.
@@ -44,13 +49,25 @@ exrpd_version() {
   curl -fsSL "https://cosmos-rpc$1.xrplevm.org/abci_info" | jq -er .result.response.version
 }
 
-# pin NAME FILE SED_PROGRAM LOOKUP...
-# The sed program prints the pinned value of FILE. The lookup command prints
-# the newest upstream value.
+# pin NAME FILE EXPR LOOKUP...
+# For JSON files, EXPR is a jq filter; otherwise it is a sed program that must
+# match one line. The lookup command prints the newest upstream value.
 pin() {
-  local name=$1 file=$2 program=$3 pinned newest attr=$1
+  local name=$1 file=$2 expr=$3 pinned newest attr=$1
+  local -a matches=()
   shift 3
-  pinned=$(sed -nE "$program" "$file" | head -n 1)
+  if [[ $file == *.json ]]; then
+    pinned=$(jq -er "$expr" "$file") || pinned=""
+  else
+    mapfile -t matches < <(sed -nE "$expr" "$file")
+    if ((${#matches[@]} == 1)); then
+      pinned=${matches[0]}
+    else
+      echo "pins: expected 1 pinned value for $name in $file, found ${#matches[@]}" >&2
+      failed=1
+      return
+    fi
+  fi
   if [[ -z "$pinned" ]]; then
     echo "pins: found no pinned value for $name in $file" >&2
     failed=1
@@ -58,7 +75,7 @@ pin() {
   fi
   newest=$("$@") || newest=""
   case $name in
-    mexrpd | texrpd | dxrpd) attr=exrpd ;;
+    mexrpd | texrpd | dexrpd) attr=exrpd ;;
     helm) attr=kubernetes-helm ;;
     orca) attr=orca-ide ;; # pkgs.orca is GNOME's screen reader.
     *-chart | dms-* | dank-calculator) attr=- ;;
@@ -67,12 +84,12 @@ pin() {
   pins+=("$name $attr $pinned ${newest:-?}")
 }
 
-pin mexrpd packages/exrpd/package.nix "$version" exrpd_version ""
-pin texrpd packages/exrpd/package.nix "$version" exrpd_version .testnet
-pin dxrpd modules/dev/exrpd.nix "$version" exrpd_version .devnet
+pin mexrpd exrpd/releases.json .mainnet.version exrpd_version ""
+pin texrpd exrpd/releases.json .testnet.version exrpd_version .testnet
+pin dexrpd exrpd/releases.json .devnet.version exrpd_version .devnet
 pin helm-tui packages/helm-tui/package.nix "$version" newest_release pidanou/helm-tui
 pin pgbot packages/pgbot/package.nix "$version" newest_release pgrundev/pgbot
-pin orca packages/orca/package.nix "$version" newest_release stablyai/orca
+pin orca orca/release.json .version newest_release stablyai/orca
 pin rea packages/rea/package.nix "$version" newest_tag morluto/rea rea-agents-
 pin helm modules/cloud/kubernetes-client.nix "$version" newest_tag helm/helm v '3\.'
 pin omasnap modules/hyprland/desktop.nix "$version" newest_tag omacom/omasnap v
@@ -85,7 +102,6 @@ pin external-secrets-chart modules/selfhosted/secrets.nix 's/.*chartVersion = "(
   newest_chart https://charts.external-secrets.io external-secrets
 pin traefik-chart modules/selfhosted/web.nix 's/.*ingressChartVersion = "([^"]+)";.*/\1/p' \
   newest_chart https://traefik.github.io/charts traefik
-pin claude-code modules/dev/ai/claude.nix "$version" newest_npm @anthropic-ai/claude-code
 pin gh-pr-artifact packages/gh-pr-artifact/package.nix "$version" newest_tag github/gh-pr-artifact v
 
 # Fetch only nixpkgs. This command must also work without the private flake inputs.

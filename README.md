@@ -31,7 +31,7 @@ Desktops use Hyprland and DankMaterialShell. The repo also contains Neovim confi
 
 Network and service topology diagrams are generated from the NixOS configuration by [`modules/topology.nix`](modules/topology.nix) ([main view](docs/diagrams/topology-main.svg), [network view](docs/diagrams/topology-network.svg)). Run `just topology` to refresh them.
 
-Hosts can also import individual features, such as `development` on `minidesk`.
+Hosts can also import individual features, such as `development` on `minidesk`. The `cli` aspect holds the shared command-line environment imported by both `base` and `ephemeral` (so ephemeral sandbox VMs get the CLI without secrets or tailnet access). `installer` and `sandbox` are standalone image hosts that do not import `base`.
 
 | Path | Contents |
 | --- | --- |
@@ -45,8 +45,11 @@ Hosts can also import individual features, such as `development` on `minidesk`.
 | [`themes/`](themes/) | Desktop theme palettes and wallpapers |
 | [`neovim/`](neovim/) | Neovim Lua configuration and Nix wrapper |
 | [`herdr/`](herdr/) | herdr settings, linked writable into `~/.config/herdr` |
-| [`orca/`](orca/) | Orca preferences shared separately by workstations and servers |
+| [`orca/`](orca/) | Orca release pins and preferences shared separately by workstations and servers |
 | [`orca-slicer/`](orca-slicer/) | Orca Slicer printer, process, and filament presets, linked writable into its configuration |
+| [`pcsx2/`](pcsx2/) | PCSX2 patches and per-game settings profiles |
+| [`sublime-text/`](sublime-text/) | Sublime Text user settings, linked writable into its configuration |
+| [`exrpd/`](exrpd/) | `exrpd` network release pins (`mainnet`, `testnet`, `devnet`) |
 | [`agents/`](agents/) | Harness-independent agent instructions and skills |
 | [`agy/`](agy/) | Antigravity CLI settings, linked writable into `~/.gemini/antigravity-cli` |
 | [`omp/`](omp/) | omp settings, extensions, and commands |
@@ -68,12 +71,12 @@ just pins                    # compare manual pins with locked nixpkgs and upstr
 just topology                # render nix-topology diagrams into docs/diagrams/
 nix fmt                      # format the repository
 nix build .#installer-iso    # build the installation ISO
-sandbox-vm up                # start an isolated VM for the repository in this directory
+sandbox-vm up                # start an isolated VM for the repository in this directory (on workstations importing incus)
 ```
 
 `just pins` reads `flake.lock` without local overlays. `drop` means nixpkgs has caught up. Check that the package provides the features you need before removing the pin. `review` flags local integration work. `update` means the upstream version or revision differs. `unknown` means a lookup failed and the command exits with an error.
 
-Servers deploy `main` automatically with [Comin](modules/services/comin.nix). The cache host updates the flake inputs daily and pushes the lock only when every workstation builds. See [Applying changes](modules/README.md#applying-changes).
+Servers deploy `main` automatically with [Comin](modules/services/comin.nix). The cache host updates the flake inputs daily and pushes the lock only when every workstation and server builds. See [Applying changes](modules/README.md#applying-changes).
 
 ## Orca ADE
 

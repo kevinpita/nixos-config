@@ -14,6 +14,19 @@
     };
 
     # Spread weekly store cleanups away from boot and avoid fleet-wide spikes.
+    programs.nh.clean = {
+      enable = true;
+      dates = "Mon *-*-* 03:30:00";
+      # GRUB lists 5 generations. Keep one root per direnv project, so its
+      # environment is not rebuilt after each clean.
+      extraArgs = "--keep 5 --keep-one";
+    };
+
+    systemd.services.nh-clean.serviceConfig = {
+      IOSchedulingClass = "idle";
+      Nice = 19;
+    };
+
     systemd.timers.nh-clean.timerConfig.RandomizedDelaySec = "1h";
   };
 
@@ -40,19 +53,7 @@
 
     programs.nh = {
       enable = true;
-      clean = {
-        enable = true;
-        dates = "Mon *-*-* 03:30:00";
-        # GRUB lists 5 generations. Keep one root per direnv project, so its
-        # environment is not rebuilt after each clean.
-        extraArgs = "--keep 5 --keep-one";
-      };
       flake = "/home/${username}/nixos-config";
-    };
-
-    systemd.services.nh-clean.serviceConfig = {
-      IOSchedulingClass = "idle";
-      Nice = 19;
     };
 
     nix = {
@@ -62,11 +63,14 @@
           "nix-command"
           "flakes"
         ];
-        extra-substituters = [ "https://kevinpita.cachix.org" ];
+        extra-substituters = [
+          "https://kevinpita.cachix.org"
+          "https://nix-community.cachix.org"
+        ];
         extra-trusted-public-keys = [
           "kevinpita.cachix.org-1:Cu9UtCDSfDq3/WDnI7N1N/LzAh90SPS+1R+nWao/hz0="
+          "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
         ];
-        trusted-users = [ "@wheel" ];
       };
     };
 
