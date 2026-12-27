@@ -3,7 +3,6 @@
   flake.modules.nixos."hosts/t14g6" = { lib, pkgs, ... }: {
     imports = [
       ../../hosts/t14g6/disko-config.nix
-      ../../hosts/t14g6/hardware-configuration.nix
       ../../hosts/t14g6/laptop.nix
 
       inputs.nixos-hardware.nixosModules.lenovo-thinkpad-t14-amd-gen6
@@ -15,6 +14,8 @@
       config.flake.modules.nixos.incus
       config.flake.modules.nixos.reverse-engineering
     ];
+
+    hardware.facter.reportPath = ../../hosts/t14g6/facter.json;
 
     boot.kernelPackages = pkgs.linuxPackages_latest;
 

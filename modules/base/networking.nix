@@ -24,6 +24,9 @@
         "networkmanager"
       ];
 
+      # Host and role modules own networking; keep facter from enabling per-interface DHCP.
+      hardware.facter.detected.dhcp.enable = lib.mkDefault false;
+
       networking = {
         hostName = hostname;
         networkmanager = {

@@ -14,13 +14,14 @@ in
     {
       imports = [
         ../../hosts/fium/disko-config.nix
-        ../../hosts/fium/hardware-configuration.nix
         hermes-vm
         ilofan
         kubernetes-server
         selfhosted
         selfhosted-secrets
       ];
+
+      hardware.facter.reportPath = ../../hosts/fium/facter.json;
 
       # iLO 4 of this ProLiant ML310e Gen8 v2. Both keys are public.
       services.ilofan.settings = {

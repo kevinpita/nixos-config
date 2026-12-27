@@ -21,19 +21,19 @@ For an unchanged reinstall, reuse the host files and age key. Check that the dis
 
 For a new host:
 
-1. Copy an existing [host entry point](modules/hosts/) to `modules/hosts/<hostname>.nix`. Set its name to `flake.modules.nixos."hosts/<hostname>"`, update its hardware and disko imports, and select the role and features. Host discovery is automatic.
+1. Copy an existing [host entry point](modules/hosts/) to `modules/hosts/<hostname>.nix`. Set its name to `flake.modules.nixos."hosts/<hostname>"`, update its disko import and `hardware.facter.reportPath`, and select the role and features. Host discovery is automatic.
 1. Create `hosts/<hostname>/disko-config.nix` from an existing layout or [`hosts/disko-btrfs.nix`](hosts/disko-btrfs.nix). Use `lsblk -o NAME,SIZE,MODEL,SERIAL` and `ls -l /dev/disk/by-id/` on the target to choose the disk. Check boot mode, encryption, and swap.
 1. Set hardware-specific options. For a desktop, add and reference `hosts/<hostname>/hyprland.lua` as existing desktop hosts do.
 
-For new or changed hardware, generate the hardware configuration from the target:
+For new or changed hardware, generate the `nixos-facter` hardware report on the target:
 
 ```bash
 mkdir -p 'hosts/<hostname>'
-ssh root@<ip> 'nixos-generate-config --show-hardware-config --no-filesystems' \
-  > 'hosts/<hostname>/hardware-configuration.nix'
+ssh root@<ip> "nix-shell -p nixos-facter --run 'nixos-facter --log-level error'" \
+  > 'hosts/<hostname>/facter.json'
 ```
 
-Check that the command succeeded and review the output. Disko owns the filesystem configuration. When replacing hardware, also review the disk layout and hardware-specific options. Do not run two machines with the same host identity.
+Check that the command succeeded and review the generated report. Disko owns the filesystem configuration, and `base` disables facter's automatic DHCP module so host and role modules own networking. When replacing hardware, also review the disk layout and hardware-specific options. Do not run two machines with the same host identity.
 
 ## 3. Prepare secrets
 
@@ -107,6 +107,8 @@ nix run github:nix-community/nixos-anywhere -- \
   --extra-files "$extra_files" \
   --flake '.#<hostname>' --target-host root@<ip>
 ```
+
+When installing over a non-NixOS Linux via `kexec` instead of booting the NixOS installer first, pass `--generate-hardware-config nixos-facter 'hosts/<hostname>/facter.json'` to generate the report during installation, then commit it after verifying the host.
 
 After reboot, check boot, secret decryption, and network access. Encrypted disks need the LUKS passphrase at the console. Once installation succeeds and the age key is backed up, remove the temporary files:
 
