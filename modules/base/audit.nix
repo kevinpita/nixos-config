@@ -92,7 +92,7 @@
         plugins.laurel = {
           active = true;
           direction = "out";
-          path = lib.getExe pkgs.laurel;
+          path = lib.getExe' pkgs.laurel "laurel";
           format = "string";
           args = [
             "--config"
