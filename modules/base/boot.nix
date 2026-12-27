@@ -26,6 +26,15 @@
         };
         # /tmp is scratch space, not storage.
         tmp.cleanOnBoot = true;
+
+        # Lock down kernel pointer/dmesg leaks, unprivileged eBPF, and world-writable FIFO/file tricks.
+        kernel.sysctl = {
+          "kernel.kptr_restrict" = 2;
+          "kernel.dmesg_restrict" = 1;
+          "kernel.unprivileged_bpf_disabled" = 1;
+          "fs.protected_fifos" = 2;
+          "fs.protected_regular" = 2;
+        };
       };
 
     };

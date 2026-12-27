@@ -11,6 +11,9 @@
       users.users.${username} = lib.optionalAttrs (!ciMode) {
         hashedPasswordFile = config.sops.secrets."user-password".path;
       };
+
+      # Restrict execution of the setuid sudo wrapper to @wheel.
+      security.sudo.execWheelOnly = true;
     };
 
   flake.modules.nixos.cli =

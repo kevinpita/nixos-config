@@ -50,6 +50,14 @@
         q /var/tmp 1777 root root 30d
       '';
 
+      # Block legacy network protocols with a history of kernel CVEs.
+      boot.blacklistedKernelModules = [
+        "dccp"
+        "sctp"
+        "rds"
+        "tipc"
+      ];
+
       # Reboot automatically after a kernel panic, enable BBR congestion
       # control, and keep directory/inode caches longer in RAM.
       boot.kernelModules = [
@@ -58,6 +66,7 @@
       ];
       boot.kernel.sysctl = {
         "kernel.panic" = 10;
+        "kernel.yama.ptrace_scope" = 1;
         "net.core.default_qdisc" = lib.mkDefault "fq";
         "net.ipv4.tcp_congestion_control" = "bbr";
         "net.ipv4.tcp_mtu_probing" = 1;
