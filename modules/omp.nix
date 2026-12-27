@@ -203,6 +203,26 @@ in
               assert lib.assertMsg (lib.hasInfix compile old.buildPhase)
                 "OMP build changed. Check where to regenerate the catalog before compilation.";
               lib.replaceString compile "(cd packages/catalog && bun run gen:compat)\n${compile}" old.buildPhase;
+            # The smoke test gives its daemon 10 s to start, which a host busy
+            # with parallel builds can miss. Retry only that timeout, so that a
+            # crash still fails the build.
+            installCheckPhase =
+              let
+                smokeTest = ''smokeOutput="$(HOME="$TMPDIR" "$out/bin/omp" --smoke-test)"'';
+              in
+              assert lib.assertMsg (lib.hasInfix smokeTest old.installCheckPhase)
+                "OMP install check changed. Check where to retry the smoke test.";
+              lib.replaceString smokeTest ''
+                for attempt in 1 2 3 4 5; do
+                  smokeStatus=0
+                  smokeOutput="$(HOME="$TMPDIR" "$out/bin/omp" --smoke-test 2>"$TMPDIR/smoke-stderr")" || smokeStatus=$?
+                  cat "$TMPDIR/smoke-stderr" >&2
+                  if [ "$smokeStatus" -ne 1 ] || ! grep -q "The omp daemon did not answer at" "$TMPDIR/smoke-stderr"; then
+                    break
+                  fi
+                done
+                [ "$smokeStatus" -eq 0 ] || exit "$smokeStatus"
+              '' old.installCheckPhase;
           });
       # pstack is a Claude Code plugin; omp loads that format through
       # --plugin-dir. Its poteto-mode scripts install commander into their own
