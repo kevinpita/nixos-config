@@ -26,12 +26,17 @@ static_assert(decltype(finishing)::is_always_lock_free);
 // Cut in the quietest 200 ms near the end. Keep at least a second for the next phrase.
 size_t split_point(const std::vector<float> &audio) {
     constexpr int width = rate / 5;
-    size_t cut = 0;
+    if (audio.size() <= static_cast<size_t>(rate)) {
+        return audio.size();
+    }
+    const size_t fallback = audio.size() - rate;
+    size_t cut = fallback;
     float quietest = INFINITY;
-    for (size_t i = audio.size() - 4 * rate; i + width <= audio.size() - rate; i += frame) {
+    const size_t start_pos = audio.size() > static_cast<size_t>(4 * rate) ? audio.size() - 4 * rate : 0;
+    for (size_t i = start_pos; i + width <= fallback; i += frame) {
         const float *start = audio.data() + i;
         float energy = std::inner_product(start, start + width, start, 0.0f);
-        if (energy < quietest) {
+        if (std::isfinite(energy) && energy < quietest) {
             quietest = energy;
             cut = i + width / 2;
         }

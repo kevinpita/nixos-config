@@ -34,10 +34,13 @@
 
       programs.gnome-disks.enable = true;
 
-      # GTK 4.20+ on Wayland leaves dead keys and Compose to an input method.
-      # No input method runs here, so the GTK built-in handling is required
-      # for the deadtilde layout in GTK 4 apps such as Ghostty.
-      environment.sessionVariables.GTK_IM_MODULE = "simple";
+      environment.sessionVariables = {
+        # GTK 4.20+ on Wayland leaves dead keys and Compose to an input method.
+        # No input method runs here, so the GTK built-in handling is required
+        # for the deadtilde layout in GTK 4 apps such as Ghostty.
+        GTK_IM_MODULE = "simple";
+        NIXOS_OZONE_WL = "1";
+      };
 
       home-manager.users.${username} = {
         fonts.fontconfig = {

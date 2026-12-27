@@ -187,7 +187,10 @@ PluginComponent {
         previewBytes = 0;
         saveRequested = false;
         saveError = "";
-        Quickshell.execDetached(["rm", "-rf", "--", workDir]);
+        if (workDir !== "") {
+            Quickshell.execDetached(["rm", "-rf", "--", workDir]);
+            workDir = "";
+        }
         phase = "idle";
     }
 
@@ -203,7 +206,20 @@ PluginComponent {
         // slurp reads region suggestions from non-terminal stdin before showing its overlay.
         command: ["sh", "-c", 'exec "$1" -f "%o %x,%y %wx%h" </dev/null', "sh", root.slurp]
         stdout: StdioCollector {
-            onStreamFinished: root.startRecording(text.trim())
+            id: selectOutput
+        }
+        onExited: exitCode => {
+            if (root.phase !== "selecting")
+                return;
+            if (exitCode !== 0) {
+                root.phase = "idle";
+                return;
+            }
+            root.startRecording(selectOutput.text.trim());
+        }
+        onRunningChanged: {
+            if (!running && root.phase === "selecting")
+                root.phase = "idle";
         }
     }
 

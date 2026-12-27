@@ -93,8 +93,11 @@ hl.on("monitor.added", configure_monitor_workspaces)
 local usageLogDir = os.getenv("HOME") .. "/nixos-config-log"
 os.execute('mkdir -p "' .. usageLogDir .. '"')
 local hostnameFile = io.open("/etc/hostname", "r")
-local usageLog = io.open(usageLogDir .. "/" .. hostnameFile:read("*l") .. ".jsonl", "a")
-hostnameFile:close()
+local hostname = hostnameFile and hostnameFile:read("*l")
+if hostnameFile then
+    hostnameFile:close()
+end
+local usageLog = hostname and hostname ~= "" and io.open(usageLogDir .. "/" .. hostname .. ".jsonl", "a") or nil
 if usageLog then
     usageLog:setvbuf("line")
 end

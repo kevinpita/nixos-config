@@ -107,6 +107,8 @@ vim.api.nvim_create_autocmd("ColorScheme", {
   callback = function()
     vim.api.nvim_set_hl(0, "gitcommitSummary", { link = "Normal" })
     vim.api.nvim_set_hl(0, "gitcommitOverflow", { link = "WarningMsg" })
+    local comment = vim.api.nvim_get_hl(0, { name = "Comment", link = false })
+    local muted = { fg = comment.fg, ctermfg = comment.ctermfg, italic = false }
     for _, group in ipairs({
       "gitcommitComment",
       "gitcommitHeader",
@@ -119,7 +121,7 @@ vim.api.nvim_create_autocmd("ColorScheme", {
       "gitcommitDiscardedFile",
       "gitcommitUntrackedFile",
     }) do
-      vim.api.nvim_set_hl(0, group, { fg = "#a89984", italic = false })
+      vim.api.nvim_set_hl(0, group, muted)
     end
   end,
 })
@@ -184,7 +186,7 @@ nixInfo.lze.load({
           return false
         end
         vim.treesitter.start(buf, lang)
-        vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
         return true
       end
 
@@ -359,9 +361,6 @@ nixInfo.lze.load({
           map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>", { desc = "Select hunk" })
         end,
       })
-      vim.cmd([[hi GitSignsAdd guifg=#04de21]])
-      vim.cmd([[hi GitSignsChange guifg=#83fce6]])
-      vim.cmd([[hi GitSignsDelete guifg=#fa2525]])
     end,
   },
 })

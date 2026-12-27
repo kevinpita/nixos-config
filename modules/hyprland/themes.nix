@@ -98,7 +98,7 @@
           surfaceVariantText = theme.light_foreground;
           surfaceTint = theme.accent;
           background = theme.dark_background;
-          backgroundText = theme.bright_foreground;
+          backgroundText = if theme.mode == "light" then theme.foreground else theme.bright_foreground;
           outline = theme.muted;
           outlineVariant = theme.selection;
           surfaceContainerLowest = theme.darker_background;
@@ -233,6 +233,7 @@
           dms ipc call theme "$(<"$theme/mode")" >/dev/null
           icons="$(<"$theme/icons.theme")"
           dms ipc call settings set iconThemeDark "$icons" >/dev/null
+          dms ipc call settings set iconThemeLight "$icons" >/dev/null
           # The IPC setter skips the DMS hook that exports the icon theme. GTK and
           # Qt (gtk3 platform theme) read it from dconf through the settings portal.
           dconf write /org/gnome/desktop/interface/icon-theme "'$icons'"

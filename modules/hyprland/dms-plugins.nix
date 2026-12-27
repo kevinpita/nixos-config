@@ -21,10 +21,10 @@
         {
           xdg.configFile =
             lib.mapAttrs' (
-              name: plugin: lib.nameValuePair "DankMaterialShell/plugins/${name}" { source = plugin; }
+              name: plugin: lib.nameValuePair "dms/plugins/${name}" { source = plugin; }
             ) cfg.dmsPlugins
             // {
-              "DankMaterialShell/plugin_settings.json".source =
+              "dms/plugin_settings.json".source =
                 config.lib.file.mkOutOfStoreSymlink "${cfg.configDirectory}/plugin_settings.json";
             };
           systemd.user.services.dms.Unit.X-Restart-Triggers = lib.attrValues cfg.dmsPlugins;

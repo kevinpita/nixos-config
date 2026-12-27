@@ -39,6 +39,7 @@ rec {
       cyan = p.base0C;
       blue = p.base0D;
       magenta = p.base0E;
+      inherit (p) base0F;
       bright_red = p.base12 or p.base08;
       bright_yellow = p.base13 or p.base0A;
       bright_green = p.base14 or p.base0B;
@@ -83,7 +84,7 @@ rec {
           electricBlue = theme.accent;
           deepBlue = theme.blue;
           titaniumGold = theme.yellow;
-          brightAluminum = theme.bright_foreground;
+          brightAluminum = if theme.mode == "light" then theme.foreground else theme.bright_foreground;
           dimAluminum = theme.dark_foreground;
           warningAmber = theme.bright_yellow;
           readoutGreen = theme.bright_green;
@@ -135,9 +136,10 @@ rec {
         base0C = "${theme.cyan}",
         base0D = "${theme.blue}",
         base0E = "${theme.magenta}",
-        base0F = "${theme.bright_red}",
+        base0F = "${theme.base0F}",
       },
     })
     vim.g.colors_name = "theme-${name}"
+    vim.api.nvim_exec_autocmds("ColorScheme", { modeline = false })
   '';
 }

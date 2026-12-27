@@ -178,7 +178,6 @@
               libnotify
               loupe
               nautilus
-              nixos-artwork.wallpapers.catppuccin-mocha
               omasnap
               playerctl
               share-test
@@ -222,10 +221,9 @@
             };
 
             xdg.configFile = {
-              "DankMaterialShell/settings.json".source =
+              "dms/settings.json".source =
                 config.lib.file.mkOutOfStoreSymlink "${cfg.configDirectory}/settings.json";
-              "DankMaterialShell/.firstlaunch".text = "";
-              "DankMaterialShell/.changelog-1.5".text = "";
+              "dms/.firstlaunch".text = "";
               "hypr/xdph.conf".text = ''
                 screencopy {
                   cursor_mode = 2

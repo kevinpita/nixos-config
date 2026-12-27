@@ -9,16 +9,7 @@
       home-manager.users.${username} = {
         home.packages = with pkgs; [
           fractal
-          (symlinkJoin {
-            name = "slack";
-            paths = [ slack ];
-            buildInputs = [ makeWrapper ];
-            postBuild = ''
-              wrapProgram $out/bin/slack \
-                --add-flags "--ozone-platform-hint=auto" \
-                --add-flags "--enable-features=WaylandWindowDecorations,WebRTCPipeWireCapturer"
-            '';
-          })
+          slack
           telegram-desktop
         ];
 

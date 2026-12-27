@@ -11,6 +11,8 @@ This folder owns the shared Hyprland behavior and DankMaterialShell (DMS) interf
 | `plugin_settings.json` | Plugin preferences and enabled state |
 | `plugins/` | Local DMS plugin source and UI behavior |
 | `patches/` | Changes applied to packaged upstream code when a setting or local plugin cannot provide the behavior |
+| `dictate-stream.cpp` | Streaming PulseAudio-to-Whisper transcription binary compiled by `modules/hyprland/dictation.nix` |
+| `dictate-toggle.sh` | Dictation toggle and clipboard wrapper packaged by `modules/hyprland/dictation.nix` |
 
 Machine-specific settings belong in `hosts/<hostname>/hyprland.lua`, not in shared rules with host-name checks. The generated Hyprland entry point loads that host file first, then this folder's `hyprland.lua`.
 
