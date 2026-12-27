@@ -79,11 +79,23 @@ in
           ProtectSystem = "strict";
           PrivateTmp = true;
           ProtectHome = true;
+          PrivateDevices = true;
+          ProtectKernelTunables = true;
+          ProtectKernelModules = true;
+          ProtectControlGroups = true;
+          CapabilityBoundingSet = "";
+          LockPersonality = true;
+          # Python's asyncio event loop requires AF_UNIX for its wakeup self-pipe.
+          RestrictAddressFamilies = [
+            "AF_UNIX"
+            "AF_INET"
+            "AF_INET6"
+          ];
           RestrictNetworkInterfaces = [
             "lo"
             config.services.tailscale.interfaceName
           ];
-          ExecStart = "${history pkgs} serve --port ${toString port} --db /var/lib/ai-history/history.db --broker ${broker} --peers '${builtins.toJSON peers}'";
+          ExecStart = "${history pkgs} serve --port ${toString port} --db /var/lib/ai-history/history.db --broker ${broker} --peers ${lib.escapeShellArg (builtins.toJSON peers)}";
           Restart = "on-failure";
         };
       };
@@ -125,7 +137,18 @@ in
             User = username;
             Nice = 10;
             NoNewPrivileges = true;
+            ProtectSystem = "strict";
+            ReadWritePaths = [ "-${config.users.users.${username}.home}/.omp" ];
+            ProtectKernelTunables = true;
+            ProtectKernelModules = true;
+            ProtectControlGroups = true;
             PrivateTmp = true;
+            # Python's asyncio event loop requires AF_UNIX for its wakeup self-pipe.
+            RestrictAddressFamilies = [
+              "AF_UNIX"
+              "AF_INET"
+              "AF_INET6"
+            ];
             TimeoutStartSec = "4min";
             ExecStart =
               "${history pkgs} sync --url ${config.aiHistory.url} --omp ${lib.getExe' config.programs.omp.package "omp"} --ccusage ${lib.getExe pkgs.ccusage}"

@@ -10,10 +10,4 @@ export ATUIN_PASSWORD ATUIN_ENCRYPTION_KEY
 
 # A logged-in host returns at once. A login with a new key re-encrypts the
 # local records with the shared key before it uploads them.
-if ! atuin login --username "$username"; then
-  # The account does not exist yet. `register` keeps the key this host already
-  # has, so log in again to install the shared key before the first upload.
-  atuin register --username "$username" --email "$username@$(hostname)"
-  atuin logout
-  atuin login --username "$username"
-fi
+exec atuin login --username "$username"

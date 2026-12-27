@@ -2,9 +2,10 @@
 """Forward Grafana alerts, successful Comin deployments, and Kubernetes pod changes to Matrix."""
 
 import hashlib
+import hmac
 from datetime import datetime
 from html import escape
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import logging
 import os
@@ -24,6 +25,8 @@ KUBERNETES_PODS_URL = "https://127.0.0.1:6443/api/v1/pods"
 POD_STABLE_SECONDS = 600
 # A pod that has not started a container after this time is reported.
 POD_START_SECONDS = 300
+# A workload with no pods for longer than this is pruned from state.
+POD_MISSING_PRUNE_SECONDS = 86400
 
 
 def request_json(url, payload=None, headers=None, method=None, context=None):
@@ -122,14 +125,35 @@ def pod_changes(known, pods, now):
                     loop = None
             restarts[name] = {"count": count, "loop": loop}
     for workload, entry in known["workloads"].items():
+        if workload in workloads:
+            continue
         # A workload can have no pod for a moment while its pod is replaced.
-        # Keep its images, so the new pod is compared with them.
-        workloads.setdefault(workload, {"images": entry["images"], "pods": {}})
+        # Keep its images so the new pod is compared with them, and prune it
+        # once it has stayed empty for 24 hours.
+        missing_since = entry.get("missing_since")
+        if not isinstance(missing_since, (int, float)) or isinstance(missing_since, bool):
+            missing_since = now
+        if now - missing_since > POD_MISSING_PRUNE_SECONDS:
+            continue
+        workloads[workload] = {
+            "images": entry["images"],
+            "pods": {},
+            "missing_since": missing_since,
+        }
     return list(lines), {"workloads": workloads, "stuck": stuck}
 
 
 class Notifier:
-    def __init__(self, token_file, room_file, state_dir, hosts, kubernetes_token_file=None, kubernetes_ca_file=None):
+    def __init__(
+        self,
+        token_file,
+        room_file,
+        webhook_token_file,
+        state_dir,
+        hosts,
+        kubernetes_token_file=None,
+        kubernetes_ca_file=None,
+    ):
         timestamp = f'comin_last_successful_deployment_timestamp_seconds{{job="node",host=~"{hosts}"}}'
         # Add the package changes of the deployment for the hosts that report them.
         self.deployment_query = (
@@ -142,12 +166,16 @@ class Notifier:
         self.room_id = Path(room_file).read_text(encoding="utf-8").strip()
         if not self.room_id.startswith("!") or any(character.isspace() for character in self.room_id):
             raise ValueError("Invalid Matrix room ID")
+        self.webhook_token = Path(webhook_token_file).read_text(encoding="utf-8").strip()
+        if not self.webhook_token:
+            raise ValueError("Webhook token is empty")
         self.state_file = Path(state_dir) / "last-deployments.json"
         if self.state_file.exists():
             self.state = json.loads(self.state_file.read_text(encoding="utf-8"))
         else:
             # Do not notify about deployments that preceded the first installation.
             self.state = {"baseline": int(time.time()), "last": {}}
+            self.save_state()
         if not isinstance(self.state.get("baseline"), int) or not isinstance(self.state.get("last"), dict):
             raise ValueError("Invalid deployment state")
         self.pods_file = Path(state_dir) / "pods.json"
@@ -258,24 +286,48 @@ class Notifier:
             )
         if not lines:
             return
-        # Reuse the transaction ID on retries, so a lost HTTP response does not
-        # cause a second Matrix message.
-        transaction_id = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+        # Reuse the transaction ID on immediate retries, while giving 4-hour
+        # repeat reminders a fresh ID via a 15-minute bucket.
+        bucket = int(time.time() // 900)
+        transaction_id = hashlib.sha256(
+            json.dumps([bucket, payload], sort_keys=True).encode()
+        ).hexdigest()
         self.send("\n\n".join(lines), transaction_id, "<br><br>".join(formatted_lines))
 
 
 def handler_for(notifier):
     class Handler(BaseHTTPRequestHandler):
+        timeout = 15
+
         def do_POST(self):
             if self.path != "/grafana":
                 self.send_error(404)
                 return
+            auth = self.headers.get("Authorization", "")
+            expected = "Bearer " + notifier.webhook_token
+            if not hmac.compare_digest(auth.encode("utf-8"), expected.encode("utf-8")):
+                logging.warning("Grafana webhook rejected: invalid authorization")
+                self.send_error(401)
+                return
             try:
                 length = int(self.headers.get("Content-Length", "0"))
-                if length < 1 or length > 1048576:
+                if length < 1:
+                    self.send_error(400)
+                    return
+                if length > 1048576:
                     self.send_error(413)
                     return
-                payload = json.loads(self.rfile.read(length))
+                body = self.rfile.read(length)
+            except TimeoutError:
+                logging.warning("Grafana webhook timed out while reading request body")
+                self.send_error(408)
+                return
+            except ValueError as error:
+                logging.warning("Grafana webhook rejected: %s", error)
+                self.send_error(400)
+                return
+            try:
+                payload = json.loads(body)
                 notifier.notify_alerts(payload)
             except (ValueError, KeyError, TypeError) as error:
                 logging.warning("Grafana webhook rejected: %s", error)
@@ -308,7 +360,9 @@ def main():
             time.sleep(30)
 
     threading.Thread(target=poll_forever, daemon=True).start()
-    HTTPServer(("127.0.0.1", 9187), handler_for(notifier)).serve_forever()
+    server = ThreadingHTTPServer(("127.0.0.1", 9187), handler_for(notifier))
+    server.daemon_threads = True
+    server.serve_forever()
 
 
 if __name__ == "__main__":

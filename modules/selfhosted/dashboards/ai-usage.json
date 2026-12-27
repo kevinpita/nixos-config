@@ -3,7 +3,7 @@
   "title": "AI usage",
   "description": "Daily token counts from each computer and account-wide quota samples from the broker. Days follow the computers' local calendar.",
   "tags": ["nixos", "omp"],
-  "timezone": "Europe/Madrid",
+  "timezone": "browser",
   "schemaVersion": 39,
   "version": 1,
   "editable": false,

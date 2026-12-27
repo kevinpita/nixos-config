@@ -15,7 +15,17 @@
         enabledCollectors = [ "systemd" ];
       };
 
-      systemd.services.prometheus-node-exporter.serviceConfig.ProtectHome = lib.mkForce "read-only";
+      systemd.services.prometheus-node-exporter = {
+        after = [ "tailscaled.service" ];
+        wants = [ "tailscaled.service" ];
+        serviceConfig = {
+          ProtectHome = lib.mkForce "read-only";
+          RestrictNetworkInterfaces = [
+            "lo"
+            config.services.tailscale.interfaceName
+          ];
+        };
+      };
 
       networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
         config.services.prometheus.exporters.node.port

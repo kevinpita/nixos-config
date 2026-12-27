@@ -389,7 +389,7 @@
         "w": 6,
         "h": 4
       },
-      "description": "Last observed completed scrub for each pool, retained during later scans. Unknown dates or collection older than three minutes show No data. Completion does not mean that the scrub found no errors.",
+      "description": "Last observed completed scrub for each pool, retained during later scans. Unknown dates or collection older than 30 minutes show No data. Completion does not mean that the scrub found no errors.",
       "fieldConfig": {
         "defaults": {
           "unit": "dateTimeAsIso",
@@ -422,7 +422,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "1000 * (node_zfs_pool_last_scrub_timestamp_seconds{job=\"node\",host=\"$host\",pool=~\"$pool\"} > 0) and on (host, instance) (time() - node_zfs_scrub_collection_timestamp_seconds{job=\"node\",host=\"$host\"} < 180)",
+          "expr": "1000 * (node_zfs_pool_last_scrub_timestamp_seconds{job=\"node\",host=\"$host\",pool=~\"$pool\"} > 0) and on (host, instance) (time() - node_zfs_scrub_collection_timestamp_seconds{job=\"node\",host=\"$host\"} < 1800)",
           "legendFormat": "{{pool}}",
           "range": false,
           "instant": true,

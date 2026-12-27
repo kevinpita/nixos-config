@@ -15,6 +15,13 @@
     {
       imports = [ inputs.ilofan.nixosModules.default ];
 
+      assertions = [
+        {
+          assertion = config.services.tailscale.enable && config.networking.firewall.enable;
+          message = "ilofan requires Tailscale and the host firewall.";
+        }
+      ];
+
       sops.secrets = lib.mkIf (!ciMode) {
         ilofan-password.restartUnits = [ "ilofan.service" ];
       };
@@ -28,6 +35,17 @@
       };
 
       users.users.${username}.extraGroups = [ "ilofan" ];
+
+      systemd.services.ilofan = {
+        after = [ "tailscaled.service" ];
+        wants = [ "tailscaled.service" ];
+        # Allow LAN access to the iLO interface alongside loopback and Tailscale.
+        serviceConfig.RestrictNetworkInterfaces = [
+          "lo"
+          config.services.tailscale.interfaceName
+          "eno1"
+        ];
+      };
 
       networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
         metricsPort

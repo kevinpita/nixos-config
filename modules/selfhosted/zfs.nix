@@ -39,9 +39,20 @@
           PrivateTmp = true;
         };
         script = ''
-          ${lib.getExe pkgs.python3} ${./zfs-scrub-metrics.py} "$STATE_DIRECTORY"
+          ${lib.getExe pkgs.python3} -Es ${./zfs-scrub-metrics.py} "$STATE_DIRECTORY"
         '';
       };
+
+      systemd.services.prometheus-zfs-exporter =
+        lib.mkIf config.services.prometheus.exporters.zfs.enable
+          {
+            after = [ "tailscaled.service" ];
+            wants = [ "tailscaled.service" ];
+            serviceConfig.RestrictNetworkInterfaces = [
+              "lo"
+              config.services.tailscale.interfaceName
+            ];
+          };
 
       systemd.timers.zfs-scrub-metrics = lib.mkIf config.services.prometheus.exporters.zfs.enable {
         wantedBy = [ "timers.target" ];

@@ -21,6 +21,7 @@ in
       # Report pod restarts, replaced pods, and image changes of the local cluster.
       podWatch = matrixEnabled && config.services.k3s.enable;
       credentials = "/run/credentials/matrix-notifier.service";
+      webhookTokenFile = "/var/lib/matrix-notifier-webhook/token";
       storageHost = "fium";
       filesystemAvailable = ''
         node_filesystem_avail_bytes{job="node",fstype!~"tmpfs|devtmpfs|overlay|squashfs|ramfs|nsfs"}
@@ -30,11 +31,11 @@ in
       rules = [
         {
           alert = "FilesystemSpaceLow";
-          expr = "(${filesystemAvailable}) < 0.10 and (${filesystemAvailable}) >= 0.05 and node_filesystem_readonly == 0 and node_filesystem_size_bytes > 0";
+          expr = "(${filesystemAvailable}) < 0.10 and node_filesystem_readonly == 0 and node_filesystem_size_bytes > 0";
           for = "15m";
           labels.severity = "warning";
           annotations = {
-            summary = "Low filesystem space on {{ $labels.instance }}";
+            summary = "Low filesystem space on {{ $labels.host }}";
             description = "{{ $labels.mountpoint }} has less than 10% space available for 15 minutes.";
           };
         }
@@ -44,17 +45,17 @@ in
           for = "5m";
           labels.severity = "critical";
           annotations = {
-            summary = "Low filesystem space on {{ $labels.instance }}";
+            summary = "Low filesystem space on {{ $labels.host }}";
             description = "{{ $labels.mountpoint }} has less than 5% space available for 5 minutes.";
           };
         }
         {
           alert = "MemoryAvailableLow";
-          expr = ''(node_memory_MemAvailable_bytes{job="node"} / node_memory_MemTotal_bytes < 0.10) and (node_memory_MemAvailable_bytes{job="node"} / node_memory_MemTotal_bytes >= 0.05)'';
+          expr = ''node_memory_MemAvailable_bytes{job="node"} / node_memory_MemTotal_bytes < 0.10'';
           for = "10m";
           labels.severity = "warning";
           annotations = {
-            summary = "Low memory on {{ $labels.instance }}";
+            summary = "Low memory on {{ $labels.host }}";
             description = "Less than 10% memory is available for 10 minutes.";
           };
         }
@@ -64,17 +65,17 @@ in
           for = "5m";
           labels.severity = "critical";
           annotations = {
-            summary = "Low memory on {{ $labels.instance }}";
+            summary = "Low memory on {{ $labels.host }}";
             description = "Less than 5% memory is available for 5 minutes.";
           };
         }
         {
           alert = "ZfsPoolSpaceLow";
-          expr = ''(zfs_pool_allocated_bytes{job="zfs"} / zfs_pool_size_bytes > 0.80) and (zfs_pool_allocated_bytes{job="zfs"} / zfs_pool_size_bytes <= 0.90)'';
+          expr = ''zfs_pool_allocated_bytes{job="zfs"} / zfs_pool_size_bytes > 0.80'';
           for = "15m";
           labels.severity = "warning";
           annotations = {
-            summary = "Low ZFS pool space on {{ $labels.instance }}";
+            summary = "Low ZFS pool space on {{ $labels.host }}";
             description = "Pool {{ $labels.pool }} is more than 80% full for 15 minutes.";
           };
         }
@@ -84,7 +85,7 @@ in
           for = "5m";
           labels.severity = "critical";
           annotations = {
-            summary = "Low ZFS pool space on {{ $labels.instance }}";
+            summary = "Low ZFS pool space on {{ $labels.host }}";
             description = "Pool {{ $labels.pool }} is more than 90% full for 5 minutes.";
           };
         }
@@ -94,7 +95,7 @@ in
           for = "2m";
           labels.severity = "critical";
           annotations = {
-            summary = "ZFS pool fault on {{ $labels.instance }}";
+            summary = "ZFS pool fault on {{ $labels.host }}";
             description = "Pool {{ $labels.pool }} is not ONLINE. Check zpool status.";
           };
         }
@@ -116,6 +117,16 @@ in
           annotations = {
             summary = "SMART data missing on {{ $labels.host }}";
             description = "The exporter discovered more drives than it could read. Check device permissions and exporter logs.";
+          };
+        }
+        {
+          alert = "SmartReadStale";
+          expr = ''(smartctl_device_smart_status{job="smartctl",host=~"${servers}"} unless on(host,instance,device) (time() - smartctl_device_smart_status_read_time_seconds{job="smartctl",host=~"${servers}"} < 600)) and on(host,instance) (up{job="smartctl",host=~"${servers}"} == 1)'';
+          for = "5m";
+          labels.severity = "warning";
+          annotations = {
+            summary = "SMART data stale on {{ $labels.host }}";
+            description = "Drive {{ $labels.device }} has not had a fresh SMART health read for over 10 minutes. Cached metrics may hide drive failures.";
           };
         }
         {
@@ -181,18 +192,30 @@ in
         }
         {
           alert = "SmartNvmeTempHigh";
-          expr = ''smartctl_device_temperature{job="smartctl",host=~"${servers}",temperature_type="current"} >= 75'';
+          expr = ''smartctl_device_temperature{job="smartctl",host=~"${servers}",device=~"nvme.*",temperature_type="current"} >= 75'';
           for = "5m";
           labels.severity = "warning";
           annotations = {
-            summary = "High drive temperature on {{ $labels.host }}";
+            summary = "High NVMe temperature on {{ $labels.host }}";
             description = "Drive {{ $labels.device }} temperature is at or above 75 C for 5 minutes. Check cooling and airflow.";
           };
         }
         {
+          alert = "SmartDriveTempHigh";
+          expr = ''smartctl_device_temperature{job="smartctl",host=~"${servers}",device!~"nvme.*",temperature_type="current"} >= 55'';
+          for = "5m";
+          labels.severity = "warning";
+          annotations = {
+            summary = "High drive temperature on {{ $labels.host }}";
+            description = "Drive {{ $labels.device }} temperature is at or above 55 C for 5 minutes. Check cooling and airflow.";
+          };
+        }
+        {
           alert = "ZfsScrubMissing";
-          expr = ''(node_zfs_pool_last_scrub_timestamp_seconds{job="node",host="${storageHost}"} == 0) and on(instance,host) (${scrubFresh})'';
+          expr = ''(last_over_time(node_zfs_pool_last_scrub_timestamp_seconds{job="node",host="${storageHost}"}[15m]) == bool 0) and on(instance,host) (time() - last_over_time(node_zfs_scrub_collection_timestamp_seconds{job="node",host="${storageHost}"}[15m]) < 1800)'';
           for = "10d";
+          noDataState = "KeepLast";
+          threshold = 0;
           labels.severity = "warning";
           annotations = {
             summary = "No completed ZFS scrub on {{ $labels.host }}";
@@ -241,8 +264,10 @@ in
         }
         {
           alert = "BtrfsScrubMissing";
-          expr = ''node_systemd_timer_last_trigger_seconds{job="node",host=~"${servers}",name=~"btrfs-scrub@.+[.]timer"} == 0'';
+          expr = ''last_over_time(node_systemd_timer_last_trigger_seconds{job="node",host=~"${servers}",name=~"btrfs-scrub@.+[.]timer"}[15m]) == bool 0'';
           for = "10d";
+          noDataState = "KeepLast";
+          threshold = 0;
           labels.severity = "warning";
           annotations = {
             summary = "No Btrfs scrub started on {{ $labels.host }}";
@@ -328,7 +353,7 @@ in
           for = "5m";
           labels.severity = "warning";
           annotations = {
-            summary = "ZFS collection failed on {{ $labels.instance }}";
+            summary = "ZFS collection failed on {{ $labels.host }}";
             description = "The {{ $labels.collector }} collector has failed for 5 minutes. Pool values can be stale.";
           };
         }
@@ -410,8 +435,8 @@ in
         }
         {
           alert = "NixOSRebootRequired";
-          expr = ''nixos_reboot_required{job="node",host=~"${servers}"} == 1'';
-          for = "14d";
+          expr = ''time() - (nixos_reboot_required_since_seconds{job="node",host=~"${servers}"} > 0) > 14 * 24 * 60 * 60'';
+          for = "30m";
           labels.severity = "warning";
           annotations = {
             summary = "Reboot pending on {{ $labels.host }}";
@@ -425,7 +450,7 @@ in
         condition = "B";
         inherit (rule) annotations labels;
         inherit (rule) for;
-        noDataState = "OK";
+        noDataState = rule.noDataState or "OK";
         # Evaluation failures are monitoring errors, not evidence of a host fault.
         # Preserve existing alerts until a successful evaluation updates them.
         execErrState = "KeepLast";
@@ -469,7 +494,7 @@ in
                 {
                   evaluator = {
                     type = "gt";
-                    params = [ (-1) ];
+                    params = [ (rule.threshold or (-1)) ];
                   };
                   operator.type = "and";
                   query.params = [ "A" ];
@@ -512,6 +537,8 @@ in
                   settings = {
                     url = "http://127.0.0.1:9187/grafana";
                     httpMethod = "POST";
+                    authorization_scheme = "Bearer";
+                    authorization_credentials = "$__file{${webhookTokenFile}}";
                   };
                 }
               ];
@@ -545,14 +572,51 @@ in
           ]
         );
 
+        systemd.services.matrix-notifier-webhook-token = lib.mkIf matrixEnabled {
+          description = "Generate the shared Grafana to Matrix webhook token";
+          wantedBy = [ "multi-user.target" ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            Group = "grafana";
+            StateDirectory = "matrix-notifier-webhook";
+            StateDirectoryMode = "0750";
+            UMask = "0027";
+            NoNewPrivileges = true;
+            ProtectSystem = "strict";
+            ProtectHome = true;
+            PrivateTmp = true;
+            PrivateDevices = true;
+            ProtectKernelTunables = true;
+            ProtectKernelModules = true;
+            ProtectControlGroups = true;
+            CapabilityBoundingSet = "";
+            RestrictAddressFamilies = "none";
+            LockPersonality = true;
+          };
+          script = ''
+            if [ ! -s "$STATE_DIRECTORY/token" ]; then
+              ${lib.getExe pkgs.openssl} rand -hex 32 > "$STATE_DIRECTORY/token.tmp"
+              mv "$STATE_DIRECTORY/token.tmp" "$STATE_DIRECTORY/token"
+            fi
+          '';
+        };
+
+        systemd.services.grafana = lib.mkIf matrixEnabled {
+          after = [ "matrix-notifier-webhook-token.service" ];
+          requires = [ "matrix-notifier-webhook-token.service" ];
+        };
+
         systemd.services.matrix-notifier = lib.mkIf matrixEnabled {
           description = "Deliver Grafana alerts, Comin deployments, and Kubernetes pod changes to Matrix";
           wantedBy = [ "multi-user.target" ];
           after = [
             "network-online.target"
             "prometheus.service"
+            "matrix-notifier-webhook-token.service"
           ]
           ++ lib.optional podWatch "k3s.service";
+          requires = [ "matrix-notifier-webhook-token.service" ];
           wants = [ "network-online.target" ];
           serviceConfig = {
             Type = "simple";
@@ -561,6 +625,7 @@ in
             LoadCredential = [
               "matrix:${config.sops.secrets.matrix.path}"
               "matrix-chat:${config.sops.secrets."matrix-chat".path}"
+              "webhook-token:${webhookTokenFile}"
             ]
             ++ lib.optionals podWatch [
               # The token of the read-only ServiceAccount that flux-config declares.
@@ -568,7 +633,7 @@ in
               "kubernetes-ca:/var/lib/rancher/k3s/server/tls/server-ca.crt"
             ];
             ExecStart =
-              "${lib.getExe pkgs.python3} ${./matrix-notifier.py} ${credentials}/matrix ${credentials}/matrix-chat /var/lib/matrix-notifier ${lib.escapeShellArg servers}"
+              "${lib.getExe pkgs.python3} -Es ${./matrix-notifier.py} ${credentials}/matrix ${credentials}/matrix-chat ${credentials}/webhook-token /var/lib/matrix-notifier ${lib.escapeShellArg servers}"
               + lib.optionalString podWatch " ${credentials}/kubernetes-token ${credentials}/kubernetes-ca";
             Restart = "on-failure";
             RestartSec = "10s";
@@ -576,6 +641,16 @@ in
             ProtectSystem = "strict";
             ProtectHome = true;
             PrivateTmp = true;
+            PrivateDevices = true;
+            ProtectKernelTunables = true;
+            ProtectKernelModules = true;
+            ProtectControlGroups = true;
+            CapabilityBoundingSet = "";
+            RestrictAddressFamilies = [
+              "AF_INET"
+              "AF_INET6"
+            ];
+            LockPersonality = true;
             UMask = "0077";
           };
         };

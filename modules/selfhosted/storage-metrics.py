@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 from pathlib import Path
 import subprocess
@@ -26,7 +27,7 @@ def metric(name, labels, value):
 def publish(directory, name, lines):
     path = directory / f"{name}.prom"
     temporary = path.with_suffix(".tmp")
-    temporary.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    temporary.write_text("\n".join(lines) + "\n", encoding="utf-8", errors="replace")
     os.replace(temporary, path)
 
 
@@ -40,8 +41,13 @@ def disks(directory):
 
     def visit(node, disk=None):
         if node["type"] == "disk":
-            disk = node["kname"]
-            devices[disk] = {"size": node["size"], "model": (node.get("model") or "").strip()}
+            size = node.get("size")
+            if isinstance(size, int) and not isinstance(size, bool):
+                disk = node["kname"]
+                devices[disk] = {"size": size, "model": (node.get("model") or "").strip()}
+            else:
+                logging.warning("Skipping disk %s with non-integer size: %r", node.get("kname"), size)
+                disk = None
         fstype = node.get("fstype")
         if disk and fstype and fstype not in CONTAINER_FILESYSTEMS:
             key = node.get("uuid") or node["kname"]
@@ -64,9 +70,15 @@ def disks(directory):
                 space = os.statvfs(mount)
                 break
             except OSError as error:
-                errors.append(error)
+                errors.append((mount, error))
         else:
-            raise errors[-1]
+            logging.warning(
+                "Skipping unreadable filesystem on disk %s (%s): %s",
+                disk,
+                ", ".join(mount for mount, _ in errors),
+                errors[-1][1],
+            )
+            continue
         values = totals.setdefault(disk, {"size": 0, "available": 0})
         values["size"] += space.f_blocks * space.f_frsize
         values["available"] += space.f_bavail * space.f_frsize
@@ -121,13 +133,27 @@ def folders(directory, home):
             continue
         result = subprocess.run(
             ["du", "--summarize", "--one-file-system", "--block-size=1", "--null", "--", *paths],
-            check=True, stdout=subprocess.PIPE, timeout=3300,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=3300,
         )
         entries = []
         for record in result.stdout.split(b"\0"):
             if record:
                 size, path = record.split(b"\t", 1)
-                entries.append((int(size), path.decode("utf-8")))
+                entries.append((int(size), os.fsdecode(path)))
+        if result.returncode != 0:
+            stderr = result.stderr.decode("utf-8", errors="replace").strip()
+            if entries:
+                logging.warning(
+                    "du exited with %d for %s (%d entries collected): %s",
+                    result.returncode,
+                    scope,
+                    len(entries),
+                    stderr,
+                )
+            else:
+                raise subprocess.CalledProcessError(
+                    result.returncode, result.args, output=result.stdout, stderr=result.stderr
+                )
         for size, path in sorted(entries, key=lambda entry: (-entry[0], entry[1]))[:20]:
             lines.append(metric("node_folder_allocated_bytes", {"scope": scope, "path": path}, size))
     lines.extend([
@@ -138,6 +164,7 @@ def folders(directory, home):
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     directory = Path(sys.argv[2])
     if sys.argv[1] == "disks":
         disks(directory)

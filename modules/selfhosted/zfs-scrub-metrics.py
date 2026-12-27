@@ -36,7 +36,7 @@ def main():
     ]
     for pool in pools.values():
         guid = str(pool["pool_guid"])
-        scan = pool.get("scan_stats", {})
+        scan = pool.get("scan_stats") or {}
         if scan.get("function") == "SCRUB" and scan.get("state") == "FINISHED":
             timestamp = scan["end_time"]
             if type(timestamp) is not int or timestamp <= 0:

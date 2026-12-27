@@ -34,6 +34,21 @@
               fi
             done
           fi
+          reboot_since_file=${metricDirectory}/reboot-required-since
+          if [ "$reboot_required" -eq 1 ]; then
+            reboot_since=$(cat "$reboot_since_file" 2>/dev/null || true)
+            case "$reboot_since" in
+              ""|*[!0-9]*|0)
+                reboot_since=$(date +%s)
+                printf '%s\n' "$reboot_since" > "$reboot_since_file.tmp"
+                chmod 0644 "$reboot_since_file.tmp"
+                mv -f "$reboot_since_file.tmp" "$reboot_since_file"
+                ;;
+            esac
+          else
+            reboot_since=0
+            rm -f "$reboot_since_file"
+          fi
           {
             printf '# HELP nixos_configuration_revision_info Commit of nixos-config that built the active system.\n'
             printf '# TYPE nixos_configuration_revision_info gauge\n'
@@ -46,6 +61,9 @@
             printf '# HELP nixos_reboot_required Whether the active kernel, initrd, or kernel modules differ from the booted ones.\n'
             printf '# TYPE nixos_reboot_required gauge\n'
             printf 'nixos_reboot_required %s\n' "$reboot_required"
+            printf '# HELP nixos_reboot_required_since_seconds Unix timestamp when a reboot first became required, or zero if not required.\n'
+            printf '# TYPE nixos_reboot_required_since_seconds gauge\n'
+            printf 'nixos_reboot_required_since_seconds %s\n' "$reboot_since"
           } > ${metricDirectory}/.revision.prom.tmp
           chmod 0644 ${metricDirectory}/.revision.prom.tmp
           mv -f ${metricDirectory}/.revision.prom.tmp ${metricDirectory}/revision.prom

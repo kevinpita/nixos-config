@@ -648,7 +648,7 @@
         "w": 8,
         "h": 8
       },
-      "description": "Each filesystem is counted once and mapped to its backing disk, including through encryption. Usage covers mounted single-disk filesystems and includes reserved space. Multi-disk filesystems and ZFS pools are not attributed to individual disks. Collection older than three minutes is hidden.",
+      "description": "Each filesystem is counted once and mapped to its backing disk, including through encryption. Usage covers mounted single-disk filesystems and includes reserved space. Multi-disk filesystems and ZFS pools are not attributed to individual disks. Collection older than ten minutes is hidden.",
       "fieldConfig": {
         "defaults": {
           "unit": "percent",
@@ -698,7 +698,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * (1 - node_disk_mounted_available_bytes{job=\"node\",host=\"$host\"} / (node_disk_mounted_size_bytes{job=\"node\",host=\"$host\"} > 0)) and on (instance) (time() - node_disk_collection_timestamp_seconds{job=\"node\",host=\"$host\"} < 180)",
+          "expr": "100 * (1 - node_disk_mounted_available_bytes{job=\"node\",host=\"$host\"} / (node_disk_mounted_size_bytes{job=\"node\",host=\"$host\"} > 0)) and on (instance) (time() - node_disk_collection_timestamp_seconds{job=\"node\",host=\"$host\"} < 600)",
           "legendFormat": "{{device}} - {{model}}",
           "range": false,
           "instant": true,
@@ -720,7 +720,7 @@
         "w": 8,
         "h": 8
       },
-      "description": "",
+      "description": "Collection older than ten minutes is hidden.",
       "fieldConfig": {
         "defaults": {
           "unit": "bytes",
@@ -760,7 +760,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "node_disk_mounted_available_bytes{job=\"node\",host=\"$host\"} and on (instance) (time() - node_disk_collection_timestamp_seconds{job=\"node\",host=\"$host\"} < 180)",
+          "expr": "node_disk_mounted_available_bytes{job=\"node\",host=\"$host\"} and on (instance) (time() - node_disk_collection_timestamp_seconds{job=\"node\",host=\"$host\"} < 600)",
           "legendFormat": "{{device}} - {{model}}",
           "range": false,
           "instant": true,
@@ -782,7 +782,7 @@
         "w": 8,
         "h": 8
       },
-      "description": "",
+      "description": "Collection older than ten minutes is hidden.",
       "fieldConfig": {
         "defaults": {
           "unit": "bytes",
@@ -822,7 +822,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "node_physical_disk_size_bytes{job=\"node\",host=\"$host\"} and on (instance) (time() - node_disk_collection_timestamp_seconds{job=\"node\",host=\"$host\"} < 180)",
+          "expr": "node_physical_disk_size_bytes{job=\"node\",host=\"$host\"} and on (instance) (time() - node_disk_collection_timestamp_seconds{job=\"node\",host=\"$host\"} < 600)",
           "legendFormat": "{{device}} - {{model}}",
           "range": false,
           "instant": true,

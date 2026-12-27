@@ -65,7 +65,6 @@ in
         name = "atuin-login";
         runtimeInputs = [
           config.home-manager.users.${username}.programs.atuin.package
-          pkgs.hostname
         ];
         text = builtins.readFile ./atuin-login.sh;
       };

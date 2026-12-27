@@ -10,7 +10,7 @@
     let
       exporter = config.services.prometheus.exporters.node;
       home = config.users.users.${username}.home;
-      storageMetrics = "${lib.getExe pkgs.python3} ${./storage-metrics.py}";
+      storageMetrics = "${lib.getExe pkgs.python3} -Es ${./storage-metrics.py}";
       commonService = {
         Type = "oneshot";
         Group = exporter.group;
@@ -19,6 +19,12 @@
         NoNewPrivileges = true;
         ProtectSystem = "strict";
         ProtectHome = "read-only";
+        PrivateTmp = true;
+        PrivateDevices = true;
+        ProtectKernelTunables = true;
+        ProtectKernelModules = true;
+        ProtectControlGroups = true;
+        RestrictAddressFamilies = "none";
       };
     in
     {
@@ -34,6 +40,7 @@
           User = exporter.user;
           StateDirectory = "node-disk-metrics";
           TimeoutStartSec = "30s";
+          CapabilityBoundingSet = "";
         };
         script = ''
           ${storageMetrics} disks "$STATE_DIRECTORY"
@@ -61,7 +68,6 @@
           Nice = 19;
           IOSchedulingClass = "idle";
           CPUSchedulingPolicy = "idle";
-          PrivateDevices = true;
           CapabilityBoundingSet = [ "CAP_DAC_READ_SEARCH" ];
         };
         script = ''
