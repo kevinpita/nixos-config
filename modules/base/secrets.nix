@@ -58,4 +58,41 @@
         };
       };
     };
+
+  flake.modules.nixos.workstation =
+    { config, pkgs, ... }:
+    let
+      python = pkgs.python3.withPackages (p: [ p.pyyaml ]);
+      commonInputs = [
+        config.nix.package
+        pkgs.age
+        pkgs.age-plugin-yubikey
+        pkgs.git
+        pkgs.proton-pass-cli
+        python
+        pkgs.sops
+      ];
+      updateSecrets = pkgs.writeShellApplication {
+        name = "update-secrets";
+        runtimeInputs = commonInputs;
+        text = ''
+          exec ${python}/bin/python3 ${./secrets-sync.py} sync "$@"
+        '';
+      };
+      secretsImport = pkgs.writeShellApplication {
+        name = "secrets-import";
+        runtimeInputs = commonInputs;
+        text = ''
+          exec ${python}/bin/python3 ${./secrets-sync.py} import "$@"
+        '';
+      };
+    in
+    {
+      environment.systemPackages = [
+        pkgs.age-plugin-yubikey
+        pkgs.proton-pass-cli
+        secretsImport
+        updateSecrets
+      ];
+    };
 }
