@@ -13,3 +13,9 @@ check *args:
 # Compare manual pins with the locked nixpkgs and upstream.
 pins:
   "{{justfile_directory()}}/scripts/pins.sh"
+
+# Render nix-topology network and host diagrams into docs/diagrams/.
+topology:
+  out=$(nix build --no-link --print-out-paths "{{justfile_directory()}}#topology.x86_64-linux.config.output") && \
+  install -m 0644 "$out/main.svg" "{{justfile_directory()}}/docs/diagrams/topology-main.svg" && \
+  install -m 0644 "$out/network.svg" "{{justfile_directory()}}/docs/diagrams/topology-network.svg"

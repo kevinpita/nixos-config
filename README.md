@@ -29,6 +29,8 @@ Desktops use Hyprland and DankMaterialShell. The repo also contains Neovim confi
   <img src="docs/diagrams/hosts.svg" alt="Host composition: base feeds the desktop and server role lines. The desktop line passes workstation and desktop and ends at amdep and t14g6. The server line passes server and kubernetes-server and ends at fium, with branches to minidesk and microg8. Feature aspects join at workstation, desktop, and fium." width="100%">
 </p>
 
+Network and service topology diagrams are generated from the NixOS configuration by [`modules/topology.nix`](modules/topology.nix) ([main view](docs/diagrams/topology-main.svg), [network view](docs/diagrams/topology-network.svg)). Run `just topology` to refresh them.
+
 Hosts can also import individual features, such as `development` on `minidesk`.
 
 | Path | Contents |
@@ -63,6 +65,7 @@ just switch                  # build and activate the current host
 just boot                    # build and select the configuration for the next boot
 just check                   # evaluate every host and run the flake checks
 just pins                    # compare manual pins with locked nixpkgs and upstream
+just topology                # render nix-topology diagrams into docs/diagrams/
 nix fmt                      # format the repository
 nix build .#installer-iso    # build the installation ISO
 sandbox-vm up                # start an isolated VM for the repository in this directory

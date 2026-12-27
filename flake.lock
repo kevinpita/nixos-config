@@ -818,6 +818,29 @@
         "type": "github"
       }
     },
+    "nix-topology": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794868872,
+        "narHash": "sha256-QX/xF96EpRi31a2W7kFrSV1EFx/zlWd+q8UQM6afnGk=",
+        "owner": "oddlama",
+        "repo": "nix-topology",
+        "rev": "82f6a84d776777226ea86f62e38065845c90a95a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oddlama",
+        "repo": "nix-topology",
+        "type": "github"
+      }
+    },
     "nix-unit": {
       "inputs": {
         "nix-github-actions": "nix-github-actions",
@@ -1123,6 +1146,7 @@
         "marekkirejczyk-skills": "marekkirejczyk-skills",
         "mattpocock-skills": "mattpocock-skills",
         "nix-index-database": "nix-index-database",
+        "nix-topology": "nix-topology",
         "nixos-grub-themes": "nixos-grub-themes",
         "nixos-hardware": "nixos-hardware",
         "nixos-secrets": "nixos-secrets",
