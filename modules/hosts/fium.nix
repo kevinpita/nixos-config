@@ -68,6 +68,8 @@ in
         tailscaleIPv4 = "100.85.41.60";
       };
 
+      services.healthcheckPing.enable = true;
+
       boot.loader.grub = {
         efiSupport = false;
         theme = null;

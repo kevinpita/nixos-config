@@ -885,11 +885,11 @@
     "nixos-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1796854538,
-        "narHash": "sha256-kyoHYpE7ptq0lOszbJwQ7I8bf08JnA8Ay8GO9BZm2bs=",
+        "lastModified": 1798331342,
+        "narHash": "sha256-yotBxStahwlm7duQmuaTGVCGLSARgOyzCaovUaJYVRE=",
         "ref": "refs/heads/main",
-        "rev": "6230f272b80cd7330c941c4de570c74c30430078",
-        "revCount": 46,
+        "rev": "93fb6c479a93d3a213ec8e9d422d4a97ae650b7f",
+        "revCount": 47,
         "type": "git",
         "url": "ssh://git@github.com/kevinpita/nixos-secrets"
       },
