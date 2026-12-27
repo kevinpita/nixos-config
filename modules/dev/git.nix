@@ -52,7 +52,6 @@
               email = "gitkevin@pm.me";
             };
             init.defaultBranch = "main";
-            tag.gpgsign = true;
             pull.rebase = true;
           };
         };

@@ -10,6 +10,7 @@
       # The shared aspects link these files from the repository checkout,
       # which this host does not have.
       repoFiles = {
+        "agy/settings.json" = ../../agy/settings.json;
         "omp/config.yml" = ../../omp/config.yml;
         "omp/WATCHDOG.yml" = ../../omp/WATCHDOG.yml;
         "herdr/config.toml" = ../../herdr/config.toml;

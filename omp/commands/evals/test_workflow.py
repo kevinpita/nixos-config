@@ -84,7 +84,8 @@ class Workflow(unittest.TestCase):
                 "api": "openai-completions", "models": [{"id": model_id, "name": "Local test"}]
             }}}))
             env = {"PATH": os.environ["PATH"], "HOME": str(root / "home"), "PI_CODING_AGENT_DIR": str(agent),
-                   "XDG_STATE_HOME": str(root / "state"), "PYTHONDONTWRITEBYTECODE": "1", "TERM": "dumb"}
+                   "XDG_STATE_HOME": str(root / "state"), "PYTHONDONTWRITEBYTECODE": "1", "TERM": "dumb",
+                   "OMP_AUTH_BROKER_URL": ""}
 
             def run(args, ok=True):
                 result = subprocess.run(args, cwd=root, env=env, text=True, capture_output=True, timeout=55)

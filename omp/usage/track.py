@@ -1,7 +1,7 @@
 import argparse
 from collections import Counter
 from contextlib import closing
-from datetime import datetime
+from datetime import datetime, timedelta
 import json
 import math
 from pathlib import Path
@@ -17,6 +17,7 @@ TOKEN_KINDS = ("input", "cache_read", "cache_write", "output")
 FRESH_MS = 15 * 60_000
 MAX_INTERVAL_MS = 12 * 60_000
 MAX_COUNTER_SKEW_MS = 60_000
+WEEKLY_RETENTION_DAYS = 90
 CLAUDE_FABLE_TIERS = ("fable", "mythos")
 ORIGINS = ("this_machine", "other_machine", "unknown_host")
 NAMES = {
@@ -181,8 +182,13 @@ def collect(payload, rows, previous, now):
             if same_meter:
                 quota["change"] = compare(before, quota)
         quotas.append(quota)
+    cutoff = (datetime.fromtimestamp(now / 1000).date() - timedelta(days=WEEKLY_RETENTION_DAYS)).isoformat()
     # Keep daily samples locally so a failed upload cannot lose a quota change.
-    weekly = {(row["date"], row["provider"]): row for row in previous.get("weekly", [])}
+    weekly = {
+        (row["date"], row["provider"]): row
+        for row in previous.get("weekly", [])
+        if row["date"] >= cutoff
+    }
     for quota in quotas:
         if not quota["weekly"] or not quota["meter"]:
             continue

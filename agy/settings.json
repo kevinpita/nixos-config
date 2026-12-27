@@ -4,11 +4,6 @@
   "colorScheme": "tokyo night",
   "editorMode": "vim",
   "model": "Gemini 4 Neon (High)",
-  "permissions": {
-    "allow": [
-      "command(grep)"
-    ]
-  },
   "pickerGrouping": "grouped",
   "toolPermission": "always-proceed",
   "verbosity": "low"

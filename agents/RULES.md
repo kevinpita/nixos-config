@@ -4,7 +4,7 @@
 - Command output is in Spanish. To parse it, run the command with `LC_ALL=C`, or check the exit code.
 - git uses difftastic as its external diff. To read or apply a patch, use `git --no-pager diff --no-ext-diff --no-color`.
 - `docker` talks to rootless Podman. Bind-mounted files get mapped uids.
-- `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.codex/skills/{shared,pstack}`, `~/.omp/agent`, `~/.gemini/config`, and `~/.gemini/antigravity-cli/settings.json` are generated from `~/nixos-config`. Edit the files there: `agents/` for shared instructions and skills, `omp/` for omp config, commands, and extensions (see `omp/README.md`), and `agy/` for Antigravity CLI settings. New files need `git add -N` before a Nix build sees them.
+- `~/.claude/CLAUDE.md`, `~/.claude/settings.json`, `~/.claude/skills/gh-pr-artifact`, `~/.codex/AGENTS.md`, `~/.codex/skills/{shared,pstack}`, `~/.omp/agent`, `~/.gemini/config`, `~/.gemini/antigravity-cli/settings.json`, and `~/.config/orca/nix-settings.json` are generated from `~/nixos-config`. Edit the files there: `agents/` for shared instructions and skills, `modules/dev/ai/claude-settings.json` for Claude Code settings, `omp/` for omp config, commands, and extensions (see `omp/README.md`), `agy/` for Antigravity CLI settings, and `orca/` for Orca settings. New files need `git add -N` before a Nix build sees them.
 
 ## Commits, pushes, and PRs
 

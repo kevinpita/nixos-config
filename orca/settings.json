@@ -197,7 +197,6 @@
     "experimentalWorktreeCardV2": false,
     "experimentalWslHosts": false,
     "floatingTerminalCwd": "~",
-    "floatingTerminalCwdMigratedToAppWorkspace": true,
     "floatingTerminalEnabled": false,
     "floatingTerminalTriggerLocation": "floating-button",
     "floatingWorkspaceInSettings": true,
@@ -293,7 +292,6 @@
     "openLinksInAppInBackground": false,
     "openLinksInAppModifierInverts": false,
     "openLinksInAppPlacement": "split",
-    "orcaChatHistoryNoticeEligible": true,
     "orchestrationCoordinatorApprovalsEnabled": true,
     "orchestrationWorkerAutoReleaseEnabled": true,
     "pausedAccounts": {},
@@ -601,12 +599,6 @@
   "ui": {
     "activityBarPosition": "top",
     "activityInboxStatusFilter": "all",
-    "activityMarkSeeds": [
-      "bot:runtime:d9355d2a-04b1-44de-9783-8d793534380a\u00007a0a4765-5967-48b8-8a23-c74f33da7b3d",
-      "bot:runtime:d9355d2a-04b1-44de-9783-8d793534380a\u00001483f015-b8e0-48a6-8a7f-0ba7a423aef0",
-      "host:d9355d2a-04b1-44de-9783-8d793534380a",
-      "host:507b5224-861e-440c-b569-b56cb1386fa9"
-    ],
     "agentActivityDisplayMode": "compact",
     "agentsCompactMode": true,
     "agentsGroupBy": "status",
@@ -617,7 +609,6 @@
     "agentsShowChildAgents": false,
     "agentsShowSearch": true,
     "alwaysShowDefaultBranchWorkspace": true,
-    "appRailIntroSeen": true,
     "botSidebarView": {
       "hidePausedBots": false,
       "hideSleepingWorkers": false,
@@ -702,7 +693,6 @@
       "cli",
       "inline-agents",
       "host"
-    ],
-    "worktreeCardsMinimalDisplayIntroSeen": true
+    ]
   }
 }

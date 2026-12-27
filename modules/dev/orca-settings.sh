@@ -28,17 +28,17 @@ desktop_settings() {
 		'^settings\.(commitMessageAi|sourceControlAi)\.(.+\.)?(discovered\w*|selectedModelByAgentByHost)(\.|$)'
 		# History and selections that point to repos, devices or folders.
 		'^settings\.(githubProjects|workspaceDirHistory|floatingTerminalTrustedCwds|defaultRepoSelection|defaultLinearTeamSelection|mobileEmulatorDefaultDeviceUdid)(\.|$)'
-		'^ui\.(lastActive\w*|activeView|manualRepoOrder|collapsedGroups|\w*FilterRepoIds|filterRepoIds|\w*VisibleHostIds|visibleWorkspaceHostIds|workspaceHostOrder|trustedOrcaHooks|workspaceCleanup|browserKagiSessionLink)(\.|$)'
+		'^ui\.(lastActive\w*|activeView|manualRepoOrder|collapsedGroups|\w*FilterRepoIds|filterRepoIds|\w*VisibleHostIds|visibleWorkspaceHostIds|workspaceHostOrder|trustedOrcaHooks|workspaceCleanup|browserKagiSessionLink|activityMarkSeeds)(\.|$)'
 		'^ui\.(automationHostFilter|workspaceHostScope|botChatFolds|rightSidebarTab|rightSidebarExplorerView)(\.|$)'
 		'^ui\.\w*(ByWorktree|ByPaneKey|DismissedRepoIds)(\.|$)'
 		# Window geometry, notices, tours and update checks.
 		'^ui\.(sidebarOpen|rightSidebarOpen|sidebarWidth|rightSidebarWidth|combinedDiffFileTreeWidth|markdownTocPanelWidth|workspaceBoardColumnWidth)$'
 		'^ui\.(window\w*|featureTipsSeenIds|featureInteractions|contextualTours\w*|lastUpdateCheckAt|starNag\w*|setupGuide\w*|dismissed\w*Version)(\.|$)'
-		'^ui\.\w*(Dismissed|NoticeSeen|NoticeShown|NoticePending|HintHidden)$'
+		'^ui\.\w*(Dismissed|IntroSeen|NoticeSeen|NoticeShown|NoticePending|HintHidden)$'
 		# One-time migration and default flags.
 		'^settings\.experimentalNativeChat$'
 		'^(settings|ui)\._'
-		'^settings\.\w*(Migrated|MigrationApplied|MigratedFromExperimental|Defaulted(On|Off|For|To)\w*|KeybindingSeed|Prompted|Offer|SuggestionShown|SuggestionDismissed|CardHidden)$'
+		'^settings\.\w*(Migrated|MigrationApplied|MigratedFromExperimental|MigratedToAppWorkspace|NoticeEligible|Defaulted(On|Off|For|To)\w*|KeybindingSeed|Prompted|Offer|SuggestionShown|SuggestionDismissed|CardHidden)$'
 	)
 	pattern=$(IFS='|' && printf '%s' "${state[*]}")
 

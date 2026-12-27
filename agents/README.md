@@ -37,7 +37,6 @@ omp, Antigravity CLI, and Codex use the same catalog in [`modules/omp.nix`](../m
   - [`github/awesome-copilot`](https://github.com/github/awesome-copilot)
   - [`mattpocock/skills`](https://github.com/mattpocock/skills)
   - [`marekkirejczyk/skills`](https://github.com/marekkirejczyk/skills)
-  - [`cursor/plugins`](https://github.com/cursor/plugins)
 
 Flake inputs pin the remaining external skills. omp and Antigravity CLI load the pstack plugin. Codex reads its skills from `~/.codex/skills/pstack` and Orca's skills from `~/.agents/skills`.
 
@@ -47,7 +46,7 @@ Flake inputs pin the remaining external skills. omp and Antigravity CLI load the
 
 ## Codex in Orca
 
-The `codex-cli-nix` input supplies the native `.#codex` package. `nix flake update` updates it with the other inputs. To update only Codex, run `nix flake update codex-cli-nix`.
+`nixpkgs` supplies `pkgs.codex`, and `nix flake update` updates it with the other inputs.
 
 Run `codex login` on the host that runs the workspace. Codex keeps its own `config.toml`, login, and sessions on that host. In Orca, open a **Codex** chat, choose **GPT-6.3 Astra**, and select **Persistent** in the effort menu for long tasks.
 

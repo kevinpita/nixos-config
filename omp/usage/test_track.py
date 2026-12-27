@@ -1,3 +1,4 @@
+from datetime import datetime
 import json
 from pathlib import Path
 import sqlite3
@@ -113,6 +114,19 @@ class Tracking(unittest.TestCase):
         self.assertEqual(weekly[0]["provider"], "codex")
         self.assertEqual(weekly[0]["used"], 35)
         self.assertEqual(weekly[0]["unattributed"], 2)
+
+    def test_weekly_history_prunes_old_entries(self):
+        day_ms = 24 * 60 * MINUTE
+        timestamps = [self.now, self.now + 50 * day_ms, self.now + 91 * day_ms]
+        for idx, ts in enumerate(timestamps):
+            self.now = ts
+            self.reset = ts + 2 * day_ms
+            codex = self.quota(CODEX, 0.1 * (idx + 1))
+            codex["limits"][0]["window"]["id"] = "7d"
+            self.collect(codex, now=ts)
+        weekly = json.loads((self.root / "usage.json").read_text())["weekly"]
+        expected_dates = {datetime.fromtimestamp(ts / 1000).date().isoformat() for ts in timestamps[1:]}
+        self.assertEqual({row["date"] for row in weekly}, expected_dates)
 
     def test_changed_and_expired_windows(self):
         self.collect(self.quota(CLAUDE, .90, minutes=5, reset=self.reset - 24 * 60 * MINUTE), now=self.now - 5 * MINUTE)

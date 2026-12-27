@@ -43,4 +43,4 @@ bun run check
 
 The tests follow the upstream emphasis tests and OMP's Markdown tests. They cover pills, nested prose, protected code forms, original line endings, and theme changes.
 
-No npm release has the reactive pi-tui yet, so the pinned development dependencies still have the old API and this check fails. Until the next OMP release, copy this directory into a checkout of the `oh-my-pi` revision that the flake pins, and run `bun test` on the copy.
+Run `bun install --ignore-scripts` after updating `@oh-my-pi/*` versions in `package.json` to refresh `bun.lock`.

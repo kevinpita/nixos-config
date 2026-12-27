@@ -58,27 +58,53 @@ default_base_ref() {
 }
 
 # Creates an unreferenced commit object representing the full working tree
-# (staged, unstaged, deleted, untracked) without touching HEAD or the real index.
+# (staged, unstaged, deleted, untracked, assume-unchanged, skip-worktree)
+# without touching HEAD or the real index.
 snapshot_commit() {
-	local index="$run/snapshot.index" real_index tree
+	local dirty index="$run/snapshot.index" tag path real_index line nested="" tree
+	# shellcheck disable=SC2016 # git submodule foreach expands this script.
+	dirty=$(git submodule foreach --quiet --recursive 'test -z "$(git status --porcelain)" || echo "$displaypath"')
+	[ -z "$dirty" ] || die "dirty submodules, commit or stash their changes first: $dirty"
 	rm -f -- "$index"
 	real_index=$(git rev-parse --git-path index)
+	# -p keeps the index mtime, so git still rehashes racily clean entries.
 	if [ -f "$real_index" ]; then
 		cp -p -- "$real_index" "$index"
 	fi
-	GIT_INDEX_FILE=$index git add -A --sparse || die "git add -A failed; cannot snapshot working tree"
+	git ls-files -v -z | while IFS= read -r -d '' line; do
+		tag=${line%% *} path=${line#* }
+		if [[ $tag == [a-z] ]]; then
+			GIT_INDEX_FILE=$index git update-index --no-assume-unchanged -- "$path"
+		fi
+		if [[ $tag == [Ss] ]] && { [ -e "$path" ] || [ -L "$path" ]; }; then
+			GIT_INDEX_FILE=$index git update-index --no-skip-worktree -- "$path"
+		fi
+	done
+	GIT_INDEX_FILE=$index git add -A --sparse || { rm -f -- "$index"; die "git add -A failed; cannot snapshot working tree"; }
+	while IFS= read -r -d '' line; do
+		[[ $line == 160000\ * ]] || continue
+		path=${line#*$'\t'}
+		git config -f .gitmodules --get-regexp '^submodule\..*\.path$' 2>/dev/null | cut -d ' ' -f 2- | grep -Fxq -- "$path" || nested+=" $path"
+	done < <(GIT_INDEX_FILE=$index git ls-files -s -z)
+	if [ -n "$nested" ]; then
+		rm -f -- "$index"
+		die "nested repositories that are not submodules, the snapshot cannot include their files:$nested"
+	fi
 	tree=$(GIT_INDEX_FILE=$index git write-tree)
 	rm -f -- "$index"
 	git -c commit.gpgsign=false -c user.name=review-loop -c user.email=review-loop@localhost \
 		commit-tree "$tree" -p HEAD -m review-loop-snapshot
 }
 
-# Fingerprint of the working tree, index, HEAD, and refs for read-only guards.
+# Fingerprint of the working tree, index, HEAD, refs, stash, and local config for read-only guards.
 fingerprint() {
 	git symbolic-ref -q HEAD || echo detached
 	git rev-parse HEAD
 	git ls-files --stage -v
+	git ls-files -f
 	git for-each-ref --format='%(objectname) %(refname)'
+	git reflog show --format=%H refs/stash -- 2>/dev/null || true
+	git config --list --includes --show-scope | grep -E '^(local|worktree)\b' || true
 	local files="$run/fingerprint.files"
 	git ls-files -z --cached --others --exclude-standard | sort -zu >"$files"
 	xargs -0 -r stat -c '%a %F %s %n' -- <"$files" 2>&1 || true

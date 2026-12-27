@@ -108,6 +108,64 @@ base_repo=$(new_repo custombase)
 out2=$(cd "$base_repo" && "$script" init base-branch)
 check "init respects explicit base ref" "base-branch" "$(val base_ref "$out2")"
 
+# --- snapshot captures assume-unchanged and skip-worktree edits ---
+flags_repo=$(new_repo flags)
+(
+	cd "$flags_repo"
+	echo a >assumed.txt
+	echo w >skipped.txt
+	git add assumed.txt skipped.txt
+	git commit -qm "add flag files"
+	git update-index --assume-unchanged assumed.txt && echo hidden >assumed.txt
+	git update-index --skip-worktree skipped.txt && echo tweaked >skipped.txt
+)
+out_flags=$(cd "$flags_repo" && "$script" init)
+snap_flags=$(val snap_r1-pre "$out_flags")
+check "snapshot captures assume-unchanged content" "hidden" "$(git -C "$flags_repo" show "$snap_flags:assumed.txt")"
+check "snapshot captures skip-worktree content" "tweaked" "$(git -C "$flags_repo" show "$snap_flags:skipped.txt")"
+
+# --- init refuses dirty submodules and nested non-submodule repos ---
+sm_repo=$(new_repo submod)
+git init -q -b main "$scratch/lib" && git -C "$scratch/lib" commit -q --allow-empty -m lib
+(
+	cd "$sm_repo"
+	git -c protocol.file.allow=always submodule add -q "$scratch/lib" lib
+	git commit -qm sub
+	echo dirty >lib/dirty.txt
+)
+check "dirty submodule stops init" "lib" "$(cd "$sm_repo" && "$script" init 2>&1 >/dev/null | sed -n 's/.*first: //p')"
+
+nest_repo=$(new_repo nested)
+(
+	cd "$nest_repo"
+	git init -q nested
+	git -C nested commit -q --allow-empty -m n
+	echo x >nested/code.txt
+)
+(cd "$nest_repo" && "$script" init >/dev/null 2>&1) && status=0 || status=$?
+check "nested repository stops init" 1 "$status"
+
+# --- guard detects stash drop, local config, and fsmonitor-valid flag ---
+guard_check() { # guard_check <name> <mutation> [setup]
+	local g_repo g_out g_run g_status
+	g_repo=$(new_repo "g$RANDOM")
+	(
+		cd "$g_repo"
+		echo 1 >>tracked.txt && git stash -q
+		echo 2 >>tracked.txt && git stash -q
+		echo changed >tracked.txt
+		eval "${3:-:}"
+	)
+	g_out=$(cd "$g_repo" && "$script" init)
+	g_run=$(val run "$g_out")
+	(cd "$g_repo" && eval "$2")
+	"$script" guard "$g_run" r1-pre >/dev/null 2>&1 && g_status=0 || g_status=$?
+	check "guard detects $1" 3 "$g_status"
+}
+guard_check "drop of an older stash" 'git stash drop -q "stash@{1}"'
+guard_check "local config edit" 'git config core.hooksPath /tmp/evil'
+guard_check "fsmonitor-valid flag" 'git update-index --fsmonitor-valid tracked.txt' 'git config core.fsmonitor true && git update-index --fsmonitor'
+
 if [ "$failures" -gt 0 ]; then
 	echo "$failures failure(s)"
 	exit 1

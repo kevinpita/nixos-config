@@ -67,8 +67,10 @@ export default function modelPreset(pi: ExtensionAPI) {
 	let restoreAdvisor: (() => void) | undefined;
 	const syncAdvisor = (disabled: boolean) => {
 		if (disabled) {
-			const previous = settings.ownOverrideValue(advisor);
-			restoreAdvisor = () => advisor.override(settings, previous);
+			if (!restoreAdvisor) {
+				const previous = settings.ownOverrideValue(advisor);
+				restoreAdvisor = () => advisor.override(settings, previous);
+			}
 			advisor.override(settings, false);
 		} else {
 			restoreAdvisor?.();
@@ -78,11 +80,14 @@ export default function modelPreset(pi: ExtensionAPI) {
 	pi.on("session_start", (_event, ctx) => {
 		restore(undefined, ctx);
 		syncAdvisor(withoutAdvisors.get(settings));
+		unsubscribe?.();
 		unsubscribe = withoutAdvisors.listen(settings, syncAdvisor);
 	});
 	pi.on("session_shutdown", () => {
 		unsubscribe?.();
+		unsubscribe = undefined;
 		restoreAdvisor?.();
+		restoreAdvisor = undefined;
 	});
 	pi.on("session_switch", (event, ctx) => restore(event.reason, ctx));
 

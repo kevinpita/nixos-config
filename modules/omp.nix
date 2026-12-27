@@ -21,6 +21,7 @@ in
     }:
     let
       repo = config.programs.nh.flake;
+      userHome = config.users.users.${username}.home;
       system = pkgs.stdenv.hostPlatform.system;
       # The broker host owns the logins in its agent.db. Every other host
       # on the tailnet reads them from the broker. A host off the tailnet,
@@ -311,7 +312,10 @@ in
         skills:
         pkgs.runCommand "agent-skills" { } ''
           mkdir "$out"
-          ln -s ${skills}/* \
+          for skill in ${skills}/*/; do
+            [ -f "$skill/SKILL.md" ] && ln -s "''${skill%/}" "$out/"
+          done
+          ln -s \
             ${pkgs.forklab}/share/forklab/.agents/skills/forklab \
             ${prArtifactSkill} \
             "$out"/
@@ -385,7 +389,6 @@ in
             ${inputs.marekkirejczyk-skills}/skills/self-documented-code \
             ${inputs.awesome-copilot}/skills/create-readme \
             ${inputs.awesome-copilot}/skills/github-actions-hardening \
-            ${inputs.cursor-plugins}/thermos/skills/thermo-nuclear-code-quality-review \
             ${obsidianCliSkill}/obsidian-cli \
             ${inputs.obsidian-skills}/plugins/obsidian/skills/obsidian-markdown \
             ${inputs.grafana-skills}/skills/grafana-core/grafana-oss \
@@ -465,7 +468,7 @@ in
         description = "Collect OMP subscription quotas and broker usage";
         wants = [ "omp-auth-broker.service" ];
         after = [ "omp-auth-broker.service" ];
-        environment.HOME = config.users.users.${username}.home;
+        environment.HOME = userHome;
         serviceConfig = {
           Type = "oneshot";
           User = username;
@@ -474,6 +477,14 @@ in
           TimeoutStartSec = "1min";
           NoNewPrivileges = true;
           PrivateTmp = true;
+          PrivateDevices = true;
+          ProtectSystem = "strict";
+          ProtectKernelTunables = true;
+          ProtectKernelModules = true;
+          ProtectControlGroups = true;
+          LockPersonality = true;
+          CapabilityBoundingSet = "";
+          ReadWritePaths = [ "${userHome}/.omp" ];
         };
         script = ''
           exec ${lib.getExe pkgs.python3} ${../omp/usage/track.py} --state-dir "$STATE_DIRECTORY" collect \
@@ -496,15 +507,15 @@ in
       # tailnet and sends the peer address in X-Forwarded-For. The bearer token
       # in the sops secret below protects every route except the health check.
       systemd.tmpfiles.rules = lib.mkIf config.omp.authBroker.enable [
-        "d /home/${username}/.omp 0755 ${username} ${config.users.users.${username}.group} -"
-        "d /home/${username}/.omp/agent 0700 ${username} ${config.users.users.${username}.group} -"
+        "d ${userHome}/.omp 0755 ${username} ${config.users.users.${username}.group} -"
+        "d ${userHome}/.omp/agent 0700 ${username} ${config.users.users.${username}.group} -"
       ];
 
       systemd.services.omp-auth-broker = lib.mkIf config.omp.authBroker.enable {
         description = "omp auth broker";
         wantedBy = [ "multi-user.target" ];
         after = [ "network.target" ];
-        environment.HOME = "/home/${username}";
+        environment.HOME = userHome;
         serviceConfig = {
           User = username;
           ExecStart = "${ompPackage}/bin/omp auth-broker serve --bind=127.0.0.1:${toString authBrokerPort} --trust-proxy-headers";
@@ -516,9 +527,9 @@ in
           ProtectKernelModules = true;
           ProtectControlGroups = true;
           CapabilityBoundingSet = "";
-          ReadWritePaths = [ "/home/${username}/.omp/agent" ];
+          ReadWritePaths = [ "${userHome}/.omp/agent" ];
           ReadOnlyPaths = [
-            "-/home/${username}/.omp/auth-broker.token"
+            "-${userHome}/.omp/auth-broker.token"
             "-/run/secrets/omp-auth-broker-token"
           ];
         };
@@ -551,8 +562,8 @@ in
       # ~/.omp first so a fresh host does not get a root-owned omp directory.
       system.activationScripts = lib.mkIf (!ciMode && authBrokerUrl != null) {
         ompConfigDir = lib.stringAfter [ "users" "groups" ] ''
-          if [ ! -e /home/${username}/.omp ]; then
-            install -d -o ${username} -g ${config.users.users.${username}.group} /home/${username}/.omp
+          if [ ! -e ${userHome}/.omp ]; then
+            install -d -o ${username} -g ${config.users.users.${username}.group} ${userHome}/.omp
           fi
         '';
         setupSecrets.deps = [ "ompConfigDir" ];
@@ -565,7 +576,7 @@ in
           sopsFile = "${inputs.nixos-secrets}/secrets/common.yaml";
           owner = username;
           mode = "0600";
-          path = "/home/${username}/.omp/auth-broker.token";
+          path = "${userHome}/.omp/auth-broker.token";
           restartUnits = lib.optional config.omp.authBroker.enable "omp-auth-broker.service";
         };
       };
