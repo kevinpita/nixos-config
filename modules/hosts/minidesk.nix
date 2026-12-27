@@ -78,10 +78,8 @@
         cloudflareTunnelId = "f3090965-fc4a-41df-bdbb-46d076a76d2b";
       };
 
-      # Stay on the LTS kernel for 24/7 server stability and load the
-      # motherboard Super I/O sensor driver for fan/temperature telemetry.
+      # Load the motherboard Super I/O sensor driver for fan/temperature telemetry.
       boot = {
-        kernelPackages = pkgs.linuxPackages;
         kernelModules = [ "nct6775" ];
         # Tune virtual memory for zram-only swap: prefer compressing anonymous
         # pages over evicting page cache, disable swap readahead, and keep

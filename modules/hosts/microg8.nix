@@ -4,7 +4,7 @@ let
 in
 {
   flake.modules.nixos."hosts/microg8" =
-    { config, pkgs, ... }:
+    { config, ... }:
     let
       smartSchedule = "-s (S/../.././01|L/../../3/02)";
     in
@@ -22,7 +22,6 @@ in
         efiSupport = false;
         theme = null;
       };
-      boot.kernelPackages = pkgs.linuxPackages_latest;
 
       services.smartd = {
         defaults.monitored = smartSchedule;

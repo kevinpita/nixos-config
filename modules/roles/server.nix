@@ -50,6 +50,9 @@
         q /var/tmp 1777 root root 30d
       '';
 
+      # Keep servers on the LTS kernel for 24/7 stability.
+      boot.kernelPackages = lib.mkDefault pkgs.linuxPackages;
+
       # Block legacy network protocols with a history of kernel CVEs.
       boot.blacklistedKernelModules = [
         "dccp"

@@ -8,6 +8,8 @@
       ...
     }:
     {
+      users.mutableUsers = false;
+
       users.users.${username} = lib.optionalAttrs (!ciMode) {
         hashedPasswordFile = config.sops.secrets."user-password".path;
       };
