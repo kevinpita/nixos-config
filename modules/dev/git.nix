@@ -66,7 +66,10 @@
         programs.lazygit = {
           enable = true;
           settings = {
+            gui.language = "en";
             os.editPreset = "nvim";
+            # Nix updates lazygit. 0 turns off the checks; method = "never" does not.
+            update.days = 0;
             git = {
               overrideGpg = true;
               diffRenderers = [
