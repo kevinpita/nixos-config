@@ -37,6 +37,7 @@
       imports = [
         ../../hosts/minidesk/disko-config.nix
 
+        config.flake.modules.nixos.adguard-dns
         config.flake.modules.nixos.aws
         config.flake.modules.nixos.buildbot-ci
         config.flake.modules.nixos.development
@@ -70,6 +71,9 @@
       omp.authBroker.enable = true;
 
       nixCache.publicKey = "minidesk-cache-1:Q0NVmlTFd/tgNBsgCvIbMDu0YbyTwljuAStnX5d005s=";
+
+      # Secondary tailnet DNS server (pairs with fium for zero-downtime failover).
+      services.adguardDns.bindAddress = "100.107.75.102";
 
       services.buildbotCi = {
         enable = true;
