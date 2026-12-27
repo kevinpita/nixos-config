@@ -9,6 +9,7 @@
     let
       cfg = config.selfhosted.web;
       grafanaDomain = "grafana.${cfg.domain}";
+      dnsDomain = "dns.${cfg.domain}";
       ingressChartVersion = "43.3.0";
       hostIPv4Addresses = lib.concatMap (
         interface: map (address: address.address) interface.ipv4.addresses
@@ -81,6 +82,11 @@
                 @grafana host ${grafanaDomain}
                 handle @grafana {
                   reverse_proxy 127.0.0.1:${toString config.services.grafana.settings.server.http_port}
+                }
+
+                @dns host ${dnsDomain}
+                handle @dns {
+                  reverse_proxy ${config.services.adguardhome.settings.http.address}
                 }
 
                 handle {
