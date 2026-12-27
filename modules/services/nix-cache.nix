@@ -49,11 +49,19 @@ in
               config.nix.package
               pkgs.coreutils
               pkgs.git
+              pkgs.nix-fast-build
               pkgs.openssh
               pkgs.util-linux
             ];
           }
         );
+      prebuildSelect =
+        let
+          attrs = lib.concatMapStringsSep " " (
+            h: "${lib.strings.escapeNixIdentifier h} = null;"
+          ) prebuildHosts;
+        in
+        "cfgs: builtins.mapAttrs (_: c: c.config.system.build.toplevel) (builtins.intersectAttrs { ${attrs} } cfgs)";
     in
     {
       options.nixCache.publicKey = lib.mkOption {
@@ -108,19 +116,17 @@ in
               exit 0
             fi
 
-            failed=0
-            for host in ${lib.escapeShellArgs prebuildHosts}; do
-              echo "Building $host at $revision"
-              nix build --no-write-lock-file \
-                --out-link "${stateDirectory}/$host" \
-                "git+${repository}?rev=$revision#nixosConfigurations.$host.config.system.build.toplevel" \
-                || failed=1
-            done
+            echo "Building prebuild hosts at $revision"
+            nix-fast-build --no-nom \
+              --eval-workers 2 --eval-max-memory-size 4096 \
+              --out-link "${stateDirectory}/host" \
+              --flake "git+${repository}?rev=$revision#nixosConfigurations" \
+              --select ${lib.escapeShellArg prebuildSelect}
 
-            # A failed revision stays unrecorded, so the next run retries it.
-            if (( failed )); then
-              exit 1
-            fi
+            # Remove legacy per-host symlinks from before nix-fast-build's host-<name> naming.
+            for host in ${lib.escapeShellArgs prebuildHosts}; do
+              rm -f "${stateDirectory}/$host"
+            done
             echo "$revision" > ${stateDirectory}/revision
           '';
         };
@@ -176,12 +182,12 @@ in
             commit_lock
             updated=$(git rev-parse HEAD)
 
-            for host in ${lib.escapeShellArgs prebuildHosts}; do
-              echo "Building $host with updated inputs"
-              nix build --no-write-lock-file \
-                --out-link "${stateDirectory}/update-$host" \
-                "git+file://$checkout#nixosConfigurations.$host.config.system.build.toplevel"
-            done
+            echo "Building prebuild hosts with updated inputs"
+            nix-fast-build --no-nom \
+              --eval-workers 2 --eval-max-memory-size 4096 \
+              --out-link "${stateDirectory}/update" \
+              --flake "git+file://$checkout#nixosConfigurations" \
+              --select ${lib.escapeShellArg prebuildSelect}
 
             # If main moved during the builds, put the built update on the new
             # main. If the new main changed one of the updated files, keep

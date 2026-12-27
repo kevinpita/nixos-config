@@ -7,8 +7,8 @@ boot:
   "{{justfile_directory()}}/scripts/sudo-first.sh" nh os boot "{{justfile_directory()}}"
 
 # Evaluate every host and run the flake checks with the real private inputs.
-check:
-  nix flake check "{{justfile_directory()}}"
+check *args:
+  "{{justfile_directory()}}/scripts/check.sh" "{{justfile_directory()}}" {{args}}
 
 # Compare manual pins with the locked nixpkgs and upstream.
 pins:

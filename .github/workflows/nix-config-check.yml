@@ -19,8 +19,11 @@ jobs:
           nix_path: nixpkgs=channel:nixos-unstable
           extra_nix_config: |
             experimental-features = nix-command flakes
-      - name: Check Nix flake inputs
+      - name: Check Nix flake outputs
         run: |
-          nix flake check --all-systems --show-trace --no-write-lock-file \
+          nix shell nixpkgs#nix-fast-build -c ./scripts/check.sh . \
+            --no-nom \
+            --eval-workers 2 \
+            --eval-max-memory-size 2048 \
             --override-input nixos-secrets path:./ci-dummy-input \
             --override-input nixos-work path:./ci-dummy-input

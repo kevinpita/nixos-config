@@ -33,6 +33,7 @@
     environment.systemPackages = with pkgs; [
       devenv
       dix
+      nix-fast-build
       nix-output-monitor
       nvd
     ];
