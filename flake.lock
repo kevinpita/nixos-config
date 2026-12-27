@@ -85,6 +85,29 @@
         "type": "github"
       }
     },
+    "buildbot-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "treefmt-nix": [
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792833139,
+        "narHash": "sha256-iPbJV5QbtR1bZaxgMCu7IZARQ+HGmzEC8foeJF1r/2Q=",
+        "owner": "nix-community",
+        "repo": "buildbot-nix",
+        "rev": "12bdcf45ae7d0366dda54bf3eed6378edf8d919a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "buildbot-nix",
+        "type": "github"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": "flake-parts_2",
@@ -844,11 +867,11 @@
     "nixos-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1798331342,
-        "narHash": "sha256-yotBxStahwlm7duQmuaTGVCGLSARgOyzCaovUaJYVRE=",
+        "lastModified": 1798371818,
+        "narHash": "sha256-CrEqY2l0qZgNRSy67G+yv2SCbgXYwMzIqMFXLvCZCSg=",
         "ref": "refs/heads/main",
-        "rev": "93fb6c479a93d3a213ec8e9d422d4a97ae650b7f",
-        "revCount": 47,
+        "rev": "d963fc5a136870d3d690464e0728acdbb9763dc5",
+        "revCount": 48,
         "type": "git",
         "url": "ssh://git@github.com/kevinpita/nixos-secrets"
       },
@@ -1017,6 +1040,7 @@
       "inputs": {
         "awesome-copilot": "awesome-copilot",
         "bast-nix": "bast-nix",
+        "buildbot-nix": "buildbot-nix",
         "claude-desktop-nix": "claude-desktop-nix",
         "comin": "comin",
         "dankcalendar": "dankcalendar",

@@ -126,6 +126,16 @@ in
         };
       };
 
+    buildbot-ci =
+      { config, lib, ... }:
+      {
+        topology.self.services.buildbot = lib.mkIf config.services.buildbotCi.enable {
+          name = "Buildbot Nix";
+          icon = "devices.nixos";
+          info = "CI/CD (Tailscale UI + webhook tunnel)";
+        };
+      };
+
     ilofan =
       { config, lib, ... }:
       {
