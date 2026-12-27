@@ -476,5 +476,23 @@
   "iconThemeDark": "Yaru-purple",
   "muxType": "herdr",
   "motionDuration": 0,
-  "controlCenterColumns": 8
+  "controlCenterColumns": 8,
+  "batteryScaleToChargeLimit": false,
+  "interfaceStyle": "expressive",
+  "popupTransparency": 1,
+  "blurForegroundLayers": true,
+  "builtInPluginSettings": {
+    "dms_qr_generator": {
+      "trigger": "qrg"
+    },
+    "dms_power": {
+      "trigger": "pw"
+    },
+    "dms_clipboard_search": {
+      "trigger": "cb"
+    },
+    "dms_settings_search": {
+      "trigger": "?"
+    }
+  }
 }
