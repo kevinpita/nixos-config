@@ -99,6 +99,22 @@ in
         };
 
         services.buildbot-nix = {
+          # Upstream passes the wrapper flags as one string, which makeWrapper now rejects.
+          # Remove this override when buildbot-nix splits them.
+          packages.buildbot-effects =
+            (config.services.buildbot-nix.packages.python.pkgs.callPackage
+              "${inputs.buildbot-nix}/packages/buildbot-effects.nix"
+              { }
+            ).overridePythonAttrs
+              {
+                makeWrapperArgs = [
+                  "--prefix"
+                  "PATH"
+                  ":"
+                  (lib.makeBinPath [ pkgs.bubblewrap ])
+                ];
+              };
+
           master = {
             enable = true;
             # Web UI stays on the tailnet; only /change_hook/github goes through Cloudflare Tunnel.
