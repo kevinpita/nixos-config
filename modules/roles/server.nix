@@ -16,8 +16,9 @@
 
       host.roles = [ "server" ];
 
-      # Let the hardware watchdog reset a host whose kernel or PID 1 hangs.
-      systemd.settings.Manager.RuntimeWatchdogSec = "30s";
+      # Let the hardware watchdog reset a host whose kernel or PID 1 hangs for
+      # 5-10 minutes (systemd pings at half the timeout).
+      systemd.settings.Manager.RuntimeWatchdogSec = "10min";
 
       # Continue the boot when a stage-2 mount fails, in place of a rescue
       # shell on the local console.
