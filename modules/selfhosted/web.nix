@@ -116,6 +116,25 @@
             RestartPreventExitStatus = lib.mkForce [ ];
             RuntimeDirectory = "caddy";
             RuntimeDirectoryMode = "0700";
+            ProtectSystem = "strict";
+            ProtectKernelTunables = true;
+            ProtectKernelModules = true;
+            ProtectKernelLogs = true;
+            ProtectControlGroups = true;
+            ProtectClock = true;
+            ProtectHostname = true;
+            RestrictNamespaces = true;
+            RestrictRealtime = true;
+            RestrictSUIDSGID = true;
+            LockPersonality = true;
+            RemoveIPC = true;
+            SystemCallArchitectures = "native";
+            RestrictAddressFamilies = [
+              "AF_UNIX"
+              "AF_INET"
+              "AF_INET6"
+              "AF_NETLINK"
+            ];
           };
         };
 

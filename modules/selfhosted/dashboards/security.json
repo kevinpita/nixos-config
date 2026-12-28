@@ -253,7 +253,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(count_over_time({job=\"adguard\"} |= \"\\\"Reason\\\":\\\"Filtered\" [$__range]))",
+          "expr": "sum(count_over_time({job=\"adguard\"} |= \"\\\"IsFiltered\\\":true\" [$__range]))",
           "queryType": "instant"
         }
       ],
@@ -296,7 +296,7 @@
         },
         {
           "refId": "C",
-          "expr": "sum(count_over_time({job=\"adguard\"} |= \"\\\"Reason\\\":\\\"Filtered\" [$__interval]))",
+          "expr": "sum(count_over_time({job=\"adguard\"} |= \"\\\"IsFiltered\\\":true\" [$__interval]))",
           "legendFormat": "dns-blocked"
         }
       ],
@@ -389,7 +389,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{job=\"adguard\"} |= \"\\\"Reason\\\":\\\"Filtered\""
+          "expr": "{job=\"adguard\"} |= \"\\\"IsFiltered\\\":true\""
         }
       ],
       "options": {
