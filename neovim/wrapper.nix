@@ -15,14 +15,14 @@ inputs:
     default = config.nvim-lib.pluginsFromPrefix "plugins-" inputs;
   };
 
-  config.settings.config_directory = lib.fileset.toSource {
+  config.settings.config_directory = "${lib.fileset.toSource {
     root = ./.;
     fileset = lib.fileset.unions [
       ./init.lua
       (lib.fileset.maybeMissing ./lua)
       (lib.fileset.maybeMissing ./after)
     ];
-  };
+  }}";
   config.settings.dont_link = true;
   config.hosts.python3.nvim-host.dontWrap = true;
   config.hosts.python3.nvim-host.package = "${config.hosts.python3.package}/bin/python3";
