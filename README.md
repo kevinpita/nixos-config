@@ -19,7 +19,6 @@ Desktops use Hyprland and DankMaterialShell. The repo also contains Neovim confi
 | [`minidesk`](modules/hosts/minidesk.nix) | Development, work server, and the Nix binary cache |
 | [`microg8`](modules/hosts/microg8.nix) | Server with Btrfs storage |
 | [`installer`](modules/hosts/installer.nix) | Minimal installation ISO |
-| [`sandbox`](modules/hosts/sandbox.nix) | Guest image of the isolated VMs that [`sandbox-vm`](modules/virtualization/sandbox-vm.nix) starts |
 
 ## Structure
 
@@ -31,14 +30,14 @@ Desktops use Hyprland and DankMaterialShell. The repo also contains Neovim confi
 
 Network and service topology diagrams are generated from the NixOS configuration by [`modules/topology.nix`](modules/topology.nix) ([main view](docs/diagrams/topology-main.svg), [network view](docs/diagrams/topology-network.svg)). Run `just topology` to refresh them.
 
-Hosts can also import individual features, such as `development` on `minidesk`. The `cli` aspect holds the shared command-line environment imported by both `base` and `ephemeral` (so ephemeral sandbox VMs get the CLI without secrets or tailnet access). `installer` and `sandbox` are standalone image hosts that do not import `base`.
+Hosts can also import individual features, such as `development` on `minidesk`. `installer` is a standalone image host that does not import `base`.
 
 | Path | Contents |
 | --- | --- |
 | [`flake.nix`](flake.nix) | Inputs and module loading |
 | [`modules/nixos-configurations.nix`](modules/nixos-configurations.nix) | Host discovery and shared package set |
 | [`modules/hosts/`](modules/hosts/) | Host entry points |
-| [`modules/roles/`](modules/roles/) | Desktop, workstation, server, Kubernetes server, and ephemeral roles |
+| [`modules/roles/`](modules/roles/) | Desktop, workstation, server, and Kubernetes server roles |
 | [`modules/`](modules/) | Feature settings grouped by area |
 | [`hosts/`](hosts/) | Hardware, disk layouts, and host-specific desktop files |
 | [`hyprland/`](hyprland/) | Desktop configuration, DMS settings, plugins, and patches |
@@ -71,7 +70,6 @@ just pins                    # compare manual pins with locked nixpkgs and upstr
 just topology                # render nix-topology diagrams into docs/diagrams/
 nix fmt                      # format the repository
 nix build .#installer-iso    # build the installation ISO
-sandbox-vm up                # start an isolated VM for the repository in this directory (on workstations importing incus)
 ```
 
 `just pins` reads `flake.lock` without local overlays. `drop` means nixpkgs has caught up. Check that the package provides the features you need before removing the pin. `review` flags local integration work. `update` means the upstream version or revision differs. `unknown` means a lookup failed and the command exits with an error.

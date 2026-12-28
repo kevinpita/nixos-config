@@ -8,9 +8,7 @@
     services.fwupd.enable = true;
   };
 
-  # The command-line environment of every host. It holds no secret, no
-  # tailnet access, and no hardware setting, so the `ephemeral` role imports
-  # it without `base`.
+  # The command-line environment of every host.
   flake.modules.nixos.cli =
     { pkgs, ... }:
     {

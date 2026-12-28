@@ -24,8 +24,8 @@ in
       userHome = config.users.users.${username}.home;
       system = pkgs.stdenv.hostPlatform.system;
       # The broker host owns the logins in its agent.db. Every other host
-      # on the tailnet reads them from the broker. A host off the tailnet,
-      # such as a sandbox VM, cannot reach the broker and gets no token.
+      # on the tailnet reads them from the broker. A host off the tailnet
+      # cannot reach the broker and gets no token.
       authBrokerHost = lib.findSingle (
         host: host.config.omp.authBroker.enable or false
       ) null (throw "Only one host can enable omp.authBroker.") hosts;

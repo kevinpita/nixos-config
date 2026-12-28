@@ -6,5 +6,9 @@
   "model": "Gemini 4 Neon (High)",
   "pickerGrouping": "grouped",
   "toolPermission": "always-proceed",
+  "trustedWorkspaces": [
+    "/home/kevin/nixos-config",
+    "/home/kevin"
+  ],
   "verbosity": "low"
 }

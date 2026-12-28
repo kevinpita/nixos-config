@@ -1,6 +1,8 @@
 {
   "settings": {
     "agentBrowserUseEnabled": true,
+    "agentCliAutoUpdateDefault": "on",
+    "agentCliUpdateMode": "remind",
     "agentCmdOverrides": {},
     "agentDefaultArgs": {
       "aider": "",
@@ -90,6 +92,10 @@
     "browserExtensionsEnabled": true,
     "browserGuestWorktreeRetentionBudget": true,
     "browserMemorySaverHours": 4,
+    "bunAotRolloutEnrolledChannels": {
+      "stable": true
+    },
+    "checkAgentCliUpdates": true,
     "claudeAgentTeamsMode": "off",
     "claudeCodeThemeSync": true,
     "claudeOAuthUsageEnabled": true,
@@ -173,6 +179,7 @@
     "editorEndOfLine": "auto",
     "editorFontFamily": "",
     "editorFormatOnSave": false,
+    "editorHighlightAmbiguousCharacters": true,
     "editorInlineBlame": false,
     "editorInsertFinalNewline": false,
     "editorMinimapEnabled": false,
@@ -193,7 +200,9 @@
     "experimentalNewWorktreeCardStyle": true,
     "experimentalOrchestrationPanel": false,
     "experimentalPet": false,
+    "experimentalShallowCloneRepack": false,
     "experimentalSharedCodexServers": false,
+    "experimentalSlackQuestionCards": false,
     "experimentalWorktreeCardV2": false,
     "experimentalWslHosts": false,
     "floatingTerminalCwd": "~",
@@ -207,6 +216,7 @@
     "httpProxyUrl": "",
     "jiraIssueKeyCasing": "lowercase",
     "keepComputerAwakeWhileAgentsRun": false,
+    "keepScreenOn": false,
     "leftSidebarAppearanceMode": "default",
     "leftSidebarTintColor": "#18181b",
     "leftSidebarTintOpacity": 0.08,
@@ -226,6 +236,7 @@
     "mobileAutoRestoreFitMs": null,
     "mobileEmulatorAndroidClipboardSync": true,
     "mobileEmulatorEnabled": false,
+    "mobileEmulatorIosClipboardSync": false,
     "mobilePairingConnectionMode": "local-only",
     "mobilePairingCustomAddress": null,
     "mobilePairingCustomAddresses": [],
@@ -234,6 +245,7 @@
       "fontSize": 16
     },
     "nativeChatAutoContinueAfterUsageLimit": true,
+    "nativeChatBackgroundCompaction": false,
     "nativeChatClaudeArtifactTool": false,
     "nativeChatComposerDetails": true,
     "nativeChatContinueInTerminalButton": true,
@@ -245,6 +257,10 @@
     "nativeChatMarkNewMessages": true,
     "nativeChatOpenedPullRequests": true,
     "nativeChatPermissionMode": "full-access",
+    "nativeChatPromptSuggestionPredictor": {
+      "mode": "auto"
+    },
+    "nativeChatPromptSuggestionsFallback": false,
     "nativeChatProviders": {},
     "nativeChatQueueFollowUps": true,
     "nativeChatResumeWorkOnRestart": false,
@@ -326,7 +342,10 @@
     "showPluginsButton": false,
     "showSkillsButton": false,
     "showTasksButton": true,
+    "showThreadsSection": false,
     "showTitlebarAppName": true,
+    "sidebarSectionsIntro": "dismissed",
+    "skillsPageAvailable": true,
     "skipClaudeRateLimitResetConfirm": false,
     "skipCloseTerminalWithRunningProcessConfirm": false,
     "skipCodexRateLimitResetConfirm": false,
@@ -600,6 +619,7 @@
     "activityBarPosition": "top",
     "activityInboxStatusFilter": "all",
     "agentActivityDisplayMode": "compact",
+    "agentsCollapsedGroups": [],
     "agentsCompactMode": true,
     "agentsGroupBy": "status",
     "agentsHideAutomationGeneratedWorkspaces": false,
@@ -609,6 +629,9 @@
     "agentsShowChildAgents": false,
     "agentsShowSearch": true,
     "alwaysShowDefaultBranchWorkspace": true,
+    "botSidebarFolders": {
+      "folders": []
+    },
     "botSidebarView": {
       "hidePausedBots": false,
       "hideSleepingWorkers": false,
@@ -630,6 +653,8 @@
     "showAgentModels": true,
     "showSleepingWorkspaces": true,
     "sidebarProjectsFirst": false,
+    "sidebarThreadsPosition": 2,
+    "sidebarThreadsSizedWithoutProjects": false,
     "sortBy": "manual",
     "statusBarItems": [
       "claude",
