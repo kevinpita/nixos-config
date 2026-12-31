@@ -45,7 +45,7 @@ Hosts can also import individual features, such as `development` on `minidesk`. 
 | [`neovim/`](neovim/) | Neovim Lua configuration and Nix wrapper |
 | [`herdr/`](herdr/) | herdr settings, linked writable into `~/.config/herdr` |
 | [`orca/`](orca/) | Orca release pins and preferences shared separately by workstations and servers |
-| [`orca-slicer/`](orca-slicer/) | Orca Slicer printer, process, and filament presets, linked writable into its configuration |
+| [`orca-slicer/`](orca-slicer/) | Orca Slicer presets (linked writable) and portable `OrcaSlicer.conf` settings merged on activation |
 | [`pcsx2/`](pcsx2/) | PCSX2 patches and per-game settings profiles |
 | [`sublime-text/`](sublime-text/) | Sublime Text user settings, linked writable into its configuration |
 | [`exrpd/`](exrpd/) | `exrpd` network release pins (`mainnet`, `testnet`, `devnet`) |
