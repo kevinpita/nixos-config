@@ -7,10 +7,7 @@ _:
     deadnix.enable = true;
     mdformat = {
       enable = true;
-      plugins = ps: [
-        # Upstream pins flit_core below 4, and nixpkgs defaults to 4.
-        (ps.mdformat-frontmatter.override { flit-core = ps.flit-core_3; })
-      ];
+      plugins = ps: [ ps.mdformat-frontmatter ];
     };
     nixfmt.enable = true;
     statix.enable = true;
